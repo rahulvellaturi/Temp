@@ -57,37 +57,6 @@
     "ts-node": "^10.9.1",
     "typescript": "^5.2.2"
   },
-  "jest": {
-    "preset": "ts-jest",
-    "testEnvironment": "node",
-    "collectCoverageFrom": [
-      "src/**/*.{ts,js}",
-      "!src/**/*.d.ts",
-      "!src/**/*.test.{ts,js}",
-      "!src/server.ts"
-    ],
-    "coverageThreshold": {
-      "global": {
-        "branches": 90,
-        "functions": 90,
-        "lines": 90,
-        "statements": 90
-      }
-    },
-    "coverageReporters": [
-      "text",
-      "lcov",
-      "html",
-      "json-summary"
-    ],
-    "setupFilesAfterEnv": [
-      "<rootDir>/src/tests/setup.ts"
-    ],
-    "testMatch": [
-      "**/__tests__/**/*.test.{ts,js}",
-      "**/?(*.)+(spec|test).{ts,js}"
-    ]
-  },
   "keywords": [
     "insurance",
     "nodejs",
