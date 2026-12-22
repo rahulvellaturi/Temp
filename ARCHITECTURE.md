@@ -1,16 +1,21 @@
 # Architecture
-npm workspaces: `frontend/`, `backend/`.
+`frontend/` (npm workspace) and `backend/` (Maven project).
 
-## Backend (Express + Prisma + PostgreSQL, :5000)
-- `src/server.ts` entry; `src/routes/*` mounted at `/api/<name>`
-- `src/config/` database, passport; `src/middleware/` auth, errors, logging
-- `prisma/schema.prisma`, `seed.ts`, `demoUsers.ts`
+## Backend (Java 21 + Spring Boot + PostgreSQL, :5000)
+Under `backend/src/main/java/com/assureme/`:
+- `web/` REST controllers mounted at `/api/<name>`, `Views` (JSON shapes), error handling
+- `security/` JWT sign-in, roles, CORS, rate limit, one-time codes
+- `model/` JPA entities, `repository/` Spring Data interfaces
+- `config/` settings and the dev-profile demo data
+
+Schema changes go in `backend/src/main/resources/db/migration/` (Flyway). Settings are in
+`application.yml`; `application-dev.yml` holds local defaults.
 
 ## Frontend (React + TS + Redux + Tailwind, CRACO, :3000)
 - `src/App.tsx` routes; `src/pages/{auth,client,admin}`
 - `src/components/{common,layout,ui}`; `src/store/slices`
-- `src/lib/api.ts` HTTP client; `src/services/*Mock*` sample data
+- `src/lib/api.ts` HTTP client; `src/services/portalService.ts` data calls
 - `@/` = `src/`
 
 ## Run
-`npm install` → PostgreSQL per `backend/.env` → in `backend`: `npx prisma db push`, `npx ts-node prisma/seed.ts` → `npm run dev`
+`npm install`, then `npm run dev` (see README.md). Backend tests: `npm run test:backend`.

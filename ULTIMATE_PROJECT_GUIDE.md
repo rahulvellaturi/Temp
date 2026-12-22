@@ -1,5 +1,7 @@
 # 🏢 AssureMe Insurance Platform - Ultimate Complete Guide
 
+> **Out of date:** the backend is now Java + Spring Boot. Ignore the Node/Express/Prisma instructions below and follow [README.md](README.md).
+
 > **Enterprise-Grade Insurance Client Management System** - The Complete Development, Testing, and Deployment Guide
 
 [![React](https://img.shields.io/badge/React-18.3.1-blue)](https://reactjs.org/)

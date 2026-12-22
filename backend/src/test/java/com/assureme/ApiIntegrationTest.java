@@ -1,0 +1,216 @@
+package com.assureme;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.assureme.security.Totp;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.io.IOException;
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Runs the whole application against a real, throwaway PostgreSQL with the demo data. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+class ApiIntegrationTest {
+
+    static final EmbeddedPostgres POSTGRES = start();
+
+    static EmbeddedPostgres start() {
+        try {
+            // Generous start-up wait and small buffers so it also works on a busy or small machine
+            return EmbeddedPostgres.builder()
+                    .setPGStartupWait(Duration.ofSeconds(90))
+                    .setServerConfig("shared_buffers", "16MB")
+                    .setServerConfig("max_connections", "30")
+                    .start();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> POSTGRES.getJdbcUrl("postgres", "postgres"));
+        registry.add("spring.datasource.username", () -> "postgres");
+        registry.add("spring.datasource.password", () -> "postgres");
+    }
+
+    @Autowired MockMvc mvc;
+    @Autowired JsonMapper json;
+
+    private String login(String email, String password) throws Exception {
+        String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return "Bearer " + json.readTree(body).get("token").asString();
+    }
+
+    @Test
+    void clientSeesOnlyTheirOwnRecords() throws Exception {
+        String john = login("john.doe@example.com", "client123");
+        mvc.perform(get("/api/policies").header("Authorization", john))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.policies.length()").value(1))
+                .andExpect(jsonPath("$.policies[0].policyNumber").value("AUTO-2024-001"))
+                .andExpect(jsonPath("$.policies[0].endDate").value("2024-12-31T00:00:00.000Z"));
+        mvc.perform(get("/api/claims").header("Authorization", john))
+                .andExpect(jsonPath("$.claims[?(@.claimNumber == 'CLM-2024-001')]").exists())
+                .andExpect(jsonPath("$.claims[?(@.claimNumber == 'CLM-2024-002')]").doesNotExist());
+        mvc.perform(get("/api/payments").header("Authorization", john))
+                .andExpect(jsonPath("$.payments[0].policy.policyNumber").value("AUTO-2024-001"));
+    }
+
+    @Test
+    void accessControlIsEnforced() throws Exception {
+        mvc.perform(get("/api/policies")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/policies").header("Authorization", "Bearer nonsense"))
+                .andExpect(status().isUnauthorized());
+        String john = login("john.doe@example.com", "client123");
+        mvc.perform(get("/api/admin/users").header("Authorization", john)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/claims").header("Authorization", john)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void registrationCannotGrantAStaffRole() throws Exception {
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"email":"new@example.com","password":"longenough1","firstName":"New","lastName":"Person",
+                         "role":"SUPER_ADMIN"}"""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.role").value("CLIENT"))
+                .andExpect(jsonPath("$.user.password").doesNotExist());
+    }
+
+    @Test
+    void clientFilesAClaimAndStaffApproveIt() throws Exception {
+        String john = login("john.doe@example.com", "client123");
+        String policies = mvc.perform(get("/api/policies").header("Authorization", john))
+                .andReturn().getResponse().getContentAsString();
+        String policyId = json.readTree(policies).get("policies").get(0).get("id").asString();
+
+        String created = mvc.perform(post("/api/claims").header("Authorization", john)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"policyId\":\"" + policyId + "\",\"incidentDate\":\"2024-03-01\","
+                                + "\"incidentLocation\":\"Car park\",\"description\":\"Scratched rear bumper\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String claimId = json.readTree(created).get("claim").get("id").asString();
+
+        String manager = login("manager@assureme.com", "admin123");
+        mvc.perform(put("/api/admin/claims/" + claimId + "/status").header("Authorization", manager)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"APPROVED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claim.status").value("APPROVED"));
+    }
+
+    @Test
+    void staffListsAndDashboardLoad() throws Exception {
+        String manager = login("manager@assureme.com", "admin123");
+        for (String path : new String[] {"users?search=doe", "policies?search=jane&status=ACTIVE",
+                "claims?search=CLM-2024", "policy-requests", "dashboard"}) {
+            mvc.perform(get("/api/admin/" + path).header("Authorization", manager)).andExpect(status().isOk());
+        }
+        mvc.perform(get("/api/admin/users?search=doe").header("Authorization", manager))
+                .andExpect(jsonPath("$.users[0].email").value("john.doe@example.com"))
+                .andExpect(jsonPath("$.users[0]._count.policies").value(1))
+                .andExpect(jsonPath("$.users[0].password").doesNotExist());
+    }
+
+    private String send(MockHttpServletRequestBuilder request, String token, String body, int expected)
+            throws Exception {
+        request.header("Authorization", token);
+        if (body != null) {
+            request.contentType(MediaType.APPLICATION_JSON).content(body);
+        }
+        return mvc.perform(request).andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();
+    }
+
+    @Test
+    void clientPaymentsMessagesAndChangeRequestsWork() throws Exception {
+        String john = login("john.doe@example.com", "client123");
+        String manager = login("manager@assureme.com", "admin123");
+        String policyId = json.readTree(send(get("/api/policies"), john, null, 200))
+                .get("policies").get(0).get("id").asString();
+        String claims = send(get("/api/claims"), john, null, 200);
+        String claimId = json.readTree(claims).get("claims").valueStream()
+                .filter(c -> c.get("claimNumber").asString().equals("CLM-2024-001"))
+                .findFirst().orElseThrow().get("id").asString();
+
+        send(get("/api/policies/" + policyId), john, null, 200);
+        send(get("/api/claims/" + claimId), john, null, 200);
+        send(post("/api/payments"), john,
+                "{\"policyId\":\"" + policyId + "\",\"amount\":42.5,\"paymentMethodToken\":\"tok_test\"}", 201);
+        send(post("/api/payments"), john, "{\"amount\":-1,\"paymentMethodToken\":\"tok_test\"}", 400);
+        send(get("/api/payments/billing/statements"), john, null, 200);
+
+        String message = send(post("/api/messages"), john,
+                "{\"claimId\":\"" + claimId + "\",\"content\":\"Any news?\"}", 201);
+        send(put("/api/messages/" + json.readTree(message).get("messageData").get("id").asString() + "/read"),
+                john, null, 200);
+        send(get("/api/messages?unreadOnly=true"), john, null, 200);
+
+        String requestId = json.readTree(send(post("/api/policies/" + policyId + "/change-request"), john,
+                "{\"requestType\":\"Add Driver\",\"requestDetails\":{\"name\":\"Sam\"}}", 201))
+                .get("requestId").asString();
+        send(get("/api/policies/requests"), john, null, 200);
+        send(put("/api/admin/policy-requests/" + requestId + "/status"), manager,
+                "{\"status\":\"APPROVED\",\"adminNotes\":\"ok\"}", 200);
+
+        send(get("/api/documents?claimId=" + claimId), john, null, 200);
+        mvc.perform(multipart("/api/documents/upload")
+                        .file(new MockMultipartFile("file", "a.pdf", "application/pdf", new byte[] {1, 2, 3}))
+                        .param("documentType", "CLAIM_SUPPORT")
+                        .header("Authorization", john))
+                .andExpect(status().isServiceUnavailable()); // no Cloudinary keys in tests
+    }
+
+    @Test
+    void staffCanAssignAdjustersAndDeactivateAccounts() throws Exception {
+        String manager = login("manager@assureme.com", "admin123");
+        String adjusterId = json.readTree(send(get("/api/admin/users?search=adjuster@"), manager, null, 200))
+                .get("users").get(0).get("id").asString();
+        String claimId = json.readTree(send(get("/api/admin/claims?search=CLM-2024-002"), manager, null, 200))
+                .get("claims").get(0).get("id").asString();
+        send(put("/api/admin/claims/" + claimId + "/assign-adjuster"), manager,
+                "{\"adjusterId\":\"" + adjusterId + "\"}", 200);
+
+        String demo = login("client@assureme.com", "client123");
+        String demoId = json.readTree(send(get("/api/auth/me"), demo, null, 200)).get("user").get("id").asString();
+        send(put("/api/admin/users/" + demoId + "/status"), manager, "{\"isActive\":false}", 200);
+        send(get("/api/auth/me"), demo, null, 401); // an existing token stops working at once
+        send(put("/api/admin/users/" + demoId + "/status"), manager, "{\"isActive\":true}", 200);
+    }
+
+    @Test
+    void accountSettingsWork() throws Exception {
+        String jane = login("jane.smith@example.com", "client123");
+        send(put("/api/users/profile"), jane, "{\"city\":\"Oakland\"}", 200);
+        send(put("/api/auth/change-password"), jane,
+                "{\"currentPassword\":\"wrong\",\"newPassword\":\"longenough1\"}", 400);
+        String setup = send(post("/api/auth/mfa/setup"), jane, null, 200);
+        String secret = json.readTree(setup).get("secret").asString();
+        send(post("/api/auth/mfa/verify"), jane,
+                "{\"token\":\"" + Totp.code(secret, System.currentTimeMillis() / 30_000) + "\"}", 200);
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"jane.smith@example.com\",\"password\":\"client123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.details.mfaRequired").value(true));
+    }
+}

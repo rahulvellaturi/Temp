@@ -1,0 +1,5 @@
+package com.assureme.model;
+
+public enum DocumentType {
+    POLICY_CONTRACT, DECLARATION_PAGE, ENDORSEMENT, BILLING_STATEMENT, CLAIM_SUPPORT, ID_CARD, OTHER
+}

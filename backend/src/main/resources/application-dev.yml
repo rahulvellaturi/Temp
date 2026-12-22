@@ -1,0 +1,13 @@
+# Local development only. Never activate this profile on a public server.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/assureme_db}
+    username: ${DB_USERNAME:username}
+    password: ${DB_PASSWORD:password}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-development-secret-do-not-use-in-production}
+  rate-limit:
+    max-requests: ${RATE_LIMIT_MAX_REQUESTS:1000}
+  seed-demo-data: true
