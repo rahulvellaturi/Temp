@@ -34,7 +34,8 @@ const PORT = Number(process.env.PORT) || 5000;
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
+  // Requests per IP per window; the portal pages make several API calls each, so allow more in development
+  max: process.env.NODE_ENV === 'development' ? 1000 : 100,
   message: 'Too many requests from this IP, please try again later.',
 });
 
