@@ -33,6 +33,7 @@ import {
 import { policySchemas } from '@/lib/validations';
 import { downloadCsvFile, downloadTextFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
+import { fetchAdminPolicies, fetchAdminUsers } from '@/services/portalService';
 
 const adminCreatePolicySchema = z.object({
   type: z.enum(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'BUSINESS']),
@@ -133,18 +134,29 @@ const AdminPolicies: React.FC = () => {
     successMessage: 'Policy updated successfully!',
   });
 
-  // Mock clients and agents data
-  const availableClients = [
-    { id: '1', name: 'John Doe', email: 'john.doe@email.com' },
-    { id: '2', name: 'Sarah Johnson', email: 'sarah.johnson@email.com' },
-    { id: '4', name: 'Emily Davis', email: 'emily.davis@email.com' },
-    { id: '6', name: 'Robert Wilson', email: 'robert.wilson@email.com' },
-  ];
+  const [availableClients, setAvailableClients] = useState<
+    Array<{ id: string; name: string; email: string }>
+  >([]);
+  const [availableAgents, setAvailableAgents] = useState<
+    Array<{ id: string; name: string; email: string }>
+  >([]);
 
-  const availableAgents = [
-    { id: '3', name: 'Michael Chen', email: 'michael.chen@assureme.com' },
-    { id: '7', name: 'Lisa Anderson', email: 'lisa.anderson@assureme.com' },
-  ];
+  useEffect(() => {
+    const loadPeople = async () => {
+      try {
+        const users = await fetchAdminUsers();
+        const byRole = (role: string) =>
+          users
+            .filter((u) => u.role === role)
+            .map((u) => ({ id: u.id, name: `${u.firstName} ${u.lastName}`, email: u.email }));
+        setAvailableClients(byRole('CLIENT'));
+        setAvailableAgents(byRole('AGENT'));
+      } catch (error) {
+        console.error('Failed to load clients:', error);
+      }
+    };
+    loadPeople();
+  }, []);
 
   useEffect(() => {
     loadPolicies();
@@ -158,166 +170,10 @@ const AdminPolicies: React.FC = () => {
     try {
       setLoading(true);
       
-      // Mock policies data
-      const mockPolicies: Policy[] = [
-        {
-          id: '1',
-          policyNumber: 'AUTO-2024-001',
-          type: 'AUTO',
-          status: 'ACTIVE',
-          clientId: '1',
-          clientName: 'John Doe',
-          clientEmail: 'john.doe@email.com',
-          agentId: '3',
-          agentName: 'Michael Chen',
-          premium: 1200,
-          coverage: 100000,
-          deductible: 500,
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          renewalDate: '2024-12-31',
-          description: 'Comprehensive auto insurance for Toyota Camry 2022',
-          terms: { vehicleYear: 2022, vehicleMake: 'Toyota', vehicleModel: 'Camry' },
-          createdDate: '2023-12-15',
-          lastModified: '2024-01-15',
-          claimsCount: 1,
-          totalClaimsAmount: 5000,
-        },
-        {
-          id: '2',
-          policyNumber: 'HOME-2024-002',
-          type: 'HOME',
-          status: 'ACTIVE',
-          clientId: '1',
-          clientName: 'John Doe',
-          clientEmail: 'john.doe@email.com',
-          agentId: '3',
-          agentName: 'Michael Chen',
-          premium: 800,
-          coverage: 250000,
-          deductible: 1000,
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          renewalDate: '2024-12-31',
-          description: 'Homeowners insurance for single-family residence',
-          terms: { propertyType: 'Single Family', squareFootage: 2000, yearBuilt: 1995 },
-          createdDate: '2023-12-20',
-          lastModified: '2024-01-10',
-          claimsCount: 1,
-          totalClaimsAmount: 12000,
-        },
-        {
-          id: '3',
-          policyNumber: 'LIFE-2024-003',
-          type: 'LIFE',
-          status: 'ACTIVE',
-          clientId: '1',
-          clientName: 'John Doe',
-          clientEmail: 'john.doe@email.com',
-          premium: 2400,
-          coverage: 500000,
-          deductible: 0,
-          startDate: '2024-01-01',
-          endDate: '2044-01-01',
-          renewalDate: '2025-01-01',
-          description: 'Term life insurance policy',
-          terms: { termLength: 20, beneficiaries: ['Jane Doe', 'John Doe Jr.'] },
-          createdDate: '2023-11-30',
-          lastModified: '2023-11-30',
-          claimsCount: 0,
-          totalClaimsAmount: 0,
-        },
-        {
-          id: '4',
-          policyNumber: 'AUTO-2024-004',
-          type: 'AUTO',
-          status: 'ACTIVE',
-          clientId: '2',
-          clientName: 'Sarah Johnson',
-          clientEmail: 'sarah.johnson@email.com',
-          agentId: '7',
-          agentName: 'Lisa Anderson',
-          premium: 1400,
-          coverage: 150000,
-          deductible: 250,
-          startDate: '2024-01-15',
-          endDate: '2025-01-15',
-          renewalDate: '2025-01-15',
-          description: 'Full coverage auto insurance for BMW X3 2023',
-          terms: { vehicleYear: 2023, vehicleMake: 'BMW', vehicleModel: 'X3' },
-          createdDate: '2024-01-10',
-          lastModified: '2024-01-15',
-          claimsCount: 0,
-          totalClaimsAmount: 0,
-        },
-        {
-          id: '5',
-          policyNumber: 'HOME-2024-005',
-          type: 'HOME',
-          status: 'ACTIVE',
-          clientId: '2',
-          clientName: 'Sarah Johnson',
-          clientEmail: 'sarah.johnson@email.com',
-          premium: 1000,
-          coverage: 300000,
-          deductible: 1500,
-          startDate: '2024-02-01',
-          endDate: '2025-02-01',
-          renewalDate: '2025-02-01',
-          description: 'Condo insurance policy',
-          terms: { propertyType: 'Condominium', squareFootage: 1200, yearBuilt: 2010 },
-          createdDate: '2024-01-25',
-          lastModified: '2024-02-01',
-          claimsCount: 0,
-          totalClaimsAmount: 0,
-        },
-        {
-          id: '6',
-          policyNumber: 'HEALTH-2024-006',
-          type: 'HEALTH',
-          status: 'PENDING',
-          clientId: '4',
-          clientName: 'Emily Davis',
-          clientEmail: 'emily.davis@email.com',
-          premium: 3600,
-          coverage: 50000,
-          deductible: 2000,
-          startDate: '2024-03-01',
-          endDate: '2025-03-01',
-          renewalDate: '2025-03-01',
-          description: 'Individual health insurance plan',
-          terms: { planType: 'Individual', networkType: 'PPO' },
-          createdDate: '2024-02-15',
-          lastModified: '2024-02-20',
-          claimsCount: 0,
-          totalClaimsAmount: 0,
-        },
-        {
-          id: '7',
-          policyNumber: 'AUTO-2023-007',
-          type: 'AUTO',
-          status: 'EXPIRED',
-          clientId: '6',
-          clientName: 'Robert Wilson',
-          clientEmail: 'robert.wilson@email.com',
-          premium: 1100,
-          coverage: 75000,
-          deductible: 1000,
-          startDate: '2023-01-01',
-          endDate: '2023-12-31',
-          renewalDate: '2023-12-31',
-          description: 'Basic auto insurance for Honda Civic 2019',
-          terms: { vehicleYear: 2019, vehicleMake: 'Honda', vehicleModel: 'Civic' },
-          createdDate: '2022-12-15',
-          lastModified: '2023-12-31',
-          claimsCount: 2,
-          totalClaimsAmount: 8500,
-        },
-      ];
-
-      setPolicies(mockPolicies);
+      setPolicies(await fetchAdminPolicies());
     } catch (error) {
       console.error('Failed to load policies:', error);
+      toast.error('Could not load policies', 'Please refresh to try again.');
     } finally {
       setLoading(false);
     }
@@ -343,17 +199,6 @@ const AdminPolicies: React.FC = () => {
     }
 
     setFilteredPolicies(filtered);
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors = {
-      ACTIVE: 'success',
-      INACTIVE: 'warning',
-      PENDING: 'info',
-      EXPIRED: 'error',
-      CANCELLED: 'error'
-    };
-    return colors[status as keyof typeof colors] || 'default';
   };
 
   const getTypeIcon = (type: string) => {
@@ -512,12 +357,10 @@ const AdminPolicies: React.FC = () => {
                   </h2>
                   <div className="flex items-center space-x-2">
                     <StatusBadge 
-                      status={selectedPolicy.type} 
-                      variant="default"
+                      status={selectedPolicy.type}
                     />
                     <StatusBadge 
-                      status={selectedPolicy.status} 
-                      variant={getStatusColor(selectedPolicy.status) as any}
+                      status={selectedPolicy.status}
                     />
                   </div>
                 </div>
@@ -1029,8 +872,7 @@ const AdminPolicies: React.FC = () => {
                   </td>
                   <td className="py-3 px-4">
                     <StatusBadge 
-                      status={policy.status} 
-                      variant={getStatusColor(policy.status) as any}
+                      status={policy.status}
                     />
                   </td>
                   <td className="py-3 px-4 font-medium">

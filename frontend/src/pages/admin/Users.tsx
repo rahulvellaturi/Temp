@@ -8,7 +8,7 @@ import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { FormField, FormInput } from '@/components/common/Form';
-import mockDataService from '@/services/mockDataService';
+import { fetchAdminUsers, setUserActive } from '@/services/portalService';
 import { 
   Users as UsersIcon, 
   Plus, 
@@ -70,7 +70,7 @@ interface NewUserData {
   city?: string;
   state?: string;
   zipCode?: string;
-  sendWelcomeEmail: boolean;
+  sendWelcomeEmail?: boolean;
 }
 
 const AdminUsers: React.FC = () => {
@@ -142,125 +142,12 @@ const AdminUsers: React.FC = () => {
     try {
       setLoading(true);
       
-      // Load users from mock data service
-      const allUsers = mockDataService.getUsers();
-      
-      // Mock users data
-      const mockUsers = [
-        {
-          id: '1',
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'john.doe@email.com',
-          phone: '(555) 123-4567',
-          role: 'CLIENT',
-          status: 'ACTIVE',
-          dateJoined: '2023-06-15',
-          lastLogin: '2024-01-20T09:30:00Z',
-          address: '123 Main St',
-          city: 'New York',
-          state: 'NY',
-          zipCode: '10001',
-          policiesCount: 3,
-          claimsCount: 1,
-          totalPremiums: 3600,
-        },
-        {
-          id: '2',
-          firstName: 'Sarah',
-          lastName: 'Johnson',
-          email: 'sarah.johnson@email.com',
-          phone: '(555) 987-6543',
-          role: 'CLIENT',
-          status: 'ACTIVE',
-          dateJoined: '2023-08-22',
-          lastLogin: '2024-01-19T14:15:00Z',
-          address: '456 Oak Ave',
-          city: 'Los Angeles',
-          state: 'CA',
-          zipCode: '90210',
-          policiesCount: 2,
-          claimsCount: 0,
-          totalPremiums: 2400,
-        },
-        {
-          id: '3',
-          firstName: 'Michael',
-          lastName: 'Chen',
-          email: 'michael.chen@assureme.com',
-          phone: '(555) 456-7890',
-          role: 'AGENT',
-          status: 'ACTIVE',
-          dateJoined: '2022-03-10',
-          lastLogin: '2024-01-20T08:45:00Z',
-          address: '789 Pine Rd',
-          city: 'Chicago',
-          state: 'IL',
-          zipCode: '60601',
-          policiesCount: 0,
-          claimsCount: 0,
-          totalPremiums: 0,
-        },
-        {
-          id: '4',
-          firstName: 'Emily',
-          lastName: 'Davis',
-          email: 'emily.davis@email.com',
-          phone: '(555) 321-0987',
-          role: 'CLIENT',
-          status: 'INACTIVE',
-          dateJoined: '2023-12-05',
-          lastLogin: '2023-12-20T16:30:00Z',
-          address: '321 Elm St',
-          city: 'Miami',
-          state: 'FL',
-          zipCode: '33101',
-          policiesCount: 1,
-          claimsCount: 2,
-          totalPremiums: 1200,
-        },
-        {
-          id: '5',
-          firstName: 'Admin',
-          lastName: 'User',
-          email: 'admin@assureme.com',
-          phone: '(555) 000-0000',
-          role: 'ADMIN',
-          status: 'ACTIVE',
-          dateJoined: '2022-01-01',
-          lastLogin: '2024-01-20T10:00:00Z',
-          address: '100 Corporate Blvd',
-          city: 'Boston',
-          state: 'MA',
-          zipCode: '02101',
-          policiesCount: 0,
-          claimsCount: 0,
-          totalPremiums: 0,
-        },
-        {
-          id: '6',
-          firstName: 'Robert',
-          lastName: 'Wilson',
-          email: 'robert.wilson@email.com',
-          phone: '(555) 654-3210',
-          role: 'CLIENT',
-          status: 'SUSPENDED',
-          dateJoined: '2023-04-18',
-          lastLogin: '2024-01-10T12:00:00Z',
-          address: '567 Maple Dr',
-          city: 'Seattle',
-          state: 'WA',
-          zipCode: '98101',
-          policiesCount: 2,
-          claimsCount: 3,
-          totalPremiums: 2800,
-        },
-      ];
-      
-      setUsers(mockUsers);
-      setFilteredUsers(mockUsers);
+      const allUsers = await fetchAdminUsers();
+      setUsers(allUsers);
+      setFilteredUsers(allUsers);
     } catch (error) {
       console.error('Failed to load users:', error);
+      toast.error('Could not load users', 'Please refresh to try again.');
     } finally {
       setLoading(false);
     }
@@ -286,24 +173,6 @@ const AdminUsers: React.FC = () => {
     }
 
     setFilteredUsers(filtered);
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors = {
-      ACTIVE: 'success',
-      INACTIVE: 'warning',
-      SUSPENDED: 'error'
-    };
-    return colors[status as keyof typeof colors] || 'default';
-  };
-
-  const getRoleColor = (role: string) => {
-    const colors = {
-      CLIENT: 'default',
-      AGENT: 'info',
-      ADMIN: 'error'
-    };
-    return colors[role as keyof typeof colors] || 'default';
   };
 
   const formatCurrency = (amount: number) => {
@@ -393,7 +262,16 @@ const AdminUsers: React.FC = () => {
     toast.success('User updated');
   };
 
-  const handleStatusChange = async (userId: string, newStatus: string) => {
+  const handleStatusChange = async (userId: string, requested: string) => {
+    // Accounts are only active or inactive in the database
+    const newStatus = requested === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE';
+    try {
+      await setUserActive(userId, newStatus === 'ACTIVE');
+    } catch (error) {
+      console.error('Failed to update user status:', error);
+      toast.error('Update failed', 'The user status was not changed.');
+      return;
+    }
     setUsers((prev) =>
       prev.map((user) =>
         user.id === userId ? { ...user, status: newStatus as User['status'] } : user
@@ -432,12 +310,10 @@ const AdminUsers: React.FC = () => {
                   </h2>
                   <div className="flex items-center space-x-2">
                     <StatusBadge 
-                      status={selectedUser.role} 
-                      variant={getRoleColor(selectedUser.role) as any}
+                      status={selectedUser.role}
                     />
                     <StatusBadge 
-                      status={selectedUser.status} 
-                      variant={getStatusColor(selectedUser.status) as any}
+                      status={selectedUser.status}
                     />
                   </div>
                 </div>
@@ -1034,14 +910,12 @@ const AdminUsers: React.FC = () => {
                   </td>
                   <td className="py-3 px-4">
                     <StatusBadge 
-                      status={user.role} 
-                      variant={getRoleColor(user.role) as any}
+                      status={user.role}
                     />
                   </td>
                   <td className="py-3 px-4">
                     <StatusBadge 
-                      status={user.status} 
-                      variant={getStatusColor(user.status) as any}
+                      status={user.status}
                     />
                   </td>
                   <td className="py-3 px-4 text-sm text-neutral-600">

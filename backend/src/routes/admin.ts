@@ -3,9 +3,16 @@ import { z } from 'zod';
 import { prisma } from '../config/database';
 import { asyncHandler } from '../middleware/errorHandler';
 import { authenticate, authorizeAdmin, AuthenticatedRequest } from '../middleware/auth';
-import { UserRole, ClaimStatus, ChangeRequestStatus } from '@prisma/client';
+import { UserRole, ClaimStatus, ChangeRequestStatus, PaymentStatus, PolicyStatus } from '@prisma/client';
 
 const router = express.Router();
+
+const RESOLVED_CLAIM_STATUSES: ClaimStatus[] = [
+  ClaimStatus.APPROVED,
+  ClaimStatus.REJECTED,
+  ClaimStatus.PAID,
+  ClaimStatus.CLOSED,
+];
 
 // All admin routes require authentication and admin role
 router.use(authenticate);
@@ -33,6 +40,139 @@ const updateClaimStatusSchema = z.object({
 const assignAdjusterSchema = z.object({
   adjusterId: z.string().uuid(),
 });
+
+/**
+ * @swagger
+ * /api/admin/dashboard:
+ *   get:
+ *     summary: Get summary statistics and recent activity (Admin only)
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dashboard statistics and recent activity
+ */
+router.get('/dashboard', asyncHandler(async (req: AuthenticatedRequest, res) => {
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const completed = { status: PaymentStatus.COMPLETED };
+  const name = { select: { firstName: true, lastName: true } };
+
+  const [
+    totalUsers,
+    activeUsers,
+    newUsers,
+    totalPolicies,
+    activePolicies,
+    newPolicies,
+    claimsByStatus,
+    resolvedClaims,
+    totalRevenue,
+    monthlyRevenue,
+    latestUsers,
+    latestPolicies,
+    latestClaims,
+    latestPayments,
+  ] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: { isActive: true } }),
+    prisma.user.count({ where: { createdAt: { gte: monthStart } } }),
+    prisma.policy.count(),
+    prisma.policy.count({ where: { status: PolicyStatus.ACTIVE } }),
+    prisma.policy.count({ where: { createdAt: { gte: monthStart } } }),
+    prisma.claim.groupBy({ by: ['status'], _count: { _all: true } }),
+    prisma.claim.findMany({
+      where: { status: { in: RESOLVED_CLAIM_STATUSES } },
+      select: { submittedAt: true, updatedAt: true },
+    }),
+    prisma.payment.aggregate({ where: completed, _sum: { amount: true } }),
+    prisma.payment.aggregate({
+      where: { ...completed, paymentDate: { gte: monthStart } },
+      _sum: { amount: true },
+    }),
+    prisma.user.findMany({ take: 5, orderBy: { createdAt: 'desc' } }),
+    prisma.policy.findMany({ take: 5, orderBy: { createdAt: 'desc' }, include: { user: name } }),
+    prisma.claim.findMany({ take: 5, orderBy: { submittedAt: 'desc' }, include: { user: name } }),
+    prisma.payment.findMany({
+      where: completed,
+      take: 5,
+      orderBy: { paymentDate: 'desc' },
+      include: { user: name },
+    }),
+  ]);
+
+  const fullName = (user: { firstName: string; lastName: string }) =>
+    `${user.firstName} ${user.lastName}`;
+  // Share of records that already existed before this month which were added this month
+  const growth = (added: number, total: number) =>
+    total > added ? Math.round((added / (total - added)) * 100) : 0;
+
+  const totalClaims = claimsByStatus.reduce((sum, group) => sum + group._count._all, 0);
+  const pendingClaims = claimsByStatus
+    .filter((group) => !RESOLVED_CLAIM_STATUSES.includes(group.status))
+    .reduce((sum, group) => sum + group._count._all, 0);
+  const resolutionMs = resolvedClaims.reduce(
+    (sum, claim) => sum + (claim.updatedAt.getTime() - claim.submittedAt.getTime()),
+    0
+  );
+
+  const recentActivity = [
+    ...latestUsers.map((user) => ({
+      id: `user-${user.id}`,
+      type: 'USER_REGISTERED',
+      description: 'New account registered',
+      timestamp: user.createdAt,
+      user: fullName(user),
+    })),
+    ...latestPolicies.map((policy) => ({
+      id: `policy-${policy.id}`,
+      type: 'POLICY_CREATED',
+      description: `Policy ${policy.policyNumber} created`,
+      timestamp: policy.createdAt,
+      user: fullName(policy.user),
+    })),
+    ...latestClaims.map((claim) => ({
+      id: `claim-${claim.id}`,
+      type: 'CLAIM_FILED',
+      description: `Claim ${claim.claimNumber} filed`,
+      timestamp: claim.submittedAt,
+      user: fullName(claim.user),
+    })),
+    ...latestPayments.map((payment) => ({
+      id: `payment-${payment.id}`,
+      type: 'PAYMENT_RECEIVED',
+      description: 'Premium payment received',
+      timestamp: payment.paymentDate,
+      user: fullName(payment.user),
+      amount: payment.amount,
+    })),
+  ]
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+    .slice(0, 10);
+
+  res.json({
+    stats: {
+      totalUsers,
+      activeUsers,
+      totalPolicies,
+      activePolicies,
+      totalClaims,
+      pendingClaims,
+      totalRevenue: totalRevenue._sum.amount ?? 0,
+      monthlyRevenue: monthlyRevenue._sum.amount ?? 0,
+      userGrowth: growth(newUsers, totalUsers),
+      policyGrowth: growth(newPolicies, totalPolicies),
+      claimResolutionRate: totalClaims
+        ? Math.round((resolvedClaims.length / totalClaims) * 100)
+        : 0,
+      averageClaimTime: resolvedClaims.length
+        ? Math.round(resolutionMs / resolvedClaims.length / 86_400_000)
+        : 0,
+    },
+    recentActivity,
+  });
+}));
 
 /**
  * @swagger
@@ -99,8 +239,14 @@ router.get('/users', asyncHandler(async (req: AuthenticatedRequest, res) => {
         phone: true,
         role: true,
         isActive: true,
+        address: true,
+        city: true,
+        state: true,
+        zipCode: true,
         createdAt: true,
         updatedAt: true,
+        _count: { select: { policies: true, claims: true } },
+        policies: { select: { premiumAmount: true } },
       },
       skip,
       take,
@@ -248,6 +394,11 @@ router.get('/policies', asyncHandler(async (req: AuthenticatedRequest, res) => {
             firstName: true,
             lastName: true,
             email: true,
+          }
+        },
+        claims: {
+          select: {
+            payoutAmount: true,
           }
         }
       },
@@ -493,6 +644,11 @@ router.get('/claims', asyncHandler(async (req: AuthenticatedRequest, res) => {
             firstName: true,
             lastName: true,
             email: true,
+          }
+        },
+        documents: {
+          select: {
+            id: true,
           }
         }
       },

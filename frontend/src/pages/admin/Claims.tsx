@@ -4,13 +4,13 @@ import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import PageHeader from '@/components/common/PageHeader';
 import { Claim, ClaimStatus } from '@/types';
-import unifiedMockDataService from '@/services/unifiedMockDataService';
+import { fetchAdminClaims, setClaimStatus } from '@/services/portalService';
 import { useDataLoader } from '@/hooks/useDataLoader';
 import { downloadCsvFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
 import { Search, Filter, Eye, CheckCircle, XCircle, Clock, AlertTriangle, FileText, DollarSign, Calendar, User, Mail } from 'lucide-react';
 
-const loadClaims = () => unifiedMockDataService.fetchClaimsAsync();
+const loadClaims = () => fetchAdminClaims();
 
 const AdminClaims: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -53,7 +53,15 @@ const AdminClaims: React.FC = () => {
   }, [claimsList, searchTerm, statusFilter, policyTypeFilter]);
 
   const handleStatusChange = useCallback(
-    (claimId: string, newStatus: ClaimStatus) => {
+    async (claimId: string, newStatus: ClaimStatus) => {
+      try {
+        await setClaimStatus(claimId, newStatus);
+      } catch (error) {
+        console.error('Failed to update claim:', error);
+        toast.error('Update failed', 'The claim status was not changed.');
+        return;
+      }
+
       setClaims(
         claimsList.map((claim) =>
           claim.id === claimId ? { ...claim, status: newStatus } : claim
@@ -112,7 +120,7 @@ const AdminClaims: React.FC = () => {
   if (isLoading && claimsList.length === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Claims Management" subtitle="Manage and review insurance claims" />
+        <PageHeader title="Claims Management" description="Manage and review insurance claims" />
         <div className="space-y-4">
           {[...Array(5)].map((_, i) => (
             <Card key={i} className="p-6">
@@ -132,8 +140,8 @@ const AdminClaims: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Claims Management"
-        subtitle="Manage and review insurance claims"
-        action={
+        description="Manage and review insurance claims"
+        actions={
           <Button variant="primary" size="sm" onClick={handleExportClaims}>
             <FileText className="w-4 h-4 mr-2" />
             Export Claims
@@ -267,7 +275,7 @@ const AdminClaims: React.FC = () => {
                         Approve
                       </Button>
                       <Button
-                        variant="danger"
+                        variant="destructive"
                         size="sm"
                         onClick={() => handleStatusChange(claim.id, 'REJECTED')}
                       >
@@ -396,7 +404,7 @@ const AdminClaims: React.FC = () => {
                     Move to Review
                   </Button>
                   <Button
-                    variant="danger"
+                    variant="destructive"
                     onClick={() => {
                       handleStatusChange(selectedClaim.id, 'REJECTED');
                       setShowClaimModal(false);
@@ -422,7 +430,7 @@ const AdminClaims: React.FC = () => {
                     Approve Claim
                   </Button>
                   <Button
-                    variant="danger"
+                    variant="destructive"
                     onClick={() => {
                       handleStatusChange(selectedClaim.id, 'REJECTED');
                       setShowClaimModal(false);
