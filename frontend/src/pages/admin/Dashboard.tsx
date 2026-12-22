@@ -6,7 +6,7 @@ import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
-import mockDataService from '@/services/mockDataService';
+import { fetchAdminDashboard } from '@/services/portalService';
 import { 
   Users, 
   Shield, 
@@ -95,68 +95,12 @@ const AdminDashboard: React.FC = () => {
     try {
       setLoading(true);
       
-      // Load data from mock data service
-      const adminStats = mockDataService.getAdminStats();
-      const recentActivity = mockDataService.getRecentActivity();
-      const quickActions = mockDataService.getQuickActions();
-      
-      setStats(adminStats);
-      setRecentActivity(recentActivity);
-      
-      // Mock activity data
-      const mockActivity = [
-        {
-          id: '1',
-          type: 'USER_REGISTERED',
-          description: 'New client registration',
-          timestamp: '2024-01-20T10:30:00Z',
-          user: 'Sarah Johnson',
-        },
-        {
-          id: '2',
-          type: 'CLAIM_FILED',
-          description: 'Auto insurance claim filed',
-          timestamp: '2024-01-20T09:45:00Z',
-          user: 'Michael Chen',
-          amount: 5000,
-        },
-        {
-          id: '3',
-          type: 'POLICY_CREATED',
-          description: 'Home insurance policy created',
-          timestamp: '2024-01-20T09:15:00Z',
-          user: 'Emily Davis',
-          amount: 1200,
-        },
-        {
-          id: '4',
-          type: 'PAYMENT_RECEIVED',
-          description: 'Premium payment received',
-          timestamp: '2024-01-20T08:30:00Z',
-          user: 'Robert Wilson',
-          amount: 800,
-        },
-        {
-          id: '5',
-          type: 'CLAIM_APPROVED',
-          description: 'Water damage claim approved',
-          timestamp: '2024-01-20T08:00:00Z',
-          user: 'Lisa Anderson',
-          amount: 12000,
-        },
-        {
-          id: '6',
-          type: 'USER_REGISTERED',
-          description: 'New client registration',
-          timestamp: '2024-01-19T16:20:00Z',
-          user: 'David Martinez',
-        },
-      ];
-
-      setStats(adminStats);
-      setRecentActivity(mockActivity);
+      const dashboard = await fetchAdminDashboard();
+      setStats(dashboard.stats);
+      setRecentActivity(dashboard.recentActivity);
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
+      toast.error('Could not load the dashboard', 'Please refresh to try again.');
     } finally {
       setLoading(false);
     }
@@ -353,7 +297,7 @@ const AdminDashboard: React.FC = () => {
               <p className="text-2xl font-bold text-neutral-900">{formatCurrency(stats.monthlyRevenue)}</p>
               <div className="flex items-center mt-2">
                 <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                <span className="text-sm text-green-600">Revenue growth</span>
+                <span className="text-sm text-green-600">Completed payments</span>
               </div>
             </div>
             <DollarSign className="h-8 w-8 text-green-500" />
@@ -376,11 +320,11 @@ const AdminDashboard: React.FC = () => {
             <div className="w-full bg-neutral-200 rounded-full h-2">
               <div 
                 className="bg-green-500 h-2 rounded-full" 
-                style={{ width: `${(stats.activeUsers / stats.totalUsers) * 100}%` }}
+                style={{ width: `${(stats.activeUsers / (stats.totalUsers || 1)) * 100}%` }}
               ></div>
             </div>
             <div className="flex justify-between text-sm text-neutral-600">
-              <span>{((stats.activeUsers / stats.totalUsers) * 100).toFixed(1)}% active</span>
+              <span>{((stats.activeUsers / (stats.totalUsers || 1)) * 100).toFixed(1)}% active</span>
               <span>{stats.totalUsers - stats.activeUsers} inactive</span>
             </div>
           </div>
@@ -425,7 +369,7 @@ const AdminDashboard: React.FC = () => {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-neutral-600">Average per Policy</span>
-              <span className="font-medium">{formatCurrency(stats.totalRevenue / stats.totalPolicies)}</span>
+              <span className="font-medium">{formatCurrency(stats.totalRevenue / (stats.totalPolicies || 1))}</span>
             </div>
           </div>
         </Card>
@@ -507,8 +451,7 @@ const AdminDashboard: React.FC = () => {
             <h4 className="font-medium text-orange-900">System Notifications</h4>
             <div className="mt-2 space-y-2 text-sm text-orange-800">
               <p>• {stats.pendingClaims} claims require immediate attention</p>
-              <p>• Monthly backup scheduled for tonight at 2:00 AM</p>
-              <p>• {stats.totalUsers - stats.activeUsers} users haven't logged in for 30+ days</p>
+              <p>• {stats.totalUsers - stats.activeUsers} accounts are inactive</p>
             </div>
           </div>
         </div>

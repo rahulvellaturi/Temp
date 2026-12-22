@@ -1,5 +1,5 @@
 import React from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import { UseGenericFormReturn } from '@/hooks/useGenericForm';
 import { FormModal } from '@/components/common/Modal';
 import { FormField, FormInput } from '@/components/common/Form';
 import { DollarSign, MapPin } from 'lucide-react';
@@ -16,7 +16,7 @@ interface NewClaimModalProps {
   onClose: () => void;
   onSubmit: (data: any) => Promise<void>;
   isLoading: boolean;
-  form: UseFormReturn<any>;
+  form: UseGenericFormReturn<any>;
   availablePolicies: PolicyOption[];
   claimTypes: Record<string, string[]>;
 }

@@ -5,7 +5,8 @@ import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
-import mockDataService from '@/services/mockDataService';
+import { fetchClientDashboard } from '@/services/portalService';
+import { toast } from '@/components/ui/toaster';
 import { 
   Shield, 
   FileText, 
@@ -26,7 +27,7 @@ interface Policy {
   id: string;
   type: string;
   policyNumber: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'PENDING' | 'EXPIRED';
+  status: string;
   premium: number;
   coverage: number;
   nextPayment: string;
@@ -39,7 +40,7 @@ interface Claim {
   claimNumber: string;
   type: string;
   amount: number;
-  status: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'DENIED' | 'PAID';
+  status: string;
   submittedDate: string;
   description: string;
 }
@@ -47,7 +48,7 @@ interface Claim {
 interface Payment {
   id: string;
   amount: number;
-  status: 'PENDING' | 'COMPLETED' | 'FAILED';
+  status: string;
   dueDate: string;
   policyType: string;
   method: string;
@@ -75,43 +76,11 @@ const Dashboard: React.FC = () => {
 
   const loadDashboardData = async () => {
     try {
-      // Load data from mock data service
-      const userId = user?.id || '1'; // Default to user ID 1 for demo
-      const dashboardData = mockDataService.getDashboardData(userId);
-
-      setDashboardData({
-        policies: dashboardData.policies,
-        claims: dashboardData.claims,
-        payments: dashboardData.payments,
-        stats: dashboardData.stats,
-      });
+      setDashboardData(await fetchClientDashboard());
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
+      toast.error('Could not load your dashboard', 'Please refresh to try again.');
     }
-  };
-
-  const getStatusColor = (status: string, type: 'policy' | 'claim' | 'payment') => {
-    const statusMap = {
-      policy: {
-        ACTIVE: 'success',
-        INACTIVE: 'warning',
-        PENDING: 'warning',
-        EXPIRED: 'error'
-      },
-      claim: {
-        SUBMITTED: 'info',
-        UNDER_REVIEW: 'warning',
-        APPROVED: 'success',
-        DENIED: 'error',
-        PAID: 'success'
-      },
-      payment: {
-        PENDING: 'warning',
-        COMPLETED: 'success',
-        FAILED: 'error'
-      }
-    };
-    return statusMap[type][status as keyof typeof statusMap[typeof type]] || 'default';
   };
 
   const formatCurrency = (amount: number) => {
@@ -122,6 +91,7 @@ const Dashboard: React.FC = () => {
   };
 
   const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -211,8 +181,7 @@ const Dashboard: React.FC = () => {
                     <p className="text-sm text-neutral-600">{policy.policyNumber}</p>
                   </div>
                   <StatusBadge 
-                    status={policy.status} 
-                    variant={getStatusColor(policy.status, 'policy') as any}
+                    status={policy.status}
                   />
                 </div>
                 
@@ -261,8 +230,7 @@ const Dashboard: React.FC = () => {
                       <p className="text-sm text-neutral-600">{claim.claimNumber}</p>
                     </div>
                     <StatusBadge 
-                      status={claim.status} 
-                      variant={getStatusColor(claim.status, 'claim') as any}
+                      status={claim.status}
                     />
                   </div>
                   
@@ -323,8 +291,7 @@ const Dashboard: React.FC = () => {
                   <td className="py-3 px-4">{payment.method}</td>
                   <td className="py-3 px-4">
                     <StatusBadge 
-                      status={payment.status} 
-                      variant={getStatusColor(payment.status, 'payment') as any}
+                      status={payment.status}
                     />
                   </td>
                   <td className="py-3 px-4">

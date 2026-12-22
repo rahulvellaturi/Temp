@@ -7,9 +7,10 @@ import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import StatsCard, { StatsGrid } from '@/components/common/StatsCard';
 import { FormField, FormInput } from '@/components/common/Form';
-import { getClaimsData, getAvailablePolicies, getClaimTypes } from '@/services/staticDataService';
+import { getClaimTypes } from '@/services/staticDataService';
+import { fetchClientClaims, fetchPolicyOptions, submitClaim } from '@/services/portalService';
 import { formatCurrency, formatDate } from '@/lib/formatters';
-import { getStatusColor, getPolicyIcon } from '@/lib/statusUtils';
+import { getPolicyIcon } from '@/lib/statusUtils';
 import ClaimDetailsModal, { ClientClaim } from '@/pages/client/claims/ClaimDetailsModal';
 import NewClaimModal from '@/pages/client/claims/NewClaimModal';
 import {
@@ -38,7 +39,7 @@ interface NewClaimData {
   witnesses?: string;
 }
 
-const loadClaims = async () => getClaimsData() as ClientClaim[];
+const loadClaims = async (): Promise<ClientClaim[]> => fetchClientClaims();
 
 const Claims: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,10 +49,11 @@ const Claims: React.FC = () => {
   const [showDetails, setShowDetails] = useState(false);
   const [showNewClaimForm, setShowNewClaimForm] = useState(false);
 
-  const { data: claims, loading, refetch, setData: setClaims } = useDataLoader(loadClaims, { initialData: [] });
+  const { data: claims, loading, refetch } = useDataLoader(loadClaims, { initialData: [] });
   const claimsList = claims ?? [];
 
-  const availablePolicies = getAvailablePolicies();
+  const { data: policyOptions } = useDataLoader(fetchPolicyOptions, { initialData: [] });
+  const availablePolicies = policyOptions ?? [];
   const claimTypes = getClaimTypes();
 
   const newClaimForm = useGenericForm({
@@ -101,36 +103,23 @@ const Claims: React.FC = () => {
 
   const handleNewClaim = async (data: NewClaimData) => {
     try {
-      const policy = availablePolicies.find((p) => p.id === data.policyId);
-      const newClaim: ClientClaim = {
-        id: `claim-${Date.now()}`,
-        claimNumber: `CLM-${new Date().getFullYear()}-${String(claimsList.length + 1).padStart(3, '0')}`,
+      // The API has no claim type or estimate columns, so keep them in the description
+      const details = [
+        `${data.type}: ${data.description}`,
+        data.estimatedAmount ? `Estimated damage: $${data.estimatedAmount}` : '',
+        data.policeReportNumber ? `Police report: ${data.policeReportNumber}` : '',
+        data.witnesses ? `Witnesses: ${data.witnesses}` : '',
+      ];
+      const response = await submitClaim({
         policyId: data.policyId,
-        policyType: (policy?.type as ClientClaim['policyType']) ?? 'AUTO',
-        policyNumber: policy?.number ?? 'N/A',
-        type: data.type,
-        status: 'SUBMITTED',
-        amount: data.estimatedAmount || 0,
-        estimatedAmount: data.estimatedAmount,
-        submittedDate: new Date().toISOString(),
         incidentDate: data.incidentDate,
-        description: data.description,
-        location: data.location,
-        documents: [],
-        timeline: [
-          {
-            id: '1',
-            date: new Date().toISOString(),
-            event: 'Claim Submitted',
-            description: 'Your claim was submitted successfully.',
-            status: 'COMPLETED',
-          },
-        ],
-      };
-      setClaims([newClaim, ...claimsList]);
+        incidentLocation: data.location || 'Not specified',
+        description: details.filter(Boolean).join('\n'),
+      });
+      await refetch();
       setShowNewClaimForm(false);
       newClaimForm.reset();
-      toast.success('Claim filed', `${newClaim.claimNumber} was submitted.`);
+      toast.success('Claim filed', `${response.data.claim.claimNumber} was submitted.`);
     } catch (error) {
       console.error('Failed to file claim:', error);
       toast.error('Claim failed', 'Unable to submit claim.');
@@ -273,7 +262,7 @@ const Claims: React.FC = () => {
                 <div className="claims-item-details">
                   <div className="claims-item-header">
                     <h3 className="claims-item-number">{claim.claimNumber}</h3>
-                    <StatusBadge status={claim.status} variant={getStatusColor(claim.status) as any} />
+                    <StatusBadge status={claim.status} />
                   </div>
                   <p className="claims-item-meta">
                     {claim.type} • {claim.policyNumber}
@@ -339,7 +328,7 @@ const Claims: React.FC = () => {
         isLoading={loading}
         form={newClaimForm}
         availablePolicies={availablePolicies}
-        claimTypes={claimTypes}
+        claimTypes={{ ...claimTypes }}
       />
     </div>
   );

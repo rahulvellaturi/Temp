@@ -104,7 +104,7 @@ const Profile: React.FC = () => {
       lastName: user?.lastName || '',
       email: user?.email || '',
       phone: user?.phone || '',
-      dateOfBirth: user?.dateOfBirth || '',
+      dateOfBirth: '',
       address: user?.address || '',
       city: user?.city || '',
       state: user?.state || '',
@@ -631,7 +631,7 @@ const Profile: React.FC = () => {
                     </span>
                   )}
                   <Button
-                    variant={securitySettings.mfaEnabled ? "outline" : "default"}
+                    variant={securitySettings.mfaEnabled ? "outline" : "primary"}
                     onClick={handleToggleMFA}
                   >
                     {securitySettings.mfaEnabled ? 'Disable MFA' : 'Enable MFA'}

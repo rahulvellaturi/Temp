@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useAppSelector } from '@/hooks/useAppDispatch';
 import { useGenericForm } from '@/hooks/useGenericForm';
 import { useDataLoader } from '@/hooks/useDataLoader';
-import unifiedMockDataService from '@/services/unifiedMockDataService';
+import { fetchClientPayments, fetchPolicyOptions, submitPayment } from '@/services/portalService';
 import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
@@ -31,7 +30,7 @@ import { paymentSchemas } from '@/lib/validations';
 import { buildReceiptText, downloadTextFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
 
-const loadPaymentsData = () => unifiedMockDataService.fetchPaymentsAsync();
+const loadPaymentsData = async (): Promise<Payment[]> => fetchClientPayments();
 
 interface Payment {
   id: string;
@@ -77,7 +76,6 @@ interface NewPaymentData {
 }
 
 const Payments: React.FC = () => {
-  const { user } = useAppSelector((state) => state.auth);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [filteredPayments, setFilteredPayments] = useState<Payment[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -88,7 +86,7 @@ const Payments: React.FC = () => {
   const [showAddPaymentMethod, setShowAddPaymentMethod] = useState(false);
 
   // Load data using unified service
-  const { data: payments, loading, setData: setPayments } = useDataLoader(
+  const { data: payments, loading, setData: setPayments, refetch } = useDataLoader(
     loadPaymentsData,
     { initialData: [] }
   );
@@ -96,7 +94,8 @@ const Payments: React.FC = () => {
   const paymentsList = payments ?? [];
 
   // Available policies for payment
-  const availablePolicies = unifiedMockDataService.getAvailablePolicies();
+  const { data: policyOptions } = useDataLoader(fetchPolicyOptions, { initialData: [] });
+  const availablePolicies = policyOptions ?? [];
 
   const paymentForm = useGenericForm({
     schema: paymentSchemas.makePayment,
@@ -126,21 +125,8 @@ const Payments: React.FC = () => {
   });
 
   useEffect(() => {
-    loadPaymentMethods();
-  }, []);
-
-  useEffect(() => {
     filterPayments();
   }, [payments, searchTerm, statusFilter]);
-
-  const loadPaymentMethods = async () => {
-    try {
-      const methods = unifiedMockDataService.getPaymentMethodsByUserId(user?.id || '1');
-      setPaymentMethods(methods);
-    } catch (error) {
-      console.error('Failed to load payment methods:', error);
-    }
-  };
 
   const filterPayments = () => {
     let filtered = [...paymentsList];
@@ -158,18 +144,6 @@ const Payments: React.FC = () => {
     }
 
     setFilteredPayments(filtered);
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors = {
-      PENDING: 'warning',
-      PROCESSING: 'info',
-      COMPLETED: 'success',
-      FAILED: 'error',
-      REFUNDED: 'default',
-      OVERDUE: 'error'
-    };
-    return colors[status as keyof typeof colors] || 'default';
   };
 
   const formatCurrency = (amount: number) => {
@@ -195,25 +169,13 @@ const Payments: React.FC = () => {
 
   const handleMakePayment = async (data: NewPaymentData) => {
     try {
-      const policy = availablePolicies.find((p) => p.id === data.policyId);
-      const method = paymentMethods.find((m) => m.id === data.paymentMethodId);
-      const newPayment: Payment = {
-        id: `pay-${Date.now()}`,
-        paymentNumber: `PAY-${Date.now()}`,
+      // Saved cards live only in this session; the API receives an opaque token, never card data
+      await submitPayment({
         policyId: data.policyId,
-        policyNumber: policy?.number ?? 'N/A',
-        policyType: policy?.type ?? 'AUTO',
         amount: data.amount,
-        dueDate: new Date().toISOString(),
-        paidDate: new Date().toISOString(),
-        status: 'COMPLETED',
-        paymentMethod: method?.nickname ?? 'Card',
-        description: `Premium payment for ${policy?.number ?? 'policy'}`,
-        lastFourDigits: method?.lastFour,
-        transactionId: `txn_${Date.now()}`,
-        isAutoPayEnabled: false,
-      };
-      setPayments([newPayment, ...paymentsList]);
+        paymentMethodToken: data.paymentMethodId,
+      });
+      await refetch();
       setShowMakePayment(false);
       paymentForm.reset();
       toast.success('Payment processed', 'Your payment was submitted successfully.');
@@ -293,8 +255,7 @@ const Payments: React.FC = () => {
               </div>
               <div className="flex items-center space-x-2">
                 <StatusBadge 
-                  status={selectedPayment.status} 
-                  variant={getStatusColor(selectedPayment.status) as any}
+                  status={selectedPayment.status}
                 />
                 <Button
                   variant="outline"
@@ -715,7 +676,7 @@ const Payments: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-neutral-600">Total Payments</p>
-              <p className="text-2xl font-bold text-neutral-900">{payments.length}</p>
+              <p className="text-2xl font-bold text-neutral-900">{paymentsList.length}</p>
             </div>
             <Receipt className="h-8 w-8 text-blue-500" />
           </div>
@@ -726,7 +687,7 @@ const Payments: React.FC = () => {
             <div>
               <p className="text-sm font-medium text-neutral-600">Pending</p>
               <p className="text-2xl font-bold text-neutral-900">
-                {payments.filter(p => p.status === 'PENDING').length}
+                {paymentsList.filter(p => p.status === 'PENDING').length}
               </p>
             </div>
             <Clock className="h-8 w-8 text-yellow-500" />
@@ -739,7 +700,7 @@ const Payments: React.FC = () => {
               <p className="text-sm font-medium text-neutral-600">This Month</p>
               <p className="text-2xl font-bold text-neutral-900">
                 {formatCurrency(
-                  payments
+                  paymentsList
                     .filter(p => p.paidDate && new Date(p.paidDate).getMonth() === new Date().getMonth())
                     .reduce((sum, p) => sum + p.amount, 0)
                 )}
@@ -754,7 +715,7 @@ const Payments: React.FC = () => {
             <div>
               <p className="text-sm font-medium text-neutral-600">Auto Pay</p>
               <p className="text-2xl font-bold text-neutral-900">
-                {payments.filter(p => p.isAutoPayEnabled).length}
+                {paymentsList.filter(p => p.isAutoPayEnabled).length}
               </p>
             </div>
             <RefreshCw className="h-8 w-8 text-primary" />
@@ -904,8 +865,7 @@ const Payments: React.FC = () => {
                   <td className="py-3 px-4">{formatDate(payment.dueDate)}</td>
                   <td className="py-3 px-4">
                     <StatusBadge 
-                      status={payment.status} 
-                      variant={getStatusColor(payment.status) as any}
+                      status={payment.status}
                     />
                   </td>
                   <td className="py-3 px-4">

@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useAppSelector } from '@/hooks/useAppDispatch';
 import { useApi } from '@/hooks/useApi';
 import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { FormField, FormInput } from '@/components/common/Form';
-import mockDataService from '@/services/mockDataService';
+import { fetchClientPolicies, requestPolicyChange } from '@/services/portalService';
 import { 
   Shield, 
   Search, 
@@ -54,7 +53,6 @@ interface Policy {
 }
 
 const Policies: React.FC = () => {
-  const { user } = useAppSelector((state) => state.auth);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [filteredPolicies, setFilteredPolicies] = useState<Policy[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -76,14 +74,13 @@ const Policies: React.FC = () => {
 
   const loadPolicies = async () => {
     try {
-      // Load policies from mock data service
-      const userId = user?.id || '1'; // Default to user ID 1 for demo
-      const userPolicies = mockDataService.getPoliciesByUserId(userId);
+      const userPolicies = await fetchClientPolicies();
       
       setPolicies(userPolicies);
       setFilteredPolicies(userPolicies);
     } catch (error) {
       console.error('Failed to load policies:', error);
+      toast.error('Could not load policies', 'Please refresh to try again.');
     }
   };
 
@@ -110,17 +107,6 @@ const Policies: React.FC = () => {
     }
 
     setFilteredPolicies(filtered);
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors = {
-      ACTIVE: 'success',
-      INACTIVE: 'warning',
-      PENDING: 'warning',
-      EXPIRED: 'error',
-      CANCELLED: 'error'
-    };
-    return colors[status as keyof typeof colors] || 'default';
   };
 
   const getPolicyIcon = (type: string) => {
@@ -175,8 +161,14 @@ const Policies: React.FC = () => {
     toast.success('Quote requested', 'An agent will contact you within 1 business day.');
   };
 
-  const handleRequestChanges = (policy: Policy) => {
-    toast.success('Change request submitted', `We'll review changes for ${policy.policyNumber}.`);
+  const handleRequestChanges = async (policy: Policy) => {
+    try {
+      await requestPolicyChange(policy.id);
+      toast.success('Change request submitted', `We'll review changes for ${policy.policyNumber}.`);
+    } catch (error) {
+      console.error('Failed to submit change request:', error);
+      toast.error('Request failed', 'Unable to submit your change request.');
+    }
   };
 
   const PolicyDetailsModal = () => {
@@ -200,8 +192,7 @@ const Policies: React.FC = () => {
               </div>
               <div className="flex items-center space-x-2">
                 <StatusBadge 
-                  status={selectedPolicy.status} 
-                  variant={getStatusColor(selectedPolicy.status) as any}
+                  status={selectedPolicy.status}
                 />
                 <Button
                   variant="outline"
@@ -443,8 +434,7 @@ const Policies: React.FC = () => {
                 </div>
               </div>
               <StatusBadge 
-                status={policy.status} 
-                variant={getStatusColor(policy.status) as any}
+                status={policy.status}
               />
             </div>
 
