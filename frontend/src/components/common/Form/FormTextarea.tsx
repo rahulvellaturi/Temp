@@ -1,6 +1,7 @@
+import { Controller } from 'react-hook-form';
 import React from 'react';
 import { Control, FieldValues, Path } from 'react-hook-form';
-import FormField from './FormField';
+
 import FormLabel from './FormLabel';
 import FormError from './FormError';
 
@@ -43,7 +44,7 @@ const FormTextarea = <T extends FieldValues>({
   ...props
 }: FormTextareaProps<T>) => {
   return (
-    <FormField
+    <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => {
@@ -144,7 +145,7 @@ const FormTextarea = <T extends FieldValues>({
               </p>
             )}
 
-            <FormError name={name} />
+            <FormError message={fieldState.error?.message ?? ''} />
           </div>
         );
       }}

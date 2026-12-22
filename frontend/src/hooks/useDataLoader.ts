@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 interface UseDataLoaderOptions<T> {
   initialData?: T;
@@ -11,7 +11,7 @@ interface UseDataLoaderReturn<T> {
   loading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
-  setData: (data: T | null) => void;
+  setData: React.Dispatch<React.SetStateAction<T | null>>;
   reset: () => void;
 }
 

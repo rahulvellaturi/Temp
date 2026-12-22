@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useGenericForm } from '@/hooks/useGenericForm';
 import { authSchemas } from '@/lib/validations';
 import { ROUTES } from '@/lib/constants';
-import { api } from '@/lib/api';
+import { AuthService } from '@/lib/api';
 import { FormField, FormInput } from '@/components/common/Form';
 import Button from '@/components/common/Button';
 import Card from '@/components/common/Card';
@@ -23,7 +23,7 @@ const ForgotPasswordPage: React.FC = () => {
 
   const onSubmit = async (data: any) => {
     try {
-      await api.forgotPassword(data.email);
+      await AuthService.forgotPassword(data.email);
       setIsSubmitted(true);
     } catch (error) {
       // Error is handled by the form hook

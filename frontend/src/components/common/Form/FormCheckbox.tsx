@@ -1,7 +1,8 @@
+import { Controller } from 'react-hook-form';
 import React from 'react';
 import { Control, FieldValues, Path } from 'react-hook-form';
 import { Check } from 'lucide-react';
-import FormField from './FormField';
+
 import FormError from './FormError';
 
 export interface FormCheckboxProps<T extends FieldValues> {
@@ -33,7 +34,7 @@ const FormCheckbox = <T extends FieldValues>({
   ...props
 }: FormCheckboxProps<T>) => {
   return (
-    <FormField
+    <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => {
@@ -153,7 +154,7 @@ const FormCheckbox = <T extends FieldValues>({
                 </p>
               )}
 
-              <FormError name={name} />
+              <FormError message={fieldState.error?.message ?? ''} />
             </div>
           );
         }
@@ -209,7 +210,7 @@ const FormCheckbox = <T extends FieldValues>({
               </p>
             )}
 
-            <FormError name={name} />
+            <FormError message={fieldState.error?.message ?? ''} />
           </div>
         );
       }}
