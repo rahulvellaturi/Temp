@@ -291,7 +291,7 @@ export const withErrorBoundary = <P extends object>(
 // Hook for manual error reporting
 export const useErrorHandler = () => {
   return (error: Error, context?: string) => {
-    const errorBoundary = new ErrorBoundary({});
+    const errorBoundary = new ErrorBoundary({ children: null });
     errorBoundary.componentDidCatch(error, {
       componentStack: context || 'Manual error report',
     });

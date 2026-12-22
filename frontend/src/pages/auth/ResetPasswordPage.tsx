@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGenericForm } from '@/hooks/useGenericForm';
 import { authSchemas } from '@/lib/validations';
 import { ROUTES } from '@/lib/constants';
-import { api } from '@/lib/api';
+import { AuthService } from '@/lib/api';
 import { FormField, FormInput } from '@/components/common/Form';
 import Button from '@/components/common/Button';
 import Card from '@/components/common/Card';
@@ -37,7 +37,7 @@ const ResetPasswordPage: React.FC = () => {
     if (!token) return;
     
     try {
-      await api.resetPassword(token, data.password);
+      await AuthService.resetPassword(token, data.password);
       setIsSuccess(true);
     } catch (error) {
       // Error is handled by the form hook

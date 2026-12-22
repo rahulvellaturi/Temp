@@ -1,7 +1,8 @@
+import { Controller } from 'react-hook-form';
 import React, { useState } from 'react';
 import { Control, FieldValues, Path } from 'react-hook-form';
 import { Calendar, ChevronDown } from 'lucide-react';
-import FormField from './FormField';
+
 import FormLabel from './FormLabel';
 import FormError from './FormError';
 
@@ -42,7 +43,7 @@ const FormDatePicker = <T extends FieldValues>({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <FormField
+    <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => {
@@ -161,7 +162,7 @@ const FormDatePicker = <T extends FieldValues>({
               <p className="text-sm text-neutral-600">{helpText}</p>
             )}
 
-            <FormError name={name} />
+            <FormError message={fieldState.error?.message ?? ''} />
           </div>
         );
       }}

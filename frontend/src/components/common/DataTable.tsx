@@ -99,8 +99,7 @@ function DataTable<T extends Record<string, any>>({
       case 'status':
         return (
           <StatusBadge 
-            status={value} 
-            variant={getStatusColor(value, column.statusType) as any}
+            status={value}
           />
         );
       default:

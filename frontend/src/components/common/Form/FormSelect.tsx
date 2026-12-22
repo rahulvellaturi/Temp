@@ -1,6 +1,7 @@
+import { Controller } from 'react-hook-form';
 import React from 'react';
 import { Control, FieldValues, Path, PathValue } from 'react-hook-form';
-import FormField from './FormField';
+
 import FormLabel from './FormLabel';
 import FormError from './FormError';
 
@@ -37,7 +38,7 @@ const FormSelect = <T extends FieldValues>({
   ...props
 }: FormSelectProps<T>) => {
   return (
-    <FormField
+    <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => {
@@ -124,7 +125,7 @@ const FormSelect = <T extends FieldValues>({
               <p className="text-sm text-neutral-600">{helpText}</p>
             )}
 
-            <FormError name={name} />
+            <FormError message={fieldState.error?.message ?? ''} />
           </div>
         );
       }}

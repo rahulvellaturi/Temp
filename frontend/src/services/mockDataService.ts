@@ -64,7 +64,7 @@ class MockDataService {
   private data: MockData;
 
   constructor() {
-    this.data = mockData as MockData;
+    this.data = mockData as unknown as MockData;
   }
 
   // User data methods
@@ -161,11 +161,11 @@ class MockDataService {
   }
 
   getDocumentsByType(type: string): Document[] {
-    return this.data.documents.filter(document => document.type === type);
+    return this.data.documents.filter(document => (document as any).type === type);
   }
 
   getDocumentsByCategory(category: string): Document[] {
-    return this.data.documents.filter(document => document.category === category);
+    return this.data.documents.filter(document => (document as any).category === category);
   }
 
   getDocumentsByPolicyId(policyId: string): Document[] {
@@ -218,7 +218,7 @@ class MockDataService {
         totalPolicies: userPolicies.length,
         activeClaims: userClaims.filter(c => ['SUBMITTED', 'UNDER_REVIEW'].includes(c.status)).length,
         pendingPayments: userPayments.filter(p => p.status === 'PENDING').length,
-        totalCoverage: userPolicies.reduce((sum, p) => sum + (p.coverage || 0), 0),
+        totalCoverage: userPolicies.reduce((sum, p) => sum + ((p as any).coverage || 0), 0),
       }
     };
   }
@@ -252,9 +252,9 @@ class MockDataService {
   searchDocuments(query: string): Document[] {
     const lowercaseQuery = query.toLowerCase();
     return this.data.documents.filter(document => 
-      document.name.toLowerCase().includes(lowercaseQuery) ||
-      document.description?.toLowerCase().includes(lowercaseQuery) ||
-      document.tags?.some(tag => tag.toLowerCase().includes(lowercaseQuery))
+      (document as any).name.toLowerCase().includes(lowercaseQuery) ||
+      (document as any).description?.toLowerCase().includes(lowercaseQuery) ||
+      (document as any).tags?.some((tag: string) => tag.toLowerCase().includes(lowercaseQuery))
     );
   }
 
@@ -274,8 +274,8 @@ class MockDataService {
     thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
     
     return this.data.payments.filter(payment => {
-      if (!payment.dueDate) return false;
-      const dueDate = new Date(payment.dueDate);
+      if (!(payment as any).dueDate) return false;
+      const dueDate = new Date((payment as any).dueDate);
       return dueDate <= thirtyDaysFromNow && payment.status === 'PENDING';
     });
   }

@@ -225,7 +225,7 @@ export const ProgressCard: React.FC<{
   iconColor?: StatsCardProps['iconColor'];
   showPercentage?: boolean;
   className?: string;
-}> = ({ title, value, max, icon, iconColor, showPercentage = true, className }) => {
+}> = ({ title, value, max, icon: Icon, iconColor, showPercentage = true, className }) => {
   const percentage = (value / max) * 100;
 
   return (
@@ -237,8 +237,8 @@ export const ProgressCard: React.FC<{
             {formatNumber(value)}{showPercentage && ` / ${formatNumber(max)}`}
           </p>
         </div>
-        {icon && (
-          <icon className={`h-8 w-8 ${iconColor ? `text-${iconColor}-500` : 'text-blue-500'} flex-shrink-0`} />
+        {Icon && (
+          <Icon className={`h-8 w-8 ${iconColor ? `text-${iconColor}-500` : 'text-blue-500'} flex-shrink-0`} />
         )}
       </div>
       

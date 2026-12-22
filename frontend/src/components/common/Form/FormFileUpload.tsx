@@ -1,7 +1,8 @@
+import { Controller } from 'react-hook-form';
 import React, { useRef, useState } from 'react';
 import { Control, FieldValues, Path } from 'react-hook-form';
 import { Upload, X, File, Image, FileText, AlertCircle } from 'lucide-react';
-import FormField from './FormField';
+
 import FormLabel from './FormLabel';
 import FormError from './FormError';
 
@@ -80,7 +81,7 @@ const FormFileUpload = <T extends FieldValues>({
   };
 
   return (
-    <FormField
+    <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => {
@@ -286,7 +287,7 @@ const FormFileUpload = <T extends FieldValues>({
               <p className="text-sm text-neutral-600">{helpText}</p>
             )}
 
-            <FormError name={name} />
+            <FormError message={fieldState.error?.message ?? ''} />
           </div>
         );
       }}

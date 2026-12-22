@@ -54,6 +54,13 @@ const retryConfig = {
   },
 };
 
+declare module 'axios' {
+  export interface InternalAxiosRequestConfig {
+    skipAuth?: boolean;
+    metadata?: { startTime: number };
+  }
+}
+
 // Create axios instance with base configuration
 const createApiClient = (): AxiosInstance => {
   const client = axios.create({
@@ -99,7 +106,7 @@ const createApiClient = (): AxiosInstance => {
   client.interceptors.response.use(
     (response: AxiosResponse) => {
       // Calculate request duration
-      const duration = new Date().getTime() - response.config.metadata?.startTime;
+      const duration = new Date().getTime() - (response.config.metadata?.startTime ?? 0);
 
       // Log response in development
       if (ENV.NODE_ENV === 'development') {

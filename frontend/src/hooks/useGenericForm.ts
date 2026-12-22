@@ -17,7 +17,7 @@ export interface UseGenericFormOptions<T extends FieldValues> extends UseFormPro
   validateOnChange?: boolean;
 }
 
-export interface UseGenericFormReturn<T extends FieldValues> extends UseFormReturn<T> {
+export interface UseGenericFormReturn<T extends FieldValues> extends Omit<UseFormReturn<T>, 'handleSubmit'> {
   isSubmitting: boolean;
   submitError: string | null;
   handleSubmit: (onValid: (data: T) => Promise<void> | void) => (e?: React.BaseSyntheticEvent) => Promise<void>;

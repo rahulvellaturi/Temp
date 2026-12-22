@@ -223,7 +223,11 @@ export interface ClaimTypes {
  * Unified Mock Data Service Class
  */
 class UnifiedMockDataService {
-  private data = unifiedMockData;
+  // Sample JSON is looser than the app types
+  private data = unifiedMockData as unknown as Record<
+    'users' | 'policies' | 'claims' | 'payments' | 'paymentMethods' | 'documents' | 'recentActivity' | 'quickActions' | 'availablePolicies',
+    any[]
+  > & { adminStats: any; dashboardStats: any; claimTypes: any };
 
   // User methods
   getUsers(): User[] {
@@ -417,7 +421,7 @@ class UnifiedMockDataService {
     return this.data.documents.filter(doc =>
       doc.name.toLowerCase().includes(lowercaseQuery) ||
       doc.description.toLowerCase().includes(lowercaseQuery) ||
-      doc.tags.some(tag => tag.toLowerCase().includes(lowercaseQuery))
+      doc.tags.some((tag: string) => tag.toLowerCase().includes(lowercaseQuery))
     );
   }
 
