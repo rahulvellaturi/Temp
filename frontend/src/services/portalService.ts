@@ -30,6 +30,7 @@ const coverageAmount = (details: unknown): number => {
 };
 
 const describePolicy = (policy: Policy) => {
+  if (policy.insuredAssets?.description) return policy.insuredAssets.description as string;
   const vehicle = policy.insuredAssets?.vehicles?.[0];
   if (vehicle) return `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const property = policy.insuredAssets?.properties?.[0];
@@ -359,3 +360,39 @@ export const setClaimStatus = (claimId: string, status: Claim['status']) =>
   api.put(`/admin/claims/${claimId}/status`, { status });
 
 export const fetchAdminDashboard = async () => (await api.get('/admin/dashboard')).data;
+
+interface UserFields {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+}
+
+export const createAdminUser = async (user: UserFields & { role: UserRole }) =>
+  (await api.post('/admin/users', user)).data as { temporaryPassword: string };
+
+export const updateAdminUser = (userId: string, user: UserFields) =>
+  api.put(`/admin/users/${userId}`, user);
+
+export const createAdminPolicy = async (policy: {
+  clientId: string;
+  type: string;
+  premium: number;
+  coverage: number;
+  deductible: number;
+  startDate: string;
+  endDate: string;
+  description: string;
+}) => (await api.post('/admin/policies', policy)).data as { policyNumber: string };
+
+export const updateAdminPolicy = (
+  policyId: string,
+  policy: { premium: number; coverage?: number; deductible: number; description: string }
+) => api.put(`/admin/policies/${policyId}`, policy);
+
+export const setPolicyStatus = (policyId: string, status: 'ACTIVE' | 'CANCELLED') =>
+  api.put(`/admin/policies/${policyId}/status`, { status });

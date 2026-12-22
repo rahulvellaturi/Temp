@@ -7,9 +7,12 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -19,6 +22,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +41,22 @@ public class AdminController {
 
     public record Adjuster(@NotBlank String adjusterId) {}
 
+    public record NewUser(@NotBlank @Email String email, @NotBlank String firstName, @NotBlank String lastName,
+            String phone, String address, String city, String state, String zipCode, @NotNull UserRole role) {}
+
+    public record UserEdit(@NotBlank @Email String email, @NotBlank String firstName, @NotBlank String lastName,
+            String phone, String address, String city, String state, String zipCode) {}
+
+    public record NewPolicy(@NotBlank String clientId, @NotNull PolicyType type, @NotNull @Positive Double premium,
+            @NotNull @Positive Double coverage, @NotNull @PositiveOrZero Double deductible,
+            @NotNull LocalDate startDate, @NotNull LocalDate endDate, String description) {}
+
+    /** A null coverage keeps the existing coverage breakdown. */
+    public record PolicyEdit(@NotNull @Positive Double premium, @Positive Double coverage,
+            @NotNull @PositiveOrZero Double deductible, String description) {}
+
+    public record PolicyState(@NotNull PolicyStatus status) {}
+
     private static final Set<ClaimStatus> RESOLVED =
             EnumSet.of(ClaimStatus.APPROVED, ClaimStatus.REJECTED, ClaimStatus.PAID, ClaimStatus.CLOSED);
 
@@ -45,15 +66,18 @@ public class AdminController {
     private final PaymentRepository payments;
     private final PolicyChangeRequestRepository changeRequests;
     private final AuditLogRepository auditLogs;
+    private final PasswordEncoder passwords;
 
     AdminController(UserRepository users, PolicyRepository policies, ClaimRepository claims,
-            PaymentRepository payments, PolicyChangeRequestRepository changeRequests, AuditLogRepository auditLogs) {
+            PaymentRepository payments, PolicyChangeRequestRepository changeRequests, AuditLogRepository auditLogs,
+            PasswordEncoder passwords) {
         this.users = users;
         this.policies = policies;
         this.claims = claims;
         this.payments = payments;
         this.changeRequests = changeRequests;
         this.auditLogs = auditLogs;
+        this.passwords = passwords;
     }
 
     @GetMapping("/dashboard")
@@ -166,9 +190,140 @@ public class AdminController {
     public Map<String, Object> userStatus(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
             @Valid @RequestBody UserStatus body) {
         User user = users.findById(id).orElseThrow(() -> ApiException.notFound("User"));
+        requireManagerOf(me, user.getRole());
+        if (id.equals(me.id()) && !body.isActive()) {
+            throw ApiException.badRequest("You cannot deactivate your own account");
+        }
         user.setActive(body.isActive());
         audit(me, "UPDATE_USER_STATUS", "User", id, Map.of("isActive", body.isActive()));
         return Map.of("message", "User status updated successfully", "user", Views.UserView.of(user));
+    }
+
+    @PostMapping("/users")
+    @Transactional
+    public Map<String, Object> createUser(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody NewUser body) {
+        requireManagerOf(me, body.role());
+        String email = body.email().toLowerCase(Locale.ROOT);
+        if (users.existsByEmail(email)) {
+            throw new ApiException(HttpStatus.CONFLICT, "A user with this email already exists");
+        }
+        User user = new User();
+        user.setEmail(email);
+        // No email service yet: the admin passes this one-off password to the user
+        byte[] random = new byte[12];
+        new SecureRandom().nextBytes(random);
+        String temporary = Base64.getUrlEncoder().encodeToString(random);
+        user.setPassword(passwords.encode(temporary));
+        user.setRole(body.role());
+        apply(user, body.firstName(), body.lastName(), body.phone(), body.address(), body.city(), body.state(),
+                body.zipCode());
+        users.save(user);
+        audit(me, "CREATE_USER", "User", user.getId(), Map.of("role", body.role()));
+        return Map.of("id", user.getId(), "temporaryPassword", temporary);
+    }
+
+    @PutMapping("/users/{id}")
+    @Transactional
+    public Map<String, Object> editUser(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
+            @Valid @RequestBody UserEdit body) {
+        User user = users.findById(id).orElseThrow(() -> ApiException.notFound("User"));
+        requireManagerOf(me, user.getRole());
+        String email = body.email().toLowerCase(Locale.ROOT);
+        if (!email.equalsIgnoreCase(user.getEmail()) && users.existsByEmail(email)) {
+            throw new ApiException(HttpStatus.CONFLICT, "A user with this email already exists");
+        }
+        user.setEmail(email);
+        apply(user, body.firstName(), body.lastName(), body.phone(), body.address(), body.city(), body.state(),
+                body.zipCode());
+        audit(me, "UPDATE_USER", "User", id, Map.of("email", email));
+        return Map.of("id", id);
+    }
+
+    @PostMapping("/policies")
+    @Transactional
+    public Map<String, Object> createPolicy(@AuthenticationPrincipal AuthUser me,
+            @Valid @RequestBody NewPolicy body) {
+        requireManagerOf(me, UserRole.CLIENT);
+        User client = users.findById(body.clientId())
+                .filter(u -> u.isActive() && u.getRole() == UserRole.CLIENT)
+                .orElseThrow(() -> ApiException.badRequest("Choose an active client"));
+        if (!body.endDate().isAfter(body.startDate())) {
+            throw ApiException.badRequest("End date must be after start date");
+        }
+        String number;
+        do {
+            number = body.type() + "-" + body.startDate().getYear() + "-"
+                    + UUID.randomUUID().toString().substring(0, 6).toUpperCase(Locale.ROOT);
+        } while (policies.findByPolicyNumber(number).isPresent());
+        Policy policy = new Policy();
+        policy.setPolicyNumber(number);
+        policy.setUser(client);
+        policy.setPolicyType(body.type());
+        policy.setStartDate(body.startDate().atStartOfDay().toInstant(ZoneOffset.UTC));
+        policy.setEndDate(body.endDate().atStartOfDay().toInstant(ZoneOffset.UTC));
+        policy.setRenewalDate(policy.getEndDate());
+        policy.setPremiumAmount(body.premium());
+        policy.setDeductible(body.deductible());
+        policy.setCoverageDetails(limit(body.coverage()));
+        policy.setInsuredAssets(described(null, body.description()));
+        policies.save(policy);
+        audit(me, "CREATE_POLICY", "Policy", policy.getId(), Map.of("policyNumber", number));
+        return Map.of("id", policy.getId(), "policyNumber", number);
+    }
+
+    @PutMapping("/policies/{id}")
+    @Transactional
+    public Map<String, Object> editPolicy(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
+            @Valid @RequestBody PolicyEdit body) {
+        requireManagerOf(me, UserRole.CLIENT);
+        Policy policy = policies.findById(id).orElseThrow(() -> ApiException.notFound("Policy"));
+        policy.setPremiumAmount(body.premium());
+        policy.setDeductible(body.deductible());
+        if (body.coverage() != null) policy.setCoverageDetails(limit(body.coverage()));
+        policy.setInsuredAssets(described(policy.getInsuredAssets(), body.description()));
+        audit(me, "UPDATE_POLICY", "Policy", id, Map.of("premium", body.premium()));
+        return Map.of("id", id);
+    }
+
+    @PutMapping("/policies/{id}/status")
+    @Transactional
+    public Map<String, Object> policyStatus(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
+            @Valid @RequestBody PolicyState body) {
+        requireManagerOf(me, UserRole.CLIENT);
+        Policy policy = policies.findById(id).orElseThrow(() -> ApiException.notFound("Policy"));
+        policy.setStatus(body.status());
+        audit(me, "UPDATE_POLICY_STATUS", "Policy", id, Map.of("status", body.status()));
+        return Map.of("id", id);
+    }
+
+    /** Admins manage clients and staff; only a super admin manages admin accounts. */
+    private void requireManagerOf(AuthUser me, UserRole target) {
+        UserRole mine = users.getReferenceById(me.id()).getRole();
+        boolean adminTarget = target == UserRole.ADMIN || target == UserRole.SUPER_ADMIN;
+        if (mine != UserRole.SUPER_ADMIN && (mine != UserRole.ADMIN || adminTarget)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You do not have permission to do this");
+        }
+    }
+
+    private static void apply(User user, String firstName, String lastName, String phone, String address,
+            String city, String state, String zipCode) {
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setPhone(phone);
+        user.setAddress(address);
+        user.setCity(city);
+        user.setState(state);
+        user.setZipCode(zipCode);
+    }
+
+    private static Map<String, Object> limit(double coverage) {
+        return Map.of("limit", "$" + String.format(Locale.US, "%,d", Math.round(coverage)));
+    }
+
+    private static Map<String, Object> described(Map<String, Object> assets, String description) {
+        Map<String, Object> copy = assets == null ? new HashMap<>() : new HashMap<>(assets);
+        if (description != null) copy.put("description", description);
+        return copy;
     }
 
     @GetMapping("/policies")

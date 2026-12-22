@@ -213,4 +213,32 @@ class ApiIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.details.mfaRequired").value(true));
     }
+
+    @Test
+    void adminCanSaveUsersAndPoliciesButOtherStaffCannot() throws Exception {
+        String admin = login("admin@assureme.com", "admin123");
+        String user = "{\"email\":\"new.client@example.com\",\"firstName\":\"New\",\"lastName\":\"Client\",\"role\":\"CLIENT\"}";
+        String created = mvc.perform(post("/api/admin/users").header("Authorization", admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(user))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String id = json.readTree(created).get("id").asString();
+        login("new.client@example.com", json.readTree(created).get("temporaryPassword").asString());
+
+        String policy = "{\"clientId\":\"" + id + "\",\"type\":\"AUTO\",\"premium\":900,\"coverage\":50000,"
+                + "\"deductible\":250,\"startDate\":\"2026-01-01\",\"endDate\":\"2027-01-01\"}";
+        String saved = mvc.perform(post("/api/admin/policies").header("Authorization", admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(policy))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String policyId = json.readTree(saved).get("id").asString();
+        mvc.perform(put("/api/admin/policies/" + policyId + "/status").header("Authorization", admin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"CANCELLED\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/admin/policies").param("userId", id).header("Authorization", admin))
+                .andExpect(jsonPath("$.policies[0].status").value("CANCELLED"));
+
+        String adjuster = login("adjuster@assureme.com", "adjuster123");
+        mvc.perform(post("/api/admin/policies").header("Authorization", adjuster)
+                        .contentType(MediaType.APPLICATION_JSON).content(policy))
+                .andExpect(status().isForbidden());
+    }
 }

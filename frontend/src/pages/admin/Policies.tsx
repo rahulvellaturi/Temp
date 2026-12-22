@@ -33,7 +33,13 @@ import {
 import { policySchemas } from '@/lib/validations';
 import { downloadCsvFile, downloadTextFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
-import { fetchAdminPolicies, fetchAdminUsers } from '@/services/portalService';
+import {
+  createAdminPolicy,
+  fetchAdminPolicies,
+  fetchAdminUsers,
+  setPolicyStatus,
+  updateAdminPolicy,
+} from '@/services/portalService';
 
 const adminCreatePolicySchema = z.object({
   type: z.enum(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'BUSINESS']),
@@ -243,73 +249,50 @@ const AdminPolicies: React.FC = () => {
     setShowEditPolicy(true);
   };
 
+  const failed = (title: string, error: any) =>
+    toast.error(title, error?.response?.data?.error ?? 'Please try again.');
+
   const handleCreatePolicy = async (data: NewPolicyData) => {
     try {
-      const client = availableClients.find((c) => c.id === data.clientId);
-      const agent = data.agentId ? availableAgents.find((a) => a.id === data.agentId) : undefined;
-      const newPolicy: Policy = {
-        id: String(Date.now()),
-        policyNumber: `${data.type}-${new Date().getFullYear()}-${String(policies.length + 1).padStart(3, '0')}`,
-        type: data.type,
-        status: 'PENDING',
-        clientId: data.clientId,
-        clientName: client?.name ?? 'Unknown Client',
-        clientEmail: client?.email ?? '',
-        agentId: data.agentId,
-        agentName: agent?.name,
-        premium: data.premium,
-        coverage: data.coverage,
-        deductible: data.deductible,
-        startDate: data.startDate,
-        endDate: data.endDate,
-        renewalDate: data.endDate,
-        description: data.description,
-        terms: {},
-        createdDate: new Date().toISOString().split('T')[0],
-        lastModified: new Date().toISOString().split('T')[0],
-        claimsCount: 0,
-        totalClaimsAmount: 0,
-      };
-      setPolicies((prev) => [newPolicy, ...prev]);
+      const { policyNumber } = await createAdminPolicy({
+        ...data,
+        type: data.type === 'BUSINESS' ? 'OTHER' : data.type,
+      });
       setShowCreatePolicy(false);
       newPolicyForm.reset();
-      toast.success('Policy created', `${newPolicy.policyNumber} was added.`);
+      toast.success('Policy created', `${policyNumber} was added.`);
+      await loadPolicies();
     } catch (error) {
-      console.error('Failed to create policy:', error);
-      toast.error('Create failed', 'Could not create policy.');
+      failed('Create failed', error);
     }
   };
 
   const handleUpdatePolicy = async (data: { premium: number; coverage: number; deductible: number; description: string }) => {
     if (!selectedPolicy) return;
-    setPolicies((prev) =>
-      prev.map((policy) =>
-        policy.id === selectedPolicy.id
-          ? {
-              ...policy,
-              ...data,
-              lastModified: new Date().toISOString().split('T')[0],
-            }
-          : policy
-      )
-    );
-    setShowEditPolicy(false);
-    setShowDetails(false);
-    toast.success('Policy updated');
+    try {
+      await updateAdminPolicy(selectedPolicy.id, {
+        ...data,
+        coverage: data.coverage === selectedPolicy.coverage ? undefined : data.coverage,
+      });
+      setShowEditPolicy(false);
+      setShowDetails(false);
+      toast.success('Policy updated');
+      await loadPolicies();
+    } catch (error) {
+      failed('Update failed', error);
+    }
   };
 
-  const handleStatusChange = async (policyId: string, newStatus: string) => {
-    setPolicies((prev) =>
-      prev.map((policy) =>
-        policy.id === policyId
-          ? { ...policy, status: newStatus as Policy['status'], lastModified: new Date().toISOString().split('T')[0] }
-          : policy
-      )
-    );
-    if (selectedPolicy?.id === policyId) {
-      setSelectedPolicy((prev) => (prev ? { ...prev, status: newStatus as Policy['status'] } : prev));
+  const handleStatusChange = async (policyId: string, requested: string) => {
+    const status = requested === 'ACTIVE' ? 'ACTIVE' : 'CANCELLED';
+    try {
+      await setPolicyStatus(policyId, status);
+      setShowDetails(false);
+      toast.success('Policy status updated', `Status changed to ${status.toLowerCase()}.`);
+      await loadPolicies();
+    } catch (error) {
+      failed('Update failed', error);
     }
-    toast.success('Policy status updated', `Status changed to ${newStatus.replace('_', ' ').toLowerCase()}.`);
   };
 
   const handleExportPolicies = () => {
@@ -556,21 +539,6 @@ const AdminPolicies: React.FC = () => {
                   ))}
                 </select>
               </FormField>
-
-              <FormField label="Agent" error={errors.agentId?.message}>
-                <select
-                  {...register('agentId')}
-                  className="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                >
-                  <option value="">Select Agent (Optional)</option>
-                  {availableAgents.map((agent) => (
-                    <option key={agent.id} value={agent.id}>
-                      {agent.name} - {agent.email}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-
               <FormField label="Annual Premium" required error={errors.premium?.message}>
                 <FormInput
                   type="number"
