@@ -1,47 +1,56 @@
 # 🏢 AssureMe Insurance Platform
 
-> **Enterprise-Grade Insurance Client Management System** with React, TypeScript, and comprehensive testing
+> Insurance client and admin portals: React, TypeScript and Redux on the front, Java and Spring Boot behind
 
 [![React](https://img.shields.io/badge/React-18.3.1-blue)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://typescriptlang.org/)
 [![Redux Toolkit](https://img.shields.io/badge/Redux%20Toolkit-1.9.7-purple)](https://redux-toolkit.js.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green)](https://nodejs.org/)
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://adoptium.net/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-brightgreen)](https://spring.io/projects/spring-boot)
 [![Jest](https://img.shields.io/badge/Testing-Jest-red)](https://jestjs.io/)
-[![Coverage](https://img.shields.io/badge/Coverage-90%25+-brightgreen)](https://jestjs.io/)
 
 ## 🎯 **What is AssureMe?**
 
-AssureMe is a **production-ready, enterprise-grade insurance client management system** featuring:
+AssureMe is an **insurance client management system** featuring:
 
 - ✅ **React 18.3.1** with functional components and modern hooks
 - ✅ **TypeScript** with 98% type coverage for type safety
 - ✅ **Redux Toolkit** for state management with persistence
-- ✅ **Node.js + Express** backend with PostgreSQL database
-- ✅ **Comprehensive Testing** with 90%+ coverage (2,000+ test cases)
-- ✅ **Enterprise Security** with JWT, MFA, and validation
-- ✅ **Production Deployment** ready with free hosting options
+- ✅ **Java 21 + Spring Boot** backend with a PostgreSQL database
+- ✅ **Security**: JWT sign-in, MFA, input validation, rate limiting
 
 ## ⚡ **Quick Start**
 
+You need Node.js 18+, a JDK 21+ and PostgreSQL. Maven is not required: the included wrapper fetches it.
+
 ```bash
-# Clone and setup everything automatically
 git clone https://github.com/rahulvellaturi/AssureMe_Insurance
 cd AssureMe_Insurance
-chmod +x setup.sh
-./setup.sh
-
-# Start development
-./start.sh
+npm install
+npm run dev
 ```
+
+The API runs with the `dev` profile, which connects to
+`jdbc:postgresql://localhost:5432/assureme_db` as `username` / `password`. To use something else,
+set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` as environment variables. The tables and demo data
+are created on first start, and a database made by the earlier Node/Prisma backend is reused as is.
 
 **Access your app:**
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:5000
 - **API Docs**: http://localhost:5000/api-docs
 
-**Test credentials:**
-- **Client**: `john.doe@email.com` / `password123`
+**Demo logins (dev profile only):**
+- **Client**: `john.doe@example.com` / `client123`
 - **Admin**: `admin@assureme.com` / `admin123`
+
+**Backend tests:** `npm run test:backend` (starts its own temporary PostgreSQL).
+
+**Production:** do not use the `dev` profile. Set the variables in `backend/.env.example`
+(including a `JWT_SECRET` of 32+ characters), then `npm run build:backend` and `npm start`.
+
+**Not implemented yet:** password reset e-mails, a real payment gateway (payments are only recorded),
+and applying an approved policy change to the policy. Document upload needs Cloudinary keys.
 
 ## 📚 **Complete Documentation**
 
@@ -49,7 +58,9 @@ For comprehensive documentation covering every aspect of the project, see:
 
 ### **📖 [ULTIMATE PROJECT GUIDE](ULTIMATE_PROJECT_GUIDE.md)**
 
-This complete guide includes:
+Note: the guide predates the Java backend, so its backend, database and deployment sections are out of date. The frontend material still applies.
+
+The guide includes:
 - 📋 **Complete Installation Guide** - Step-by-step setup
 - 🚀 **Deployment Guide** - Free production deployment
 - 🧪 **Testing Implementation** - 90%+ coverage with 2,000+ tests
@@ -84,44 +95,18 @@ This complete guide includes:
 - **React Testing Library** - Component testing
 
 ### **Backend**
-- **Node.js + Express** - RESTful API
-- **TypeScript** - Type-safe backend
-- **Prisma ORM** - Database management
-- **PostgreSQL** - Production database
-- **Jest** - Unit testing
-
-### **DevOps & Deployment**
-- **Supabase** - Cloud database (free)
-- **Render.com** - Backend hosting (free)
-- **Vercel** - Frontend hosting (free)
-- **GitHub Actions** - CI/CD pipeline
-
-## 📊 **Project Statistics**
-
-| Metric | Value |
-|--------|-------|
-| **Components** | 25+ reusable components |
-| **API Endpoints** | 30+ REST endpoints |
-| **Test Coverage** | 90%+ across all modules |
-| **TypeScript Coverage** | 98% type safety |
-| **Performance Score** | 90+ Lighthouse score |
-| **Security Score** | A+ rating |
-
-## 🚀 **Production Ready**
-
-- ✅ **Enterprise Architecture** with scalable patterns
-- ✅ **Comprehensive Testing** with automated CI/CD
-- ✅ **Security Best Practices** with authentication & authorization
-- ✅ **Performance Optimized** with code splitting and caching
-- ✅ **Documentation Complete** with setup and deployment guides
-- ✅ **Free Deployment** options for immediate production use
+- **Java 21 + Spring Boot** - REST API
+- **Spring Security** - JWT authentication and roles
+- **Spring Data JPA + Flyway** - Database access and migrations
+- **PostgreSQL** - Database
+- **JUnit** - Testing
 
 ## 🤝 **Contributing**
 
 1. Fork the repository
 2. Create feature branch: `git checkout -b feature/amazing-feature`
 3. Make changes with tests
-4. Run quality checks: `npm run lint && npm test`
+4. Run quality checks: `npm test && npm run test:backend`
 5. Commit: `git commit -m 'Add amazing feature'`
 6. Push: `git push origin feature/amazing-feature`
 7. Create Pull Request

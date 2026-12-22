@@ -1,0 +1,50 @@
+# Every value comes from the environment; see .env.example
+server:
+  port: ${PORT:5000}
+
+spring:
+  application:
+    name: assureme-backend
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: true
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate.globally_quoted_identifiers: true
+      hibernate.default_batch_fetch_size: 50
+      hibernate.jdbc.time_zone: UTC
+      hibernate.type.preferred_instant_jdbc_type: TIMESTAMP
+  flyway:
+    # A database created earlier by Prisma already has the V1 schema
+    baseline-on-migrate: true
+    baseline-version: 1
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+springdoc:
+  swagger-ui:
+    path: /api-docs
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiry: ${JWT_EXPIRES_IN:24h}
+  rate-limit:
+    max-requests: ${RATE_LIMIT_MAX_REQUESTS:100}
+    window: 15m
+  mfa:
+    issuer: ${MFA_ISSUER:AssureMe Insurance}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
+  seed-demo-data: false
