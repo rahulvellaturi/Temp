@@ -15,4 +15,5 @@ public interface UserRepository extends JpaRepository<User, String>, JpaSpecific
     long countByCreatedAtGreaterThanEqual(java.time.Instant since);
 
     java.util.List<User> findTop5ByOrderByCreatedAtDesc();
+    java.util.List<User> findByRoleInAndActiveTrue(java.util.Collection<UserRole> roles);
 }

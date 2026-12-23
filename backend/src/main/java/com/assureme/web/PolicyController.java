@@ -30,7 +30,13 @@ public class PolicyController {
     private final PolicyChangeRequestRepository changeRequests;
     private final UserRepository users;
 
-    PolicyController(PolicyRepository policies, PolicyChangeRequestRepository changeRequests, UserRepository users) {
+    public record QuoteRequest(@NotBlank String product, @NotBlank String details) {}
+
+    private final Notifier notifier;
+
+    PolicyController(PolicyRepository policies, PolicyChangeRequestRepository changeRequests, UserRepository users,
+            Notifier notifier) {
+        this.notifier = notifier;
         this.policies = policies;
         this.changeRequests = changeRequests;
         this.users = users;
@@ -61,6 +67,17 @@ public class PolicyController {
                 p.getChangeRequests().stream().map(r -> Views.ChangeRequestView.of(r, null, null)).toList()));
     }
 
+    /** A lead for the sales team: agents and underwriters are told who asked and for what. */
+    @PostMapping("/quote-requests")
+    @ResponseStatus(HttpStatus.CREATED)
+    Map<String, Object> requestQuote(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody QuoteRequest body) {
+        notifier.toRoles("QUOTE", "Quote requested: " + body.product(), me.email() + " - " + body.details(),
+                "/admin/users", com.assureme.model.UserRole.AGENT, com.assureme.model.UserRole.UNDERWRITER);
+        notifier.toUser(me.id(), "QUOTE", "Quote request sent",
+                "Your " + body.product() + " quote request is with our agents.", "/client/policies");
+        return Map.of("message", "Quote request sent");
+    }
+
     @PostMapping("/{id}/change-request")
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, Object> requestChange(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
@@ -71,6 +88,8 @@ public class PolicyController {
         request.setRequestType(body.requestType());
         request.setRequestDetails(body.requestDetails());
         changeRequests.save(request);
+        notifier.toRoles("POLICY", "Policy change requested", "A client asked to change a policy.", "/admin/policies",
+                com.assureme.model.UserRole.UNDERWRITER, com.assureme.model.UserRole.ADMIN);
         return Map.of("message", "Change request submitted successfully", "requestId", request.getId());
     }
 

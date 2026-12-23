@@ -43,8 +43,11 @@ public class AdminManageController {
     private final AuditLogRepository auditLogs;
     private final PasswordEncoder passwords;
 
+    private final Notifier notifier;
+
     AdminManageController(UserRepository users, PolicyRepository policies, AuditLogRepository auditLogs,
-            PasswordEncoder passwords) {
+            PasswordEncoder passwords, Notifier notifier) {
+        this.notifier = notifier;
         this.users = users;
         this.policies = policies;
         this.auditLogs = auditLogs;
@@ -96,7 +99,6 @@ public class AdminManageController {
     @Transactional
     public Map<String, Object> createPolicy(@AuthenticationPrincipal AuthUser me,
             @Valid @RequestBody NewPolicy body) {
-        requireManager(me);
         User client = users.findById(body.userId())
                 .filter(u -> u.getRole() == UserRole.CLIENT)
                 .orElseThrow(() -> ApiException.notFound("Client"));
@@ -114,6 +116,8 @@ public class AdminManageController {
         apply(policy, body.premiumAmount(), body.deductible(), body.coverage(), body.description());
         policies.saveAndFlush(policy);
         audit(me, "CREATE_POLICY", "Policy", policy.getId());
+        notifier.toUser(client.getId(), "POLICY", "New policy issued",
+                "Your policy " + policy.getPolicyNumber() + " is now on your account.", "/client/policies");
         return Map.of("policy", Views.PolicyView.of(policy));
     }
 
@@ -121,7 +125,6 @@ public class AdminManageController {
     @Transactional
     public Map<String, Object> updatePolicy(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
             @Valid @RequestBody PolicyChanges body) {
-        requireManager(me);
         Policy policy = policy(id);
         apply(policy, body.premiumAmount(), body.deductible(), body.coverage(), body.description());
         policies.flush();
@@ -133,11 +136,13 @@ public class AdminManageController {
     @Transactional
     public Map<String, Object> policyStatus(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
             @Valid @RequestBody NewStatus body) {
-        requireManager(me);
         Policy policy = policy(id);
         policy.setStatus(body.status());
         policies.flush();
         audit(me, "UPDATE_POLICY_STATUS", "Policy", id);
+        notifier.toUser(policy.getUser().getId(), "POLICY", "Policy status changed",
+                "Policy " + policy.getPolicyNumber() + " is now " + Notifier.words(body.status()) + ".",
+                "/client/policies");
         return Map.of("policy", Views.PolicyView.of(policy));
     }
 

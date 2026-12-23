@@ -41,7 +41,11 @@ public class ClaimController {
     private final PolicyRepository policies;
     private final UserRepository users;
 
-    ClaimController(ClaimRepository claims, PolicyRepository policies, UserRepository users) {
+    private final Notifier notifier;
+
+    ClaimController(ClaimRepository claims, PolicyRepository policies, UserRepository users,
+            Notifier notifier) {
+        this.notifier = notifier;
         this.claims = claims;
         this.policies = policies;
         this.users = users;
@@ -89,6 +93,12 @@ public class ClaimController {
             }
         }
         Claim saved = claims.saveAndFlush(claim);
+        notifier.toUser(me.id(), "CLAIM", "Claim received",
+                "We received claim " + saved.getClaimNumber() + ". An adjuster will review it.", "/client/claims");
+        notifier.toRoles("CLAIM", "New claim filed", saved.getClaimNumber() + " on policy "
+                + policy.getPolicyNumber() + " is waiting for review.", "/admin/claims",
+                com.assureme.model.UserRole.CLAIMS_ADJUSTER, com.assureme.model.UserRole.ADMIN,
+                com.assureme.model.UserRole.SUPER_ADMIN);
         return Map.of("message", "Claim submitted successfully", "claim",
                 Views.ClaimView.of(saved, Views.PolicyRef.of(policy), null, null, null, null,
                         saved.getInvolvedParties().stream().map(Views.PartyView::of).toList()));

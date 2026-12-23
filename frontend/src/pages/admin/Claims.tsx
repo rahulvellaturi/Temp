@@ -5,6 +5,8 @@ import StatusBadge from '@/components/common/StatusBadge';
 import PageHeader from '@/components/common/PageHeader';
 import { Claim, ClaimStatus } from '@/types';
 import { fetchAdminClaims, setClaimStatus } from '@/services/portalService';
+import { useAppSelector } from '@/hooks/useAppDispatch';
+import { canDecideClaims } from '@/lib/permissions';
 import { useDataLoader } from '@/hooks/useDataLoader';
 import { downloadCsvFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
@@ -51,6 +53,8 @@ const AdminClaims: React.FC = () => {
 
     return filtered;
   }, [claimsList, searchTerm, statusFilter, policyTypeFilter]);
+
+  const canDecide = canDecideClaims(useAppSelector((state) => state.auth.user?.role));
 
   const handleStatusChange = useCallback(
     async (claimId: string, newStatus: ClaimStatus) => {
@@ -216,9 +220,9 @@ const AdminClaims: React.FC = () => {
         ) : (
           filteredClaims.map((claim) => (
             <Card key={claim.id} className="p-6 hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-3">
+                  <div className="flex flex-wrap items-center gap-3 mb-3">
                     <h3 className="text-lg font-semibold text-neutral-900">{claim.claimNumber}</h3>
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${getPolicyTypeColor(
@@ -254,7 +258,7 @@ const AdminClaims: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 ml-4">
+                <div className="flex flex-wrap items-center gap-2 sm:ml-4">
                   <Button
                     variant="outline"
                     size="sm"
@@ -267,7 +271,7 @@ const AdminClaims: React.FC = () => {
                     View
                   </Button>
 
-                  {claim.status === 'SUBMITTED' && (
+                  {canDecide && claim.status === 'SUBMITTED' && (
                     <>
                       <Button
                         variant="primary"
@@ -288,7 +292,7 @@ const AdminClaims: React.FC = () => {
                     </>
                   )}
 
-                  {(claim.status === 'UNDER_REVIEW' || claim.status === 'ADJUSTER_ASSIGNED') && (
+                  {canDecide && (claim.status === 'UNDER_REVIEW' || claim.status === 'ADJUSTER_ASSIGNED') && (
                     <Button
                       variant="primary"
                       size="sm"
@@ -387,7 +391,7 @@ const AdminClaims: React.FC = () => {
                 </div>
               </div>
 
-              {selectedClaim.status === 'SUBMITTED' && (
+              {canDecide && selectedClaim.status === 'SUBMITTED' && (
                 <div className="flex gap-3 pt-4 border-t border-neutral-200">
                   <Button
                     variant="primary"
@@ -419,7 +423,7 @@ const AdminClaims: React.FC = () => {
                 </div>
               )}
 
-              {(selectedClaim.status === 'UNDER_REVIEW' ||
+              {canDecide && (selectedClaim.status === 'UNDER_REVIEW' ||
                 selectedClaim.status === 'ADJUSTER_ASSIGNED') && (
                 <div className="flex gap-3 pt-4 border-t border-neutral-200">
                   <Button

@@ -7,7 +7,8 @@ import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { fetchAdminDashboard } from '@/services/portalService';
-import { canManage, canOpen } from '@/lib/permissions';
+import { canManage, canOpen, canSell } from '@/lib/permissions';
+import Insights from '@/components/admin/Insights';
 import { 
   Users, 
   Shield, 
@@ -373,6 +374,8 @@ const AdminDashboard: React.FC = () => {
         </Card>
       </div>
 
+      <Insights />
+
       {/* Quick Actions & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-6">
@@ -383,9 +386,11 @@ const AdminDashboard: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {quickActions
               .filter(({ action }) =>
-                action === 'CREATE_POLICY' || action === 'ADD_USER'
-                  ? canManage(role)
-                  : action !== 'REVIEW_CLAIMS' || canOpen('/admin/claims', role)
+                action === 'CREATE_POLICY'
+                  ? canSell(role)
+                  : action === 'ADD_USER'
+                    ? canManage(role)
+                    : action !== 'REVIEW_CLAIMS' || canOpen('/admin/claims', role)
               )
               .map((action) => (
               <div

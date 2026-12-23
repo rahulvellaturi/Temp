@@ -311,11 +311,7 @@ export const fetchAdminUsers = async () => {
     lastName: user.lastName,
     email: user.email,
     phone: user.phone ?? undefined,
-    role: (user.role === 'CLIENT'
-      ? 'CLIENT'
-      : user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
-        ? 'ADMIN'
-        : 'AGENT') as 'CLIENT' | 'AGENT' | 'ADMIN',
+    role: user.role as string,
     status: (user.isActive ? 'ACTIVE' : 'INACTIVE') as 'ACTIVE' | 'INACTIVE' | 'SUSPENDED',
     dateJoined: user.createdAt,
     address: user.address ?? undefined,

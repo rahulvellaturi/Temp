@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/hooks/useAppDispatch';
-import { canOpen } from '@/lib/permissions';
+import { canOpen, STAFF_ROLES } from '@/lib/permissions';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -32,7 +32,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // Check role-based access if required.
   // The backend exposes several admin-type roles (ADMIN, SUPER_ADMIN,
   // CLAIMS_ADJUSTER, BILLING_SPECIALIST); any of them may access ADMIN routes.
-  const ADMIN_ROLES = ['ADMIN', 'SUPER_ADMIN', 'CLAIMS_ADJUSTER', 'BILLING_SPECIALIST'];
+  const ADMIN_ROLES = STAFF_ROLES;
   const isAdminRole = ADMIN_ROLES.includes(user.role);
 
   const hasAccess = (() => {

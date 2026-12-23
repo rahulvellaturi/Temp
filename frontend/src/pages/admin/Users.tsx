@@ -32,12 +32,13 @@ import {
   CheckCircle,
   X
 } from 'lucide-react';
+import { canManage, roleName, STAFF_ROLES } from '@/lib/permissions';
 import { userSchemas } from '@/lib/validations';
 import { downloadCsvFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
 
 const createUserSchema = userSchemas.updateProfile.extend({
-  role: z.enum(['CLIENT', 'CLAIMS_ADJUSTER', 'BILLING_SPECIALIST', 'ADMIN', 'SUPER_ADMIN']),
+  role: z.enum(['CLIENT', ...STAFF_ROLES] as [string, ...string[]]),
   password: z.string().min(8, 'At least 8 characters'),
 });
 
@@ -47,7 +48,7 @@ interface User {
   lastName: string;
   email: string;
   phone?: string;
-  role: 'CLIENT' | 'AGENT' | 'ADMIN';
+  role: string;
   status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
   dateJoined: string;
   lastLogin?: string;
@@ -83,6 +84,7 @@ const AdminUsers: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showDetails, setShowDetails] = useState(false);
+  const isManager = canManage(currentUser?.role);
   const location = useLocation();
   const [showCreateUser, setShowCreateUser] = useState(Boolean((location.state as { create?: boolean } | null)?.create));
   const [showEditUser, setShowEditUser] = useState(false);
@@ -101,7 +103,7 @@ const AdminUsers: React.FC = () => {
       city: '',
       state: '',
       zipCode: '',
-      role: 'CLIENT' as const,
+      role: 'CLIENT',
       password: '',
     },
     showSuccessMessage: false,
@@ -381,14 +383,16 @@ const AdminUsers: React.FC = () => {
 
             {/* Actions */}
             <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Button
+              {isManager && (
+<Button
                 variant="outline"
                 onClick={() => handleEditUser(selectedUser)}
               >
                 <Edit className="h-4 w-4 mr-2" />
                 Edit User
               </Button>
-              {selectedUser.status === 'ACTIVE' ? (
+)}
+              {!isManager ? null : selectedUser.status === 'ACTIVE' ? (
                 <Button
                   variant="outline"
                   onClick={() => handleStatusChange(selectedUser.id, 'SUSPENDED')}
@@ -489,10 +493,9 @@ const AdminUsers: React.FC = () => {
                   className="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 >
                   <option value="CLIENT">Client</option>
-                  <option value="CLAIMS_ADJUSTER">Claims Adjuster</option>
-                  <option value="BILLING_SPECIALIST">Billing Specialist</option>
-                  <option value="ADMIN">Admin</option>
-                  <option value="SUPER_ADMIN">Super Admin</option>
+                  {STAFF_ROLES.map((r) => (
+                    <option key={r} value={r}>{roleName(r)}</option>
+                  ))}
                 </select>
               </FormField>
 
@@ -728,10 +731,12 @@ const AdminUsers: React.FC = () => {
               <Download className="h-4 w-4 mr-2" />
               Export Users
             </Button>
-            <Button onClick={() => setShowCreateUser(true)}>
+            {isManager && (
+<Button onClick={() => setShowCreateUser(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add User
             </Button>
+)}
           </div>
         }
       />
@@ -775,9 +780,9 @@ const AdminUsers: React.FC = () => {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-neutral-600">Agents</p>
+              <p className="text-sm font-medium text-neutral-600">Staff</p>
               <p className="text-2xl font-bold text-neutral-900">
-                {users.filter(u => u.role === 'AGENT').length}
+                {users.filter(u => u.role !== 'CLIENT').length}
               </p>
             </div>
             <Shield className="h-8 w-8 text-orange-500" />
@@ -807,8 +812,9 @@ const AdminUsers: React.FC = () => {
             >
               <option value="ALL">All Roles</option>
               <option value="CLIENT">Clients</option>
-              <option value="AGENT">Claims and billing staff</option>
-              <option value="ADMIN">Admins</option>
+              {STAFF_ROLES.map((r) => (
+                <option key={r} value={r}>{roleName(r)}</option>
+              ))}
             </select>
           </FormField>
 
@@ -911,13 +917,15 @@ const AdminUsers: React.FC = () => {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button
+                      {isManager && (
+<Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditUser(user)}
                       >
                         <Edit className="h-4 w-4" />
                       </Button>
+)}
                     </div>
                   </td>
                 </tr>
@@ -936,10 +944,12 @@ const AdminUsers: React.FC = () => {
                 : 'Start by adding your first user to the system.'
               }
             </p>
-            <Button onClick={() => setShowCreateUser(true)}>
+            {isManager && (
+<Button onClick={() => setShowCreateUser(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add First User
             </Button>
+)}
           </div>
         )}
       </Card>
