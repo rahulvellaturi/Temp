@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { useDataLoader } from '@/hooks/useDataLoader';
 import { fetchClientDocuments } from '@/services/portalService';
+import { api } from '@/lib/api';
 import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
@@ -71,6 +72,7 @@ const Documents: React.FC = () => {
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   const [loading, setLoading] = useState(true);
@@ -207,40 +209,32 @@ const Documents: React.FC = () => {
     toast.success('Download started', document.name);
   };
 
-  const handleShare = (document: Document) => {
-    const shareUrl = `${window.location.origin}/client/documents?doc=${document.id}`;
-    navigator.clipboard.writeText(shareUrl).then(() => {
-      toast.success('Link copied', 'Document share link copied to clipboard.');
-    }).catch(() => {
-      toast.info('Share link', shareUrl);
-    });
-  };
-
   const handleViewDocument = (document: Document) => {
-    handleViewDetails(document);
-    toast.info('Opening document', document.name);
+    if (document.downloadUrl.startsWith('http')) {
+      window.open(document.downloadUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      toast.info('No file to open', 'This record has no file stored.');
+    }
   };
 
-  const handleUploadDocument = () => {
-    const newDoc: Document = {
-      id: `doc-${Date.now()}`,
-      name: `Uploaded-Document-${new Date().toISOString().split('T')[0]}.pdf`,
-      type: 'OTHER',
-      category: 'Uploaded',
-      fileType: 'PDF',
-      fileSize: 1024 * 250,
-      uploadDate: new Date().toISOString(),
-      lastModified: new Date().toISOString(),
-      isConfidential: false,
-      isFavorite: false,
-      description: 'Uploaded from Document Center',
-      tags: ['uploaded'],
-      downloadUrl: '#',
-      status: 'ACTIVE',
-    };
-    setDocuments((prev) => [newDoc, ...prev]);
+  const handleUploadDocument = async () => {
+    if (!uploadFile) {
+      toast.error('Choose a file first');
+      return;
+    }
+    const form = new FormData();
+    form.append('file', uploadFile);
+    form.append('documentType', 'OTHER');
+    try {
+      await api.post('/documents/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setDocuments((await fetchClientDocuments()) as Document[]);
+    } catch (error: any) {
+      toast.error('Upload failed', error.message);
+      return;
+    }
     setShowUpload(false);
-    toast.success('Document uploaded', newDoc.name);
+    setUploadFile(null);
+    toast.success('Document uploaded', uploadFile.name);
   };
 
   const handleToggleFavorite = (documentId: string) => {
@@ -391,10 +385,6 @@ const Documents: React.FC = () => {
               >
                 <Download className="h-4 w-4 mr-2" />
                 Download
-              </Button>
-              <Button variant="outline" onClick={() => handleShare(selectedDocument)}>
-                <Share className="h-4 w-4 mr-2" />
-                Share
               </Button>
               <Button onClick={() => handleViewDocument(selectedDocument)}>
                 <Eye className="h-4 w-4 mr-2" />
@@ -710,14 +700,18 @@ const Documents: React.FC = () => {
       </Card>
 
       {/* Document Details Modal */}
-      {showDetails && <DocumentDetailsModal />}
+      {showDetails && DocumentDetailsModal()}
 
       {showUpload && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <Card className="max-w-md w-full p-6 space-y-4">
             <h3 className="text-lg font-semibold text-neutral-900">Upload Document</h3>
             <p className="text-sm text-neutral-600">Select a file to add to your document center.</p>
-            <FormInput type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+            <FormInput
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUploadFile(e.target.files?.[0] ?? null)}
+            />
             <div className="flex justify-end gap-3">
               <Button variant="outline" onClick={() => setShowUpload(false)}>Cancel</Button>
               <Button onClick={handleUploadDocument}>Upload</Button>

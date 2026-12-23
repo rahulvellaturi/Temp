@@ -60,7 +60,6 @@ const Policies: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [selectedPolicy, setSelectedPolicy] = useState<Policy | null>(null);
   const [showDetails, setShowDetails] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
 
   const { execute: fetchPolicies, loading } = useApi();
 
@@ -157,8 +156,7 @@ const Policies: React.FC = () => {
   };
 
   const handleRequestQuote = () => {
-    setShowQuoteModal(false);
-    toast.success('Quote requested', 'An agent will contact you within 1 business day.');
+    toast.info('Online quotes are not available yet', 'Please contact your agent for a quote.');
   };
 
   const handleRequestChanges = async (policy: Policy) => {
@@ -349,7 +347,7 @@ const Policies: React.FC = () => {
         title="My Policies"
         description="Manage your insurance policies and coverage"
         actions={
-          <Button onClick={() => setShowQuoteModal(true)}>
+          <Button onClick={handleRequestQuote}>
             <Plus className="h-4 w-4 mr-2" />
             Request Quote
           </Button>
@@ -491,36 +489,16 @@ const Policies: React.FC = () => {
               : 'You don\'t have any insurance policies yet. Get started with a quote!'
             }
           </p>
-          <Button onClick={() => setShowQuoteModal(true)}>
+          <Button onClick={handleRequestQuote}>
             <Plus className="h-4 w-4 mr-2" />
             Request Quote
           </Button>
         </Card>
       )}
 
-      {showQuoteModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <Card className="max-w-md w-full p-6 space-y-4">
-            <h3 className="text-lg font-semibold">Request a Quote</h3>
-            <p className="text-sm text-neutral-600">Tell us what coverage you need and we'll prepare a quote.</p>
-            <FormField label="Policy Type">
-              <select className="w-full px-4 py-2 border border-neutral-300 rounded-md">
-                <option>AUTO</option>
-                <option>HOME</option>
-                <option>LIFE</option>
-                <option>HEALTH</option>
-              </select>
-            </FormField>
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setShowQuoteModal(false)}>Cancel</Button>
-              <Button onClick={handleRequestQuote}>Submit Request</Button>
-            </div>
-          </Card>
-        </div>
-      )}
 
       {/* Policy Details Modal */}
-      {showDetails && <PolicyDetailsModal />}
+      {showDetails && PolicyDetailsModal()}
     </div>
   );
 };

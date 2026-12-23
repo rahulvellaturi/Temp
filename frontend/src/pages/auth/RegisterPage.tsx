@@ -336,11 +336,11 @@ const RegisterPage: React.FC = () => {
                 />
                 <label htmlFor="accept-terms" className="ml-3 block text-sm text-neutral-900">
                   I agree to the{' '}
-                  <Link to="/terms" className="text-primary hover:text-primary/80 underline">
+                  <Link to="/terms" target="_blank" className="text-primary hover:text-primary/80 underline">
                     Terms of Service
                   </Link>{' '}
                   and{' '}
-                  <Link to="/privacy" className="text-primary hover:text-primary/80 underline">
+                  <Link to="/privacy" target="_blank" className="text-primary hover:text-primary/80 underline">
                     Privacy Policy
                   </Link>
                   <span className="text-red-500 ml-1">*</span>

@@ -29,8 +29,8 @@ import AdminPolicies from '@/pages/admin/Policies';
 import AdminClaims from '@/pages/admin/Claims';
 
 // Components
+import NotPublishedPage from '@/pages/NotPublishedPage';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import NotificationProvider from '@/components/ui/NotificationProvider';
 import { Toaster } from '@/components/ui/toaster';
 
 function App() {
@@ -195,10 +195,11 @@ function App() {
             />
             
             {/* Catch all route */}
+            <Route path="/terms" element={<NotPublishedPage title="Terms of Service" />} />
+            <Route path="/privacy" element={<NotPublishedPage title="Privacy Policy" />} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
           
-          <NotificationProvider />
           <Toaster />
         </div>
       </Router>
