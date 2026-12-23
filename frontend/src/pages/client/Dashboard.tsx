@@ -5,6 +5,7 @@ import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
+import ProtectionHub from '@/components/client/ProtectionHub';
 import { fetchClientDashboard } from '@/services/portalService';
 import { toast } from '@/components/ui/toaster';
 import { 
@@ -105,6 +106,8 @@ const Dashboard: React.FC = () => {
         title={`Welcome back, ${user?.firstName}!`}
         description="Here's an overview of your insurance portfolio"
       />
+
+      {!loading && <ProtectionHub policies={dashboardData.policies} />}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

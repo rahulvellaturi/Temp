@@ -1,0 +1,60 @@
+/* "Night sky" theme: aurora surfaces, lifting cards, glowing actions */
+body {
+  background:
+    radial-gradient(40rem 30rem at 100% 0%, rgb(99 102 241 / 0.12), transparent 70%),
+    radial-gradient(35rem 30rem at 0% 100%, rgb(16 185 129 / 0.10), transparent 70%),
+    #f8fafc fixed;
+}
+
+.hub-night,
+.hero-night {
+  background:
+    radial-gradient(30rem 20rem at 20% 10%, rgb(99 102 241 / 0.55), transparent 70%),
+    radial-gradient(28rem 22rem at 90% 90%, rgb(16 185 129 / 0.35), transparent 70%),
+    #0b1026;
+}
+
+.btn-glow {
+  background: linear-gradient(90deg, #4f46e5, #0891b2, #4f46e5);
+  background-size: 200% 100%;
+  transition: background-position 0.5s, box-shadow 0.3s;
+}
+.btn-glow:hover {
+  background-position: 100% 0;
+  box-shadow: 0 8px 24px rgb(79 70 229 / 0.45);
+}
+
+main .rounded-lg.border {
+  border-radius: 1rem;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+main .rounded-lg.border:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgb(15 23 42 / 0.1);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  background-color: rgb(255 255 255 / 0.8) !important;
+}
+
+@keyframes hub-spin {
+  to { transform: rotate(360deg); }
+}
+.hub-ring {
+  animation: hub-spin 40s linear infinite;
+}
+main > * {
+  animation: rise 0.5s ease both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-ring,
+  main > * { animation: none; }
+}

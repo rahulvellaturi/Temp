@@ -63,7 +63,17 @@ const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-50 py-12 px-4">
+    <div className="min-h-screen grid lg:grid-cols-2">
+      <aside className="hero-night hidden lg:flex flex-col justify-center gap-6 p-14 text-white lg:sticky lg:top-0 lg:h-screen">
+        <p className="text-sm uppercase tracking-[0.3em] text-emerald-300">AssureMe</p>
+        <h2 className="text-5xl font-bold leading-tight">See your protection,<br />not your paperwork.</h2>
+        <ul className="space-y-3 text-lg text-indigo-100">
+          <li>🪐 Your cover, drawn as an orbit around your life</li>
+          <li>🔮 Try a "what if" before it ever happens</li>
+          <li>⚡ File and follow claims in one place</li>
+        </ul>
+      </aside>
+      <div className="flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <h1 className="text-3xl font-heading font-bold text-neutral-800">AssureMe</h1>
@@ -198,6 +208,7 @@ const LoginPage: React.FC = () => {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 };
