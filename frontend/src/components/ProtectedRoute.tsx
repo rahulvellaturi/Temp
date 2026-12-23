@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/hooks/useAppDispatch';
+import { canOpen } from '@/lib/permissions';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -12,6 +13,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredRole 
 }) => {
   const { user, isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
+  const { pathname } = useLocation();
 
   // Show loading state while checking authentication
   if (isLoading) {
@@ -45,6 +47,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     // role (not the failed requiredRole) prevents an infinite redirect loop.
     const redirectPath = user.role === 'CLIENT' ? '/client' : '/admin';
     return <Navigate to={redirectPath} replace />;
+  }
+
+  if (!canOpen(pathname, user.role)) {
+    return <Navigate to="/admin" replace />;
   }
 
   return <>{children}</>;

@@ -8,7 +8,7 @@ interface PageHeaderProps {
 
 const PageHeader: React.FC<PageHeaderProps> = ({ title, description, actions }) => {
   return (
-    <div className="flex justify-between items-start mb-6">
+    <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start mb-6">
       <div>
         <h1 className="text-2xl font-heading font-bold text-neutral-800">
           {title}
@@ -20,7 +20,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, description, actions }) 
         )}
       </div>
       {actions && (
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           {actions}
         </div>
       )}

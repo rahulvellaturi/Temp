@@ -8,7 +8,7 @@ import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { FormField, FormInput } from '@/components/common/Form';
-import { fetchAdminUsers, setUserActive } from '@/services/portalService';
+import { createAdminUser, fetchAdminUsers, setUserActive, updateAdminUser } from '@/services/portalService';
 import { 
   Users as UsersIcon, 
   Plus, 
@@ -36,8 +36,8 @@ import { downloadCsvFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
 
 const createUserSchema = userSchemas.updateProfile.extend({
-  role: z.enum(['CLIENT', 'AGENT', 'ADMIN']),
-  sendWelcomeEmail: z.boolean().optional(),
+  role: z.enum(['CLIENT', 'CLAIMS_ADJUSTER', 'BILLING_SPECIALIST', 'ADMIN', 'SUPER_ADMIN']),
+  password: z.string().min(8, 'At least 8 characters'),
 });
 
 interface User {
@@ -65,12 +65,12 @@ interface NewUserData {
   lastName: string;
   email: string;
   phone?: string;
-  role: 'CLIENT' | 'AGENT' | 'ADMIN';
+  role: string;
+  password: string;
   address?: string;
   city?: string;
   state?: string;
   zipCode?: string;
-  sendWelcomeEmail?: boolean;
 }
 
 const AdminUsers: React.FC = () => {
@@ -100,9 +100,9 @@ const AdminUsers: React.FC = () => {
       state: '',
       zipCode: '',
       role: 'CLIENT' as const,
-      sendWelcomeEmail: true,
+      password: '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'User created successfully!',
   });
 
@@ -118,7 +118,7 @@ const AdminUsers: React.FC = () => {
       state: '',
       zipCode: '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'User updated successfully!',
   });
 
@@ -221,45 +221,30 @@ const AdminUsers: React.FC = () => {
   };
 
   const handleCreateUser = async (data: NewUserData) => {
-    const newUser: User = {
-      id: String(Date.now()),
-      firstName: data.firstName,
-      lastName: data.lastName,
-      email: data.email,
-      phone: data.phone,
-      role: data.role,
-      status: 'ACTIVE',
-      dateJoined: new Date().toISOString().split('T')[0],
-      lastLogin: undefined,
-      address: data.address,
-      city: data.city,
-      state: data.state,
-      zipCode: data.zipCode,
-      policiesCount: 0,
-      claimsCount: 0,
-      totalPremiums: 0,
-    };
-    setUsers((prev) => [newUser, ...prev]);
+    try {
+      await createAdminUser(data);
+    } catch (error: any) {
+      toast.error('User not created', error.message);
+      return;
+    }
     setShowCreateUser(false);
     newUserForm.reset();
-    if (data.sendWelcomeEmail) {
-      toast.success('User created', `Welcome email sent to ${data.email}.`);
-    } else {
-      toast.success('User created', `${data.firstName} ${data.lastName} was added.`);
-    }
+    toast.success('User created', `${data.firstName} ${data.lastName} can now sign in.`);
+    await loadUsers();
   };
 
   const handleUpdateUser = async (data: any) => {
     if (!selectedUser) return;
-    setUsers((prev) =>
-      prev.map((user) =>
-        user.id === selectedUser.id
-          ? { ...user, ...data, lastLogin: user.lastLogin }
-          : user
-      )
-    );
+    try {
+      await updateAdminUser(selectedUser.id, data);
+    } catch (error: any) {
+      toast.error('User not updated', error.message);
+      return;
+    }
     setShowEditUser(false);
+    setShowDetails(false);
     toast.success('User updated');
+    await loadUsers();
   };
 
   const handleStatusChange = async (userId: string, requested: string) => {
@@ -502,12 +487,16 @@ const AdminUsers: React.FC = () => {
                   className="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 >
                   <option value="CLIENT">Client</option>
-                  <option value="AGENT">Agent</option>
+                  <option value="CLAIMS_ADJUSTER">Claims Adjuster</option>
+                  <option value="BILLING_SPECIALIST">Billing Specialist</option>
                   <option value="ADMIN">Admin</option>
+                  <option value="SUPER_ADMIN">Super Admin</option>
                 </select>
               </FormField>
 
-              <div></div>
+              <FormField label="Temporary Password" error={errors.password?.message as string} required>
+                <FormInput {...register('password')} type="password" autoComplete="new-password" error={!!errors.password} />
+              </FormField>
 
               <FormField
                 label="Address"
@@ -554,18 +543,6 @@ const AdminUsers: React.FC = () => {
                   error={!!errors.zipCode}
                 />
               </FormField>
-            </div>
-
-            <div className="flex items-center">
-              <input
-                id="sendWelcome"
-                type="checkbox"
-                {...register('sendWelcomeEmail')}
-                className="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded"
-              />
-              <label htmlFor="sendWelcome" className="ml-3 block text-sm text-neutral-900">
-                Send welcome email with login instructions
-              </label>
             </div>
 
             <div className="flex justify-end space-x-3 pt-4 border-t">
@@ -967,9 +944,9 @@ const AdminUsers: React.FC = () => {
       </Card>
 
       {/* Modals */}
-      {showDetails && <UserDetailsModal />}
-      {showCreateUser && <CreateUserModal />}
-      {showEditUser && <EditUserModal />}
+      {showDetails && UserDetailsModal()}
+      {showCreateUser && CreateUserModal()}
+      {showEditUser && EditUserModal()}
     </div>
   );
 };

@@ -23,6 +23,9 @@ const titleCase = (value: string) =>
 
 /** Coverage is free-form JSON such as { collision: '$50,000' }; report the highest limit. */
 const coverageAmount = (details: unknown): number => {
+  // Policies saved by an administrator state their limit explicitly
+  const limit = (details as { limit?: string } | undefined)?.limit;
+  if (limit) return Number(limit.replace(/[$,]/g, ''));
   const amounts = (JSON.stringify(details ?? {}).match(/\$[\d,]+/g) ?? []).map((text) =>
     Number(text.replace(/[$,]/g, ''))
   );
@@ -34,7 +37,8 @@ const describePolicy = (policy: Policy) => {
   if (vehicle) return `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const property = policy.insuredAssets?.properties?.[0];
   if (property) return property.address as string;
-  return `${titleCase(policy.policyType)} insurance policy`;
+  const note = (policy.coverageDetails as { description?: string } | undefined)?.description;
+  return note ?? `${titleCase(policy.policyType)} insurance policy`;
 };
 
 const toPolicyStatus = (status: Policy['status']) =>
@@ -326,6 +330,13 @@ export const fetchAdminUsers = async () => {
 
 export const setUserActive = (userId: string, isActive: boolean) =>
   api.put(`/admin/users/${userId}/status`, { isActive });
+
+export const createAdminUser = (user: object) => api.post('/admin/users', user);
+export const updateAdminUser = (id: string, changes: object) => api.put(`/admin/users/${id}`, changes);
+export const createAdminPolicy = (policy: object) => api.post('/admin/policies', policy);
+export const updateAdminPolicy = (id: string, changes: object) => api.put(`/admin/policies/${id}`, changes);
+export const setPolicyStatus = (id: string, status: string) =>
+  api.put(`/admin/policies/${id}/status`, { status });
 
 export const fetchAdminPolicies = async () => {
   type Record_ = Policy & { claims: Array<{ payoutAmount: number | null }> };

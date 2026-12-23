@@ -1,8 +1,11 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import BaseLayout from '@/components/common/BaseLayout';
+import { useAppSelector } from '@/hooks/useAppDispatch';
+import { canOpen } from '@/lib/permissions';
 
 const AdminLayout: React.FC = () => {
+  const role = useAppSelector((state) => state.auth.user?.role);
   const navigation = (
     <nav className="flex space-x-4">
       {[
@@ -10,7 +13,7 @@ const AdminLayout: React.FC = () => {
         { to: '/admin/users', label: 'Users' },
         { to: '/admin/policies', label: 'Policies' },
         { to: '/admin/claims', label: 'Claims' }
-      ].map(({ to, label }) => (
+      ].filter(({ to }) => canOpen(to, role)).map(({ to, label }) => (
         <NavLink
           key={to}
           to={to}

@@ -7,6 +7,7 @@ import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { fetchAdminDashboard } from '@/services/portalService';
+import { canManage, canOpen } from '@/lib/permissions';
 import { 
   Users, 
   Shield, 
@@ -67,6 +68,7 @@ interface QuickAction {
 
 const AdminDashboard: React.FC = () => {
   const { user } = useAppSelector((state) => state.auth);
+  const role = user?.role;
   const navigate = useNavigate();
   const [stats, setStats] = useState<AdminStats>({
     totalUsers: 0,
@@ -383,7 +385,13 @@ const AdminDashboard: React.FC = () => {
             <Settings className="h-5 w-5 text-neutral-500" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {quickActions.map((action) => (
+            {quickActions
+              .filter(({ action }) =>
+                action === 'CREATE_POLICY' || action === 'ADD_USER'
+                  ? canManage(role)
+                  : action !== 'REVIEW_CLAIMS' || canOpen('/admin/claims', role)
+              )
+              .map((action) => (
               <div
                 key={action.id}
                 role="button"
