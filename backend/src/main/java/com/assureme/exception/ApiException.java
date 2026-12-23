@@ -1,4 +1,4 @@
-package com.assureme.web;
+package com.assureme.exception;
 
 import org.springframework.http.HttpStatus;
 

@@ -1,31 +1,30 @@
-package com.assureme.web;
+package com.assureme.service;
 
 import com.assureme.model.Notification;
 import com.assureme.model.UserRole;
 import com.assureme.repository.NotificationRepository;
 import com.assureme.repository.UserRepository;
 import java.io.IOException;
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** Stores notifications and pushes them to open browser tabs over server-sent events. */
-@Component
-public class Notifier {
-
+@Service
+@RequiredArgsConstructor
+public class NotificationService {
     private final NotificationRepository notifications;
     private final UserRepository users;
     private final Map<String, List<SseEmitter>> streams = new ConcurrentHashMap<>();
-
-    Notifier(NotificationRepository notifications, UserRepository users) {
-        this.notifications = notifications;
-        this.users = users;
-    }
 
     void toUser(String userId, String type, String title, String message, String link) {
         Notification notification = new Notification();
@@ -57,7 +56,17 @@ public class Notifier {
         return value.name().toLowerCase(Locale.ROOT).replace('_', ' ');
     }
 
-    SseEmitter open(String userId) {
+    public Map<String, Object> latest(String userId) {
+        return Map.of("notifications", notifications.findTop30ByUserIdOrderByCreatedAtDesc(userId));
+    }
+
+    @Transactional
+    public Map<String, Object> readAll(String userId) {
+        notifications.markAllRead(userId);
+        return Map.of("message", "All notifications marked as read");
+    }
+
+    public SseEmitter open(String userId) {
         SseEmitter emitter = new SseEmitter(30 * 60 * 1000L);
         List<SseEmitter> mine = streams.computeIfAbsent(userId, id -> new CopyOnWriteArrayList<>());
         mine.add(emitter);

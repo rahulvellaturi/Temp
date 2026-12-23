@@ -1,4 +1,4 @@
-package com.assureme.web;
+package com.assureme.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;

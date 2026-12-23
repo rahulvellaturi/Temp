@@ -1,4 +1,4 @@
-package com.assureme.web;
+package com.assureme.dto;
 
 import com.assureme.model.*;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -16,25 +16,25 @@ public final class Views {
     private Views() {}
 
     public record Person(String firstName, String lastName, String email) {
-        static Person of(User u) {
+        public static Person of(User u) {
             return u == null ? null : new Person(u.getFirstName(), u.getLastName(), u.getEmail());
         }
     }
 
     public record Participant(String firstName, String lastName, UserRole role) {
-        static Participant of(User u) {
+        public static Participant of(User u) {
             return u == null ? null : new Participant(u.getFirstName(), u.getLastName(), u.getRole());
         }
     }
 
     public record PolicyRef(String policyNumber, PolicyType policyType) {
-        static PolicyRef of(Policy p) {
+        public static PolicyRef of(Policy p) {
             return p == null ? null : new PolicyRef(p.getPolicyNumber(), p.getPolicyType());
         }
     }
 
     public record ClaimRef(String claimNumber) {
-        static ClaimRef of(Claim c) {
+        public static ClaimRef of(Claim c) {
             return c == null ? null : new ClaimRef(c.getClaimNumber());
         }
     }
@@ -84,7 +84,7 @@ public final class Views {
     }
 
     public record PartyView(String id, String claimId, String name, String contact, String role) {
-        static PartyView of(InvolvedParty p) {
+        public static PartyView of(InvolvedParty p) {
             return new PartyView(p.getId(), p.getClaim().getId(), p.getName(), p.getContact(), p.getRole());
         }
     }
