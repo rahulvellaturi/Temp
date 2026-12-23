@@ -1,5 +1,6 @@
-import React from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppDispatch';
 import { logout } from '@/store/slices/authSlice';
 
@@ -19,6 +20,10 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -34,15 +39,15 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
               <h1 className="text-xl font-heading font-bold text-neutral-800">
                 AssureMe
               </h1>
-              {navigation}
+              <div className="hidden lg:block">{navigation}</div>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="text-sm text-neutral-600">
+              <div className="hidden sm:block text-sm text-neutral-600">
                 {subtitle}
               </div>
               {user && (
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm text-neutral-600">
+                  <span className="hidden sm:inline text-sm text-neutral-600">
                     {user.firstName} {user.lastName}
                   </span>
                   <button
@@ -54,8 +59,27 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
                 </div>
               )}
               {actions}
+              {navigation && (
+                <button
+                  type="button"
+                  className="lg:hidden rounded-lg border p-2"
+                  onClick={() => setMenuOpen((open) => !open)}
+                  aria-expanded={menuOpen}
+                  aria-label="Menu"
+                >
+                  {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
+              )}
             </div>
           </div>
+          {menuOpen && (
+            <div className="lg:hidden border-t py-4 [&>nav]:flex-col [&>nav]:items-start [&>nav]:space-x-0 [&>nav]:gap-4">
+              {navigation}
+              <p className="mt-4 text-xs text-neutral-500">
+                {user?.firstName} {user?.lastName} · {subtitle}
+              </p>
+            </div>
+          )}
         </div>
       </header>
       

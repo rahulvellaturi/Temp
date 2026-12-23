@@ -24,12 +24,12 @@ body {
   box-shadow: 0 8px 24px rgb(79 70 229 / 0.45);
 }
 
+/* No transforms on page containers: a transformed parent traps fixed popups inside it */
 main .rounded-lg.border {
   border-radius: 1rem;
-  transition: transform 0.25s, box-shadow 0.25s;
+  transition: box-shadow 0.25s;
 }
 main .rounded-lg.border:hover {
-  transform: translateY(-3px);
   box-shadow: 0 12px 30px rgb(15 23 42 / 0.1);
 }
 
@@ -47,14 +47,27 @@ header {
 .hub-ring {
   animation: hub-spin 40s linear infinite;
 }
-main > * {
-  animation: rise 0.5s ease both;
+/* Popups: one soft, full-screen backdrop everywhere */
+.fixed.inset-0.bg-black {
+  margin: 0 !important;
+  background-color: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(6px);
 }
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+.fixed.inset-0.bg-black > div {
+  border-radius: 1rem;
+  box-shadow: 0 24px 60px rgb(15 23 42 / 0.35);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+body:has(.fixed.inset-0.bg-black) {
+  overflow: hidden;
+}
+
+/* Small screens: wide tables scroll inside their card instead of stretching the page */
+main :has(> table) {
+  overflow-x: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-ring,
-  main > * { animation: none; }
+  .hub-ring { animation: none; }
 }
