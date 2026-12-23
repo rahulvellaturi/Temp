@@ -54,6 +54,8 @@ const AdminClaims: React.FC = () => {
 
   const handleStatusChange = useCallback(
     async (claimId: string, newStatus: ClaimStatus) => {
+      const decision = newStatus === 'APPROVED' ? 'Approve' : newStatus === 'REJECTED' ? 'Reject' : null;
+      if (decision && !window.confirm(`${decision} this claim?`)) return;
       try {
         await setClaimStatus(claimId, newStatus);
       } catch (error) {
@@ -71,6 +73,7 @@ const AdminClaims: React.FC = () => {
       setSelectedClaim((prev) =>
         prev?.id === claimId ? { ...prev, status: newStatus } : prev
       );
+      toast.success('Claim updated', `Status is now ${newStatus.toLowerCase().replace(/_/g, ' ')}.`);
     },
     [claimsList, setClaims]
   );

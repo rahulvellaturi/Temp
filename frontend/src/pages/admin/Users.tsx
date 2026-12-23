@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { useApi } from '@/hooks/useApi';
@@ -82,7 +83,8 @@ const AdminUsers: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showDetails, setShowDetails] = useState(false);
-  const [showCreateUser, setShowCreateUser] = useState(false);
+  const location = useLocation();
+  const [showCreateUser, setShowCreateUser] = useState(Boolean((location.state as { create?: boolean } | null)?.create));
   const [showEditUser, setShowEditUser] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -805,7 +807,7 @@ const AdminUsers: React.FC = () => {
             >
               <option value="ALL">All Roles</option>
               <option value="CLIENT">Clients</option>
-              <option value="AGENT">Agents</option>
+              <option value="AGENT">Claims and billing staff</option>
               <option value="ADMIN">Admins</option>
             </select>
           </FormField>
@@ -819,7 +821,6 @@ const AdminUsers: React.FC = () => {
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
-              <option value="SUSPENDED">Suspended</option>
             </select>
           </FormField>
 

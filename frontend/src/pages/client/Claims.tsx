@@ -68,7 +68,7 @@ const Claims: React.FC = () => {
       policeReportNumber: '',
       witnesses: '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Claim submitted successfully! You will receive updates via email.',
   });
 

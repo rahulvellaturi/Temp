@@ -164,10 +164,10 @@ const AdminDashboard: React.FC = () => {
   const handleQuickAction = (action: string) => {
     switch (action) {
       case 'CREATE_POLICY':
-        navigate(ROUTES.ADMIN.POLICIES);
+        navigate(ROUTES.ADMIN.POLICIES, { state: { create: true } });
         break;
       case 'ADD_USER':
-        navigate(ROUTES.ADMIN.USERS);
+        navigate(ROUTES.ADMIN.USERS, { state: { create: true } });
         break;
       case 'REVIEW_CLAIMS':
         navigate(ROUTES.ADMIN.CLAIMS);
@@ -184,10 +184,6 @@ const AdminDashboard: React.FC = () => {
   const handleExportReport = () => {
     downloadJsonFile('admin-dashboard-report.json', { stats, recentActivity, generatedAt: new Date().toISOString() });
     toast.success('Report exported');
-  };
-
-  const handleViewAllActivity = () => {
-    toast.info('Activity log', `Showing all ${recentActivity.length} recent events.`);
   };
 
   const getActivityIcon = (type: string) => {
@@ -441,12 +437,6 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
             ))}
-          </div>
-          <div className="mt-4 pt-4 border-t">
-            <Button variant="outline" size="sm" className="w-full" onClick={handleViewAllActivity}>
-              <Eye className="h-4 w-4 mr-2" />
-              View All Activity
-            </Button>
           </div>
         </Card>
       </div>

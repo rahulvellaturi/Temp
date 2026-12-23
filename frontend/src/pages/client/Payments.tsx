@@ -105,7 +105,7 @@ const Payments: React.FC = () => {
       paymentMethodId: '',
       saveCard: false,
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Payment processed successfully!',
   });
 
@@ -120,7 +120,7 @@ const Payments: React.FC = () => {
       nickname: '',
       isDefault: false,
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Payment method added successfully!',
   });
 
@@ -201,7 +201,7 @@ const Payments: React.FC = () => {
       setPaymentMethods((prev) => [...prev, newMethod]);
       setShowAddPaymentMethod(false);
       paymentMethodForm.reset();
-      toast.success('Payment method added', 'Your new payment method is ready to use.');
+      toast.success('Payment method added', 'Kept only until you reload the page.');
     } catch (error) {
       console.error('Failed to add payment method:', error);
       toast.error('Could not add method', 'Please check your card details and try again.');
@@ -216,25 +216,11 @@ const Payments: React.FC = () => {
     toast.success('Receipt downloaded');
   };
 
+  // A retry is a new payment: open the payment form filled in with the failed one
   const handleRetryPayment = (payment: Payment) => {
-    setPayments(
-      paymentsList.map((p) =>
-        p.id === payment.id
-          ? {
-              ...p,
-              status: 'COMPLETED',
-              paidDate: new Date().toISOString(),
-              failureReason: undefined,
-            }
-          : p
-      )
-    );
-    if (selectedPayment?.id === payment.id) {
-      setSelectedPayment((prev) =>
-        prev ? { ...prev, status: 'COMPLETED', paidDate: new Date().toISOString() } : prev
-      );
-    }
-    toast.success('Payment retried', 'The payment completed successfully.');
+    paymentForm.reset({ policyId: payment.policyId, amount: payment.amount, paymentMethodId: '' });
+    setShowDetails(false);
+    setShowMakePayment(true);
   };
 
   const PaymentDetailsModal = () => {
@@ -619,10 +605,9 @@ const Payments: React.FC = () => {
               <div className="flex items-start space-x-2">
                 <Lock className="h-5 w-5 text-green-500 mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-green-900">Secure Storage</h4>
+                  <h4 className="font-medium text-green-900">Not saved</h4>
                   <p className="text-sm text-green-700 mt-1">
-                    Your card information is encrypted and stored securely. 
-                    We comply with PCI DSS standards.
+                    This card is kept only until you reload the page.
                   </p>
                 </div>
               </div>
@@ -915,9 +900,9 @@ const Payments: React.FC = () => {
       </Card>
 
       {/* Modals */}
-      {showDetails && <PaymentDetailsModal />}
-      {showMakePayment && <MakePaymentModal />}
-      {showAddPaymentMethod && <AddPaymentMethodModal />}
+      {showDetails && PaymentDetailsModal()}
+      {showMakePayment && MakePaymentModal()}
+      {showAddPaymentMethod && AddPaymentMethodModal()}
     </div>
   );
 };

@@ -5,7 +5,6 @@ import { formatCurrency, formatDate, formatFileSize } from '@/lib/formatters';
 import { getPolicyIcon } from '@/lib/statusUtils';
 import {
   FileText,
-  Upload,
   CheckCircle,
   Clock,
   AlertTriangle,
@@ -150,7 +149,7 @@ const ClaimDetailsModal: React.FC<ClaimDetailsModalProps> = ({ claim, isOpen, on
                       </p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => toast.info('Download', `Downloading ${doc.name}`)}>
+                  <Button variant="outline" size="sm" onClick={() => toast.info('Not available yet', 'Claim files cannot be downloaded from here yet.')}>
                     Download
                   </Button>
                 </div>
@@ -179,13 +178,13 @@ const ClaimDetailsModal: React.FC<ClaimDetailsModalProps> = ({ claim, isOpen, on
                 )}
               </div>
               <div className="claims-adjuster-actions">
-                <Button variant="outline" size="sm" className="claims-adjuster-button" onClick={() => toast.info('Calling adjuster', claim.adjusterPhone)}>
+                <Button variant="outline" size="sm" className="claims-adjuster-button" disabled={!claim.adjusterPhone} onClick={() => window.open(`tel:${claim.adjusterPhone}`, '_self')}>
                   <Phone className="h-4 w-4 mr-2" />
                   Call Adjuster
                 </Button>
-                <Button variant="outline" size="sm" className="claims-adjuster-button" onClick={() => toast.info('Message sent', 'Your adjuster will respond shortly.')}>
+                <Button variant="outline" size="sm" className="claims-adjuster-button" disabled={!claim.adjusterEmail} onClick={() => window.open(`mailto:${claim.adjusterEmail}?subject=Claim ${claim.claimNumber}`, '_self')}>
                   <MessageSquare className="h-4 w-4 mr-2" />
-                  Send Message
+                  Email Adjuster
                 </Button>
               </div>
             </div>
@@ -194,14 +193,6 @@ const ClaimDetailsModal: React.FC<ClaimDetailsModalProps> = ({ claim, isOpen, on
           <div className="claims-actions-card">
             <h3 className="claims-actions-title">Actions</h3>
             <div className="claims-actions-list">
-              <Button variant="outline" size="sm" className="claims-action-button" onClick={() => toast.info('Upload', 'Document upload will open here.')}>
-                <Upload className="h-4 w-4 mr-2" />
-                Upload Document
-              </Button>
-              <Button variant="outline" size="sm" className="claims-action-button" onClick={() => toast.success('Comment added')}>
-                <MessageSquare className="h-4 w-4 mr-2" />
-                Add Comment
-              </Button>
               <Button variant="outline" size="sm" className="claims-action-button" onClick={() => window.print()}>
                 <FileText className="h-4 w-4 mr-2" />
                 Print Summary

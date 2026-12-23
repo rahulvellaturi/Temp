@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { useApi } from '@/hooks/useApi';
@@ -107,7 +108,8 @@ const AdminPolicies: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedPolicy, setSelectedPolicy] = useState<Policy | null>(null);
   const [showDetails, setShowDetails] = useState(false);
-  const [showCreatePolicy, setShowCreatePolicy] = useState(false);
+  const location = useLocation();
+  const [showCreatePolicy, setShowCreatePolicy] = useState(Boolean((location.state as { create?: boolean } | null)?.create));
   const [showEditPolicy, setShowEditPolicy] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -795,7 +797,6 @@ const AdminPolicies: React.FC = () => {
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
               <option value="PENDING">Pending</option>
               <option value="EXPIRED">Expired</option>
               <option value="CANCELLED">Cancelled</option>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAppSelector, useAppDispatch } from '@/hooks/useAppDispatch';
-import { updateProfile, changePassword, enableMFA, disableMFA } from '@/store/slices/authSlice';
+import { updateProfile, changePassword, } from '@/store/slices/authSlice';
 import { useGenericForm } from '@/hooks/useGenericForm';
 import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
@@ -54,7 +54,6 @@ const Profile: React.FC = () => {
   const [activeTab, setActiveTab] = useState('profile');
   const [isEditing, setIsEditing] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
-  const [showMFASetup, setShowMFASetup] = useState(false);
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>({
     emailNotifications: true,
     smsNotifications: false,
@@ -72,8 +71,7 @@ const Profile: React.FC = () => {
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
 
   const handleUploadPhoto = () => {
-    setProfilePhoto('uploaded');
-    toast.success('Photo updated', 'Your profile photo was uploaded.');
+    toast.info('Not available yet', 'Profile photos cannot be uploaded yet.');
   };
 
   const handleRemovePhoto = () => {
@@ -93,7 +91,7 @@ const Profile: React.FC = () => {
 
   const handleDeleteAccount = () => {
     if (window.confirm('Are you sure you want to delete your account? This cannot be undone.')) {
-      toast.warning('Account deletion requested', 'Our support team will contact you to confirm.');
+      toast.info('Not available yet', 'Please contact support to delete your account.');
     }
   };
 
@@ -110,7 +108,7 @@ const Profile: React.FC = () => {
       state: user?.state || '',
       zipCode: user?.zipCode || '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Profile updated successfully!',
   });
 
@@ -121,7 +119,7 @@ const Profile: React.FC = () => {
       newPassword: '',
       confirmPassword: '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Password changed successfully!',
   });
 
@@ -148,8 +146,9 @@ const Profile: React.FC = () => {
     try {
       await dispatch(updateProfile(data)).unwrap();
       setIsEditing(false);
+      toast.success('Profile updated');
     } catch (error) {
-      console.error('Failed to update profile:', error);
+      toast.error('Profile not updated', String(error));
     }
   };
 
@@ -158,32 +157,15 @@ const Profile: React.FC = () => {
       await dispatch(changePassword(data)).unwrap();
       setShowChangePassword(false);
       passwordForm.reset();
+      toast.success('Password changed');
     } catch (error) {
-      console.error('Failed to change password:', error);
+      toast.error('Password not changed', String(error));
     }
   };
 
-  const handleToggleMFA = async () => {
-    try {
-      if (securitySettings.mfaEnabled) {
-        await dispatch(disableMFA()).unwrap();
-        setSecuritySettings(prev => ({ ...prev, mfaEnabled: false }));
-      } else {
-        setShowMFASetup(true);
-      }
-    } catch (error) {
-      console.error('Failed to toggle MFA:', error);
-    }
-  };
-
-  const handleMFASetup = async () => {
-    try {
-      await dispatch(enableMFA()).unwrap();
-      setSecuritySettings(prev => ({ ...prev, mfaEnabled: true }));
-      setShowMFASetup(false);
-    } catch (error) {
-      console.error('Failed to enable MFA:', error);
-    }
+  // The screen for scanning and verifying a code has not been built
+  const handleToggleMFA = () => {
+    toast.info('Not available yet', 'Two-factor authentication cannot be changed here yet.');
   };
 
   const handleNotificationChange = (key: keyof NotificationSettings) => {
@@ -305,63 +287,6 @@ const Profile: React.FC = () => {
     );
   };
 
-  const MFASetupModal = () => {
-    return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-lg max-w-md w-full">
-          <div className="p-6 border-b">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-neutral-900">Setup Two-Factor Authentication</h2>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowMFASetup(false)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          <div className="p-6 space-y-4">
-            <div className="text-center">
-              <div className="w-32 h-32 bg-neutral-200 rounded-lg mx-auto mb-4 flex items-center justify-center">
-                <span className="text-neutral-500">QR Code</span>
-              </div>
-              <p className="text-sm text-neutral-600 mb-4">
-                Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
-              </p>
-            </div>
-
-            <div className="p-4 bg-neutral-50 rounded-lg">
-              <p className="text-sm text-neutral-600 mb-2">Manual entry code:</p>
-              <code className="text-sm font-mono bg-white p-2 rounded border block">
-                ABCD EFGH IJKL MNOP QRST UVWX YZ12 3456
-              </code>
-            </div>
-
-            <FormField label="Verification Code" required>
-              <FormInput
-                placeholder="Enter 6-digit code"
-                maxLength={6}
-              />
-            </FormField>
-
-            <div className="flex justify-end space-x-3 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => setShowMFASetup(false)}
-              >
-                Cancel
-              </Button>
-              <Button onClick={handleMFASetup} loading={isLoading}>
-                Enable MFA
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className="space-y-6">
@@ -914,8 +839,7 @@ const Profile: React.FC = () => {
       )}
 
       {/* Modals */}
-      {showChangePassword && <ChangePasswordModal />}
-      {showMFASetup && <MFASetupModal />}
+      {showChangePassword && ChangePasswordModal()}
     </div>
   );
 };
