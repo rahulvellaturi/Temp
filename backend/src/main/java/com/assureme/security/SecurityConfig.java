@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
+import org.springframework.http.HttpMethod;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.context.annotation.Bean;
@@ -57,7 +58,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_AUTH.toArray(String[]::new)).permitAll()
                         .requestMatchers("/health", "/api-docs/**", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
-                        .requestMatchers("/api/admin/**").hasAnyRole(STAFF)
+                        // Staff see only what their job needs; anything not listed is for administrators
+                        .requestMatchers("/api/admin/dashboard").hasAnyRole(STAFF)
+                        .requestMatchers(HttpMethod.GET, "/api/admin/policies").hasAnyRole(STAFF)
+                        .requestMatchers("/api/admin/claims/**").hasAnyRole("ADMIN", "SUPER_ADMIN", "CLAIMS_ADJUSTER")
+                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/policies/**", "/api/claims/**", "/api/payments/**",
                                 "/api/documents/**", "/api/messages/**").hasRole("CLIENT")
                         .anyRequest().authenticated())

@@ -166,6 +166,14 @@ public class AdminController {
     public Map<String, Object> userStatus(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
             @Valid @RequestBody UserStatus body) {
         User user = users.findById(id).orElseThrow(() -> ApiException.notFound("User"));
+        if (user.getId().equals(me.id())) {
+            throw ApiException.badRequest("You cannot change the status of your own account");
+        }
+        boolean administrator = user.getRole() == UserRole.ADMIN || user.getRole() == UserRole.SUPER_ADMIN;
+        if (administrator && me.role() != UserRole.SUPER_ADMIN) {
+            throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Only a super administrator can manage administrators");
+        }
         user.setActive(body.isActive());
         audit(me, "UPDATE_USER_STATUS", "User", id, Map.of("isActive", body.isActive()));
         return Map.of("message", "User status updated successfully", "user", Views.UserView.of(user));

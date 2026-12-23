@@ -241,4 +241,24 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.policies[0].status").value("CANCELLED"))
                 .andExpect(jsonPath("$.policies[0].coverageDetails.limit").value("$300,000"));
     }
+
+    @Test
+    void staffOnlyReachWhatTheirJobNeeds() throws Exception {
+        String billing = login("billing@assureme.com", "billing123");
+        String adjuster = login("adjuster@assureme.com", "adjuster123");
+        String manager = login("manager@assureme.com", "admin123");
+        for (String staff : new String[] {billing, adjuster}) {
+            mvc.perform(get("/api/admin/dashboard").header("Authorization", staff)).andExpect(status().isOk());
+            mvc.perform(get("/api/admin/policies").header("Authorization", staff)).andExpect(status().isOk());
+            mvc.perform(get("/api/admin/users").header("Authorization", staff)).andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/api/admin/claims").header("Authorization", adjuster)).andExpect(status().isOk());
+        mvc.perform(get("/api/admin/claims").header("Authorization", billing)).andExpect(status().isForbidden());
+
+        String users = mvc.perform(get("/api/admin/users?search=admin@assureme.com").header("Authorization", manager))
+                .andReturn().getResponse().getContentAsString();
+        String superAdmin = json.readTree(users).get("users").get(0).get("id").asString();
+        send(put("/api/admin/users/" + superAdmin + "/status"), billing, "{\"isActive\":false}", 403);
+        send(put("/api/admin/users/" + superAdmin + "/status"), manager, "{\"isActive\":false}", 403);
+    }
 }

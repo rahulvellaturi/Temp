@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { policySchemas } from '@/lib/validations';
 import { downloadCsvFile, downloadTextFile } from '@/lib/exportUtils';
+import { canManage } from '@/lib/permissions';
 import { toast } from '@/components/ui/toaster';
 import {
   createAdminPolicy,
@@ -98,6 +99,7 @@ interface NewPolicyData {
 
 const AdminPolicies: React.FC = () => {
   const { user } = useAppSelector((state) => state.auth);
+  const isManager = canManage(user?.role);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [filteredPolicies, setFilteredPolicies] = useState<Policy[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -150,6 +152,8 @@ const AdminPolicies: React.FC = () => {
   useEffect(() => {
     const loadPeople = async () => {
       try {
+        // Only administrators pick a client for a new policy
+        if (!isManager) return;
         const users = await fetchAdminUsers();
         const byRole = (role: string) =>
           users
@@ -466,14 +470,16 @@ const AdminPolicies: React.FC = () => {
 
             {/* Actions */}
             <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Button
+              {isManager && (
+<Button
                 variant="outline"
                 onClick={() => handleEditPolicy(selectedPolicy)}
               >
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Policy
               </Button>
-              {selectedPolicy.status === 'ACTIVE' ? (
+)}
+              {!isManager ? null : selectedPolicy.status === 'ACTIVE' ? (
                 <Button
                   variant="outline"
                   onClick={() => handleStatusChange(selectedPolicy.id, 'INACTIVE')}
@@ -681,10 +687,12 @@ const AdminPolicies: React.FC = () => {
               <Download className="h-4 w-4 mr-2" />
               Export Policies
             </Button>
-            <Button onClick={() => setShowCreatePolicy(true)}>
+            {isManager && (
+<Button onClick={() => setShowCreatePolicy(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Create Policy
             </Button>
+)}
           </div>
         }
       />
@@ -871,13 +879,15 @@ const AdminPolicies: React.FC = () => {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button
+                      {isManager && (
+<Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditPolicy(policy)}
                       >
                         <Edit className="h-4 w-4" />
                       </Button>
+)}
                     </div>
                   </td>
                 </tr>
@@ -896,10 +906,12 @@ const AdminPolicies: React.FC = () => {
                 : 'Start by creating your first policy.'
               }
             </p>
-            <Button onClick={() => setShowCreatePolicy(true)}>
+            {isManager && (
+<Button onClick={() => setShowCreatePolicy(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Create First Policy
             </Button>
+)}
           </div>
         )}
       </Card>
