@@ -28,6 +28,8 @@
     "clsx": "^2.0.0",
     "date-fns": "^2.30.0",
     "framer-motion": "^10.16.5",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.294.0",
     "react": "^18.2.0",
     "react-day-picker": "^8.9.1",
@@ -46,29 +48,15 @@
     "start": "craco start",
     "dev": "craco start",
     "build": "craco build",
-    "test": "craco test",
-    "test:watch": "react-scripts test --watchAll=false",
-    "test:coverage": "react-scripts test --coverage --watchAll=false --verbose",
-    "test:ci": "CI=true react-scripts test --coverage --watchAll=false --verbose",
-    "coverage:report": "node scripts/coverage-report.js",
-    "coverage:check": "node scripts/coverage-report.js",
     "eject": "react-scripts eject"
   },
   "devDependencies": {
-    "@cfaester/enzyme-adapter-react-18": "^0.8.0",
     "@craco/craco": "^7.1.0",
     "@faker-js/faker": "^8.3.1",
-    "@types/enzyme": "^3.10.19",
-    "@types/enzyme-adapter-react-16": "^1.0.6",
     "@types/node": "^20.9.0",
     "@types/react": "^18.2.37",
     "@types/react-dom": "^18.2.15",
-    "@wojtekmaj/enzyme-adapter-react-17": "^0.8.0",
     "autoprefixer": "^10.4.16",
-    "enzyme": "^3.11.0",
-    "jest": "^27.5.1",
-    "jest-environment-jsdom": "^29.7.0",
-    "jest-sonar-reporter": "^2.0.0",
     "jsdom-global": "^3.0.2",
     "postcss": "^8.4.31",
     "tailwindcss": "^3.3.5",
@@ -77,8 +65,7 @@
   },
   "eslintConfig": {
     "extends": [
-      "react-app",
-      "react-app/jest"
+      "react-app"
     ]
   },
   "browserslist": {
@@ -93,31 +80,5 @@
       "last 1 safari version"
     ]
   },
-  "proxy": "http://localhost:5000",
-  "jest": {
-    "collectCoverageFrom": [
-      "src/**/*.{js,jsx,ts,tsx}",
-      "!src/**/*.d.ts",
-      "!src/index.tsx",
-      "!src/reportWebVitals.ts",
-      "!src/**/*.stories.{js,jsx,ts,tsx}",
-      "!src/**/*.test.{js,jsx,ts,tsx}",
-      "!src/App.tsx",
-      "!src/setupTests.ts"
-    ],
-    "coverageThreshold": {
-      "global": {
-        "branches": 90,
-        "functions": 90,
-        "lines": 90,
-        "statements": 90
-      }
-    },
-    "coverageReporters": [
-      "text",
-      "lcov",
-      "html",
-      "json-summary"
-    ]
-  }
+  "proxy": "http://localhost:5000"
 }

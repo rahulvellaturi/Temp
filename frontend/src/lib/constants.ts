@@ -58,30 +58,6 @@ export const USER_ROLES = {
   BILLING_SPECIALIST: 'BILLING_SPECIALIST',
 } as const;
 
-// Status Constants
-export const STATUS = {
-  POLICY: {
-    ACTIVE: 'ACTIVE',
-    INACTIVE: 'INACTIVE',
-    PENDING: 'PENDING',
-    CANCELLED: 'CANCELLED',
-    EXPIRED: 'EXPIRED',
-  },
-  CLAIM: {
-    SUBMITTED: 'SUBMITTED',
-    UNDER_REVIEW: 'UNDER_REVIEW',
-    APPROVED: 'APPROVED',
-    DENIED: 'DENIED',
-    PAID: 'PAID',
-  },
-  PAYMENT: {
-    PENDING: 'PENDING',
-    COMPLETED: 'COMPLETED',
-    FAILED: 'FAILED',
-    REFUNDED: 'REFUNDED',
-  },
-} as const;
-
 // UI Constants
 export const UI = {
   BREAKPOINTS: {
@@ -113,40 +89,11 @@ export const UI = {
   },
 } as const;
 
-// Validation Constants
-export const VALIDATION = {
-  PASSWORD: {
-    MIN_LENGTH: 8,
-    MAX_LENGTH: 128,
-    PATTERN: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-  },
-  EMAIL: {
-    PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-  },
-  PHONE: {
-    PATTERN: /^\+?[\d\s-()]+$/,
-  },
-  FILE: {
-    MAX_SIZE: 10 * 1024 * 1024, // 10MB
-    ALLOWED_TYPES: ['image/jpeg', 'image/png', 'application/pdf', 'text/plain'],
-  },
-} as const;
-
 // Environment Variables
 export const ENV = {
   API_URL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
   NODE_ENV: process.env.NODE_ENV || 'development',
   VERSION: process.env.REACT_APP_VERSION || '1.0.0',
-} as const;
-
-// Feature Flags
-export const FEATURES = {
-  MFA_ENABLED: true,
-  DARK_MODE: true,
-  FILE_UPLOAD: true,
-  NOTIFICATIONS: true,
-  ANALYTICS: process.env.NODE_ENV === 'production',
-  DEBUG: process.env.NODE_ENV === 'development',
 } as const;
 
 // Default Values
@@ -160,10 +107,5 @@ export const DEFAULTS = {
   RETRY_ATTEMPTS: 3,
   TIMEOUT: 30000,
 } as const;
-
-export type ApiEndpoints = typeof API_ENDPOINTS;
 export type Routes = typeof ROUTES;
 export type UserRole = keyof typeof USER_ROLES;
-export type PolicyStatus = keyof typeof STATUS.POLICY;
-export type ClaimStatus = keyof typeof STATUS.CLAIM;
-export type PaymentStatus = keyof typeof STATUS.PAYMENT;

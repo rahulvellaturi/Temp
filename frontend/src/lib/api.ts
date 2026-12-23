@@ -5,7 +5,7 @@ import axios, {
   AxiosError,
   InternalAxiosRequestConfig 
 } from 'axios';
-import { ENV, API_ENDPOINTS, DEFAULTS } from './constants';
+import { ENV, DEFAULTS } from './constants';
 
 // Types for better API handling
 export interface ApiResponse<T = any> {
@@ -50,7 +50,8 @@ const retryConfig = {
   retries: DEFAULTS.RETRY_ATTEMPTS,
   retryDelay: (retryCount: number) => Math.min(1000 * Math.pow(2, retryCount), 10000),
   retryCondition: (error: AxiosError) => {
-    return !error.response || error.response.status >= 500;
+    // Reads only: repeating a failed POST could pay or file something twice
+    return error.config?.method === 'get' && (!error.response || error.response.status >= 500);
   },
 };
 
@@ -131,7 +132,8 @@ const createApiClient = (): AxiosInstance => {
       }
 
       // Handle token expiration
-      if (error.response?.status === 401 && !originalRequest?.skipAuth) {
+      // A 401 from sign-in itself is a wrong password, not an expired session
+      if (error.response?.status === 401 && !originalRequest?.skipAuth && !/^\/auth\/(login|change-password)/.test(originalRequest?.url ?? '')) {
         localStorage.removeItem('token');
         delete client.defaults.headers.common['Authorization'];
         window.location.href = '/login';
@@ -191,219 +193,6 @@ const transformError = (error: AxiosError): ApiError => {
 
 // Create the main API client
 export const api = createApiClient();
-
-// Generic API methods with better typing
-export class ApiClient {
-  private client: AxiosInstance;
-
-  constructor(client: AxiosInstance) {
-    this.client = client;
-  }
-
-  // Generic GET request
-  async get<T = any>(url: string, config?: ApiRequestConfig): Promise<ApiResponse<T>> {
-    const response = await this.client.get<ApiResponse<T>>(url, config);
-    return response.data;
-  }
-
-  // Generic POST request
-  async post<T = any>(url: string, data?: any, config?: ApiRequestConfig): Promise<ApiResponse<T>> {
-    const response = await this.client.post<ApiResponse<T>>(url, data, config);
-    return response.data;
-  }
-
-  // Generic PUT request
-  async put<T = any>(url: string, data?: any, config?: ApiRequestConfig): Promise<ApiResponse<T>> {
-    const response = await this.client.put<ApiResponse<T>>(url, data, config);
-    return response.data;
-  }
-
-  // Generic PATCH request
-  async patch<T = any>(url: string, data?: any, config?: ApiRequestConfig): Promise<ApiResponse<T>> {
-    const response = await this.client.patch<ApiResponse<T>>(url, data, config);
-    return response.data;
-  }
-
-  // Generic DELETE request
-  async delete<T = any>(url: string, config?: ApiRequestConfig): Promise<ApiResponse<T>> {
-    const response = await this.client.delete<ApiResponse<T>>(url, config);
-    return response.data;
-  }
-
-  // Paginated GET request
-  async getPaginated<T = any>(
-    url: string, 
-    params?: { page?: number; limit?: number; [key: string]: any },
-    config?: ApiRequestConfig
-  ): Promise<PaginatedResponse<T>> {
-    const response = await this.client.get<PaginatedResponse<T>>(url, {
-      ...config,
-      params: {
-        page: DEFAULTS.PAGINATION.PAGE,
-        limit: DEFAULTS.PAGINATION.LIMIT,
-        ...params,
-      },
-    });
-    return response.data;
-  }
-
-  // File upload with progress
-  async uploadFile<T = any>(
-    url: string,
-    file: File,
-    onProgress?: (progress: number) => void,
-    config?: ApiRequestConfig
-  ): Promise<ApiResponse<T>> {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const response = await this.client.post<ApiResponse<T>>(url, formData, {
-      ...config,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        ...config?.headers,
-      },
-      onUploadProgress: (progressEvent) => {
-        if (onProgress && progressEvent.total) {
-          const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          onProgress(progress);
-        }
-      },
-    });
-
-    return response.data;
-  }
-
-  // Batch requests
-  async batch<T = any>(requests: Array<() => Promise<any>>): Promise<T[]> {
-    const results = await Promise.allSettled(requests.map(req => req()));
-    
-    return results.map((result, index) => {
-      if (result.status === 'fulfilled') {
-        return result.value;
-      } else {
-        console.error(`Batch request ${index} failed:`, result.reason);
-        throw result.reason;
-      }
-    });
-  }
-}
-
-// Create typed API client instance
-export const apiClient = new ApiClient(api);
-
-// Specific API service classes for better organization
-export class AuthService {
-  static async login(credentials: { email: string; password: string; mfaToken?: string }) {
-    return apiClient.post(API_ENDPOINTS.AUTH.LOGIN, credentials);
-  }
-
-  static async register(userData: any) {
-    return apiClient.post(API_ENDPOINTS.AUTH.REGISTER, userData);
-  }
-
-  static async getCurrentUser() {
-    return apiClient.get(API_ENDPOINTS.AUTH.ME);
-  }
-
-  static async changePassword(data: { currentPassword: string; newPassword: string }) {
-    return apiClient.put(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, data);
-  }
-
-  static async forgotPassword(email: string) {
-    return apiClient.post(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
-  }
-
-  static async resetPassword(token: string, password: string) {
-    return apiClient.post(API_ENDPOINTS.AUTH.RESET_PASSWORD, { token, password });
-  }
-
-  static async setupMFA() {
-    return apiClient.post(API_ENDPOINTS.AUTH.MFA.SETUP);
-  }
-
-  static async verifyMFA(token: string) {
-    return apiClient.post(API_ENDPOINTS.AUTH.MFA.VERIFY, { token });
-  }
-
-  static async disableMFA(password: string) {
-    return apiClient.post(API_ENDPOINTS.AUTH.MFA.DISABLE, { password });
-  }
-}
-
-export class UserService {
-  static async getUsers(params?: any) {
-    return apiClient.getPaginated(API_ENDPOINTS.USERS, params);
-  }
-
-  static async getUser(id: string) {
-    return apiClient.get(`${API_ENDPOINTS.USERS}/${id}`);
-  }
-
-  static async updateProfile(data: any) {
-    return apiClient.put(`${API_ENDPOINTS.USERS}/profile`, data);
-  }
-
-  static async createUser(data: any) {
-    return apiClient.post(API_ENDPOINTS.USERS, data);
-  }
-
-  static async updateUser(id: string, data: any) {
-    return apiClient.put(`${API_ENDPOINTS.USERS}/${id}`, data);
-  }
-
-  static async deleteUser(id: string) {
-    return apiClient.delete(`${API_ENDPOINTS.USERS}/${id}`);
-  }
-}
-
-export class PolicyService {
-  static async getPolicies(params?: any) {
-    return apiClient.getPaginated(API_ENDPOINTS.POLICIES, params);
-  }
-
-  static async getPolicy(id: string) {
-    return apiClient.get(`${API_ENDPOINTS.POLICIES}/${id}`);
-  }
-
-  static async createPolicy(data: any) {
-    return apiClient.post(API_ENDPOINTS.POLICIES, data);
-  }
-
-  static async updatePolicy(id: string, data: any) {
-    return apiClient.put(`${API_ENDPOINTS.POLICIES}/${id}`, data);
-  }
-
-  static async deletePolicy(id: string) {
-    return apiClient.delete(`${API_ENDPOINTS.POLICIES}/${id}`);
-  }
-}
-
-export class ClaimService {
-  static async getClaims(params?: any) {
-    return apiClient.getPaginated(API_ENDPOINTS.CLAIMS, params);
-  }
-
-  static async getClaim(id: string) {
-    return apiClient.get(`${API_ENDPOINTS.CLAIMS}/${id}`);
-  }
-
-  static async createClaim(data: any) {
-    return apiClient.post(API_ENDPOINTS.CLAIMS, data);
-  }
-
-  static async updateClaim(id: string, data: any) {
-    return apiClient.put(`${API_ENDPOINTS.CLAIMS}/${id}`, data);
-  }
-
-  static async deleteClaim(id: string) {
-    return apiClient.delete(`${API_ENDPOINTS.CLAIMS}/${id}`);
-  }
-
-  static async uploadClaimDocument(claimId: string, file: File, onProgress?: (progress: number) => void) {
-    return apiClient.uploadFile(`${API_ENDPOINTS.CLAIMS}/${claimId}/documents`, file, onProgress);
-  }
-}
 
 // Export default api instance for backward compatibility
 export default api;

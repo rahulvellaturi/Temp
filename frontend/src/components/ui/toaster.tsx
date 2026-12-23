@@ -63,8 +63,6 @@ const Toast: React.FC<{
     }
   };
 
-
-
   return (
     <div
       className={`toast-item ${
@@ -231,38 +229,5 @@ export const toast = {
     dispatchToast('info', title, message, duration);
   },
 };
-
-// Custom hook for using toast notifications
-export const useToast = () => {
-  const dispatch = useAppDispatch();
-
-  return {
-    success: (title: string, message?: string, duration: number = 5000) => {
-      dispatch(addNotification({ type: 'success', title, message, duration }));
-    },
-
-    error: (title: string, message?: string, duration: number = 7000) => {
-      dispatch(addNotification({ type: 'error', title, message, duration }));
-    },
-
-    warning: (title: string, message?: string, duration: number = 6000) => {
-      dispatch(addNotification({ type: 'warning', title, message, duration }));
-    },
-
-    info: (title: string, message?: string, duration: number = 5000) => {
-      dispatch(addNotification({ type: 'info', title, message, duration }));
-    },
-    
-    dismiss: (id: string) => {
-      dispatch(removeNotification(id));
-    },
-    
-    dismissAll: () => {
-      dispatch({ type: 'ui/clearNotifications' });
-    },
-  };
-};
-
-
 
 export default Toaster;
