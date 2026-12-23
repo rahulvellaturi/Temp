@@ -5,6 +5,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import App from './App';
 import { store, persistor } from './store';
 import './index.css';
+import './styles/theme.css';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
