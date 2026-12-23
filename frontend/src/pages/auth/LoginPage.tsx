@@ -187,7 +187,7 @@ const LoginPage: React.FC = () => {
           <div className="mt-6 rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
             <p className="font-semibold text-neutral-900">Demo accounts (click to fill)</p>
             <p className="mt-1 text-xs text-neutral-500">
-              Roles: Client, Admin, Super Admin, Claims Adjuster, Billing Specialist
+              Client, Admin, Super Admin, Agent, Underwriter, Claims Adjuster, Billing, Support, Auditor
             </p>
             <ul className="mt-3 space-y-2">
               {DEMO_USER_CREDENTIALS.map((account) => (

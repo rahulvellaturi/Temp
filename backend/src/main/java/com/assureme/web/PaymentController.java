@@ -35,8 +35,11 @@ public class PaymentController {
     private final PolicyRepository policies;
     private final UserRepository users;
 
+    private final Notifier notifier;
+
     PaymentController(PaymentRepository payments, BillingStatementRepository statements, PolicyRepository policies,
-            UserRepository users) {
+            UserRepository users, Notifier notifier) {
+        this.notifier = notifier;
         this.payments = payments;
         this.statements = statements;
         this.policies = policies;
@@ -67,6 +70,11 @@ public class PaymentController {
         payment.setMethod("Credit Card");
         payment.setTransactionId("txn_" + UUID.randomUUID());
         Payment saved = payments.saveAndFlush(payment);
+        String amount = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.US).format(body.amount());
+        notifier.toUser(me.id(), "PAYMENT", "Payment received", "We received your payment of " + amount + ".",
+                "/client/payments");
+        notifier.toRoles("PAYMENT", "Premium payment", amount + " was paid by a client.", "/admin",
+                com.assureme.model.UserRole.BILLING_SPECIALIST);
         return Map.of("message", "Payment processed successfully", "payment",
                 Views.PaymentView.of(saved, Views.PolicyRef.of(policy)));
     }

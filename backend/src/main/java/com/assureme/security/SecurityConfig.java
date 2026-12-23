@@ -45,7 +45,8 @@ public class SecurityConfig {
     private static final Set<String> PUBLIC_AUTH = Set.of(
             "/api/auth/register", "/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password");
 
-    private static final String[] STAFF = {"ADMIN", "SUPER_ADMIN", "CLAIMS_ADJUSTER", "BILLING_SPECIALIST"};
+    private static final String[] STAFF = {"ADMIN", "SUPER_ADMIN", "CLAIMS_ADJUSTER",
+            "BILLING_SPECIALIST", "AGENT", "UNDERWRITER", "CUSTOMER_SUPPORT", "AUDITOR"};
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, UserRepository users, AppProperties props) throws Exception {
@@ -56,12 +57,23 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterAfter(new RateLimitFilter(props.rateLimit()), CorsFilter.class)
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC).permitAll()
                         .requestMatchers(PUBLIC_AUTH.toArray(String[]::new)).permitAll()
                         .requestMatchers("/health", "/api-docs/**", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                         // Staff see only what their job needs; anything not listed is for administrators
-                        .requestMatchers("/api/admin/dashboard").hasAnyRole(STAFF)
+                        .requestMatchers("/api/admin/dashboard", "/api/admin/analytics").hasAnyRole(STAFF)
                         .requestMatchers(HttpMethod.GET, "/api/admin/policies").hasAnyRole(STAFF)
+                        .requestMatchers(HttpMethod.GET, "/api/admin/users")
+                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "AGENT", "CUSTOMER_SUPPORT", "AUDITOR")
+                        .requestMatchers(HttpMethod.POST, "/api/admin/policies").hasAnyRole("ADMIN", "SUPER_ADMIN", "AGENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/policies/**", "/api/admin/policy-requests/**")
+                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "UNDERWRITER")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/policy-requests")
+                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "UNDERWRITER", "AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/claims")
+                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "CLAIMS_ADJUSTER", "CUSTOMER_SUPPORT", "AUDITOR")
                         .requestMatchers("/api/admin/claims/**").hasAnyRole("ADMIN", "SUPER_ADMIN", "CLAIMS_ADJUSTER")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/audit-logs").hasAnyRole("ADMIN", "SUPER_ADMIN", "AUDITOR")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/policies/**", "/api/claims/**", "/api/payments/**",
                                 "/api/documents/**", "/api/messages/**").hasRole("CLIENT")

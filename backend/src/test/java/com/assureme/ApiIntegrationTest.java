@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import tools.jackson.databind.json.JsonMapper;
 
 /** Runs the whole application against a real, throwaway PostgreSQL with the demo data. */
-@SpringBootTest
+@SpringBootTest(properties = "app.seed-portfolio=false")
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 class ApiIntegrationTest {
@@ -260,5 +260,25 @@ class ApiIntegrationTest {
         String superAdmin = json.readTree(users).get("users").get(0).get("id").asString();
         send(put("/api/admin/users/" + superAdmin + "/status"), billing, "{\"isActive\":false}", 403);
         send(put("/api/admin/users/" + superAdmin + "/status"), manager, "{\"isActive\":false}", 403);
+    }
+
+    @Test
+    void newRolesAreLimitedAndNotificationsReachTheirOwner() throws Exception {
+        String agent = login("agent@assureme.com", "agent123");
+        String auditor = login("auditor@assureme.com", "audit123");
+        String support = login("support@assureme.com", "support123");
+        mvc.perform(get("/api/admin/users").header("Authorization", agent)).andExpect(status().isOk());
+        mvc.perform(get("/api/admin/claims").header("Authorization", agent)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/audit-logs").header("Authorization", auditor)).andExpect(status().isOk());
+        mvc.perform(get("/api/admin/audit-logs").header("Authorization", support)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/analytics").header("Authorization", auditor)).andExpect(status().isOk());
+        send(put("/api/admin/claims/any/status"), auditor, "{\"status\":\"PAID\"}", 403);
+
+        String john = login("john.doe@example.com", "client123");
+        send(post("/api/policies/quote-requests"), john, "{\"product\":\"Auto\",\"details\":\"New car\"}", 201);
+        mvc.perform(get("/api/notifications").header("Authorization", john))
+                .andExpect(jsonPath("$.notifications[0].title").value("Quote request sent"));
+        mvc.perform(get("/api/notifications").header("Authorization", agent))
+                .andExpect(jsonPath("$.notifications[0].type").value("QUOTE"));
     }
 }

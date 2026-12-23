@@ -174,6 +174,7 @@ export function Toaster() {
   }
 
   return createPortal(
+    <div className="toast-container w-[calc(100%-2rem)] max-w-sm">
     <div className="toast-list">
       {/* Clear all button when multiple toasts */}
       {toasts.length > 2 && (
@@ -197,6 +198,7 @@ export function Toaster() {
           />
         ))}
       </div>
+    </div>
     </div>,
     container
   );

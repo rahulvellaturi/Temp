@@ -30,6 +30,9 @@ import AdminClaims from '@/pages/admin/Claims';
 
 // Components
 import NotPublishedPage from '@/pages/NotPublishedPage';
+import Landing from '@/pages/Landing';
+import Underwriting from '@/pages/admin/Underwriting';
+import AuditLog from '@/pages/admin/AuditLog';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Toaster } from '@/components/ui/toaster';
 
@@ -180,17 +183,15 @@ function App() {
                   <AdminClaims />
                 </ErrorBoundary>
               } />
+              <Route path="underwriting" element={<Underwriting />} />
+              <Route path="audit" element={<AuditLog />} />
             </Route>
 
             {/* Default Redirect */}
             <Route 
               path="/" 
               element={
-                isAuthenticated ? (
-                  <Navigate to="/client" replace />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
+                isAuthenticated ? <Navigate to="/client" replace /> : <Landing />
               } 
             />
             

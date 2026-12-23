@@ -1,0 +1,16 @@
+ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS 'AGENT';
+ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS 'UNDERWRITER';
+ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS 'CUSTOMER_SUPPORT';
+ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS 'AUDITOR';
+
+CREATE TABLE "notifications" (
+    "id" TEXT PRIMARY KEY,
+    "userId" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "type" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "message" TEXT NOT NULL,
+    "link" TEXT,
+    "isRead" BOOLEAN NOT NULL DEFAULT FALSE,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX "notifications_userId_createdAt_idx" ON "notifications" ("userId", "createdAt");

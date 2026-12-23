@@ -22,7 +22,8 @@ export interface MFA {
   isEnabled: boolean;
 }
 
-export type UserRole = 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN' | 'CLAIMS_ADJUSTER' | 'BILLING_SPECIALIST';
+export type UserRole = 'CLIENT' | 'ADMIN' | 'SUPER_ADMIN' | 'CLAIMS_ADJUSTER' | 'BILLING_SPECIALIST'
+  | 'AGENT' | 'UNDERWRITER' | 'CUSTOMER_SUPPORT' | 'AUDITOR';
 export type MfaMethod = 'SMS' | 'AUTHENTICATOR';
 
 // Policy types

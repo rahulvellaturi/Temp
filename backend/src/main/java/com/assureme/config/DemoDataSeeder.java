@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  * app.seed-demo-data is true (the "dev" profile); the passwords are public, so never enable it on a
  * real server. Safe to run repeatedly: existing records are left alone.
  */
+@org.springframework.core.annotation.Order(0)
 @Component
 @ConditionalOnProperty(name = "app.seed-demo-data", havingValue = "true")
 public class DemoDataSeeder implements ApplicationRunner {
@@ -53,6 +54,11 @@ public class DemoDataSeeder implements ApplicationRunner {
                 UserRole.CLAIMS_ADJUSTER, "+1234567891");
         user("billing@assureme.com", "billing123", "Billing", "Specialist", UserRole.BILLING_SPECIALIST,
                 "+1555000003");
+
+        user("agent@assureme.com", "agent123", "Riley", "Agent", UserRole.AGENT, "+1555000004");
+        user("underwriter@assureme.com", "under123", "Uma", "Underwriter", UserRole.UNDERWRITER, "+1555000005");
+        user("support@assureme.com", "support123", "Sam", "Support", UserRole.CUSTOMER_SUPPORT, "+1555000006");
+        user("auditor@assureme.com", "audit123", "Avery", "Auditor", UserRole.AUDITOR, "+1555000007");
 
         Policy auto = policy("AUTO-2024-001", john, PolicyType.AUTO, 1200, 500,
                 Map.of("liability", Map.of(

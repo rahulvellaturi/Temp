@@ -46,8 +46,12 @@ public class AdminController {
     private final PolicyChangeRequestRepository changeRequests;
     private final AuditLogRepository auditLogs;
 
+    private final Notifier notifier;
+
     AdminController(UserRepository users, PolicyRepository policies, ClaimRepository claims,
-            PaymentRepository payments, PolicyChangeRequestRepository changeRequests, AuditLogRepository auditLogs) {
+            PaymentRepository payments, PolicyChangeRequestRepository changeRequests, AuditLogRepository auditLogs,
+            Notifier notifier) {
+        this.notifier = notifier;
         this.users = users;
         this.policies = policies;
         this.claims = claims;
@@ -123,8 +127,49 @@ public class AdminController {
         return total > added ? Math.round(added * 100.0 / (total - added)) : 0;
     }
 
+    @GetMapping("/analytics")
+    Map<String, Object> analytics() {
+        java.time.YearMonth current = java.time.YearMonth.now(ZoneOffset.UTC);
+        Map<java.time.YearMonth, Double> byMonth = new LinkedHashMap<>();
+        for (int i = 11; i >= 0; i--) byMonth.put(current.minusMonths(i), 0.0);
+        payments.findAll().stream()
+                .filter(p -> p.getStatus() == PaymentStatus.COMPLETED && p.getPaymentDate() != null)
+                .forEach(p -> byMonth.computeIfPresent(
+                        java.time.YearMonth.from(p.getPaymentDate().atZone(ZoneOffset.UTC)),
+                        (month, total) -> total + p.getAmount()));
+        Map<PolicyType, Long> types = new EnumMap<>(PolicyType.class);
+        policies.findAll().forEach(p -> types.merge(p.getPolicyType(), 1L, Long::sum));
+        Map<ClaimStatus, Long> statuses = new EnumMap<>(ClaimStatus.class);
+        claims.findAll().forEach(c -> statuses.merge(c.getStatus(), 1L, Long::sum));
+        return Map.of(
+                "revenue", byMonth.entrySet().stream()
+                        .map(e -> Map.of("month", e.getKey().toString(), "amount", e.getValue())).toList(),
+                "policiesByType", types.entrySet().stream()
+                        .map(e -> Map.of("name", e.getKey().name(), "value", e.getValue())).toList(),
+                "claimsByStatus", statuses.entrySet().stream()
+                        .map(e -> Map.of("name", e.getKey().name(), "value", e.getValue())).toList());
+    }
+
+    @GetMapping("/audit-logs")
+    @Transactional(readOnly = true)
+    public Map<String, Object> auditLogList() {
+        var rows = auditLogs.findAll(pageOf(1, 100, "timestamp")).stream().map(a -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", a.getId());
+            row.put("actor", a.getAdminUser() == null ? "System"
+                    : a.getAdminUser().getFirstName() + " " + a.getAdminUser().getLastName());
+            row.put("action", a.getAction());
+            row.put("target", a.getTargetType());
+            row.put("targetId", a.getTargetId());
+            row.put("timestamp", a.getTimestamp());
+            return row;
+        }).toList();
+        return Map.of("logs", rows);
+    }
+
     @GetMapping("/users")
-    Map<String, Object> users(@RequestParam(required = false) String search,
+    Map<String, Object> users(@AuthenticationPrincipal AuthUser me,
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) UserRole role, @RequestParam(required = false) Boolean isActive,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int limit) {
         Specification<User> filter = (root, query, cb) -> {
@@ -132,7 +177,9 @@ public class AdminController {
             if (has(search)) {
                 where.add(contains(cb, search, root.get("firstName"), root.get("lastName"), root.get("email")));
             }
-            if (role != null) where.add(cb.equal(root.get("role"), role));
+            // Agents work with customers only; they have no business seeing staff accounts
+            UserRole wanted = me.role() == UserRole.AGENT ? UserRole.CLIENT : role;
+            if (wanted != null) where.add(cb.equal(root.get("role"), wanted));
             if (isActive != null) where.add(cb.equal(root.get("active"), isActive));
             return cb.and(where.toArray(Predicate[]::new));
         };
@@ -230,6 +277,9 @@ public class AdminController {
         request.setAdminNotes(body.adminNotes());
         request.setProcessedAt(Instant.now());
         request.setProcessedBy(me.id());
+        notifier.toUser(request.getUser().getId(), "POLICY", "Change request " + Notifier.words(body.status()),
+                "Your request for policy " + request.getPolicy().getPolicyNumber() + " was "
+                        + Notifier.words(body.status()) + ".", "/client/policies");
         // Approval records the decision only; the requested change is not applied to the policy
         Map<String, Object> details = new HashMap<>();
         details.put("status", body.status());
@@ -276,6 +326,8 @@ public class AdminController {
             details.put("payoutAmount", body.payoutAmount());
         }
         audit(me, "UPDATE_CLAIM_STATUS", "Claim", id, details);
+        notifier.toUser(claim.getUser().getId(), "CLAIM", "Claim " + Notifier.words(body.status()),
+                "Claim " + claim.getClaimNumber() + " is now " + Notifier.words(body.status()) + ".", "/client/claims");
         claims.flush();
         return Map.of("message", "Claim status updated successfully", "claim",
                 Views.ClaimView.of(claim, Views.PolicyRef.of(claim.getPolicy()), Views.Person.of(claim.getUser()),

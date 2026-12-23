@@ -50,4 +50,32 @@ export const DEMO_USER_CREDENTIALS: DemoUserCredential[] = [
     portal: 'admin',
     role: 'BILLING_SPECIALIST',
   },
+  {
+    label: 'Agent',
+    email: 'agent@assureme.com',
+    password: 'agent123',
+    portal: 'admin',
+    role: 'AGENT',
+  },
+  {
+    label: 'Underwriter',
+    email: 'underwriter@assureme.com',
+    password: 'under123',
+    portal: 'admin',
+    role: 'UNDERWRITER',
+  },
+  {
+    label: 'Customer Support',
+    email: 'support@assureme.com',
+    password: 'support123',
+    portal: 'admin',
+    role: 'CUSTOMER_SUPPORT',
+  },
+  {
+    label: 'Auditor',
+    email: 'auditor@assureme.com',
+    password: 'audit123',
+    portal: 'admin',
+    role: 'AUDITOR',
+  },
 ];

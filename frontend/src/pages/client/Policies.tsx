@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { downloadTextFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
+import { api } from '@/lib/api';
 
 interface Policy {
   id: string;
@@ -155,8 +156,15 @@ const Policies: React.FC = () => {
     toast.success('Policy downloaded', policy.policyNumber);
   };
 
-  const handleRequestQuote = () => {
-    toast.info('Online quotes are not available yet', 'Please contact your agent for a quote.');
+  const handleRequestQuote = async () => {
+    try {
+      await api.post('/policies/quote-requests', {
+        product: 'New cover',
+        details: 'Asked from the Policies page. Please get in touch.',
+      });
+    } catch (error: any) {
+      toast.error('Request not sent', error.message);
+    }
   };
 
   const handleRequestChanges = async (policy: Policy) => {

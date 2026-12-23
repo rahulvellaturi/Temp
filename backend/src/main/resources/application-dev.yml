@@ -11,3 +11,4 @@ app:
   rate-limit:
     max-requests: ${RATE_LIMIT_MAX_REQUESTS:1000}
   seed-demo-data: true
+  seed-portfolio: true

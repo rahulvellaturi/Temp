@@ -55,6 +55,7 @@ interface Payment {
   method: string;
 }
 
+import IdCards from '@/components/client/IdCards';
 const Dashboard: React.FC = () => {
   const { user } = useAppSelector((state) => state.auth);
   const [dashboardData, setDashboardData] = useState({
@@ -151,8 +152,8 @@ const Dashboard: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-neutral-600">Total Coverage</p>
-              <p className="text-2xl font-bold text-neutral-900">
-                {formatCurrency(dashboardData.stats.totalCoverage)}
+              <p className="text-xl font-bold text-neutral-900">
+                ${(dashboardData.stats.totalCoverage / 1_000_000).toFixed(1)}M
               </p>
             </div>
             <div className="p-3 bg-green-100 rounded-full">
@@ -161,6 +162,8 @@ const Dashboard: React.FC = () => {
           </div>
         </Card>
       </div>
+
+      <IdCards policies={dashboardData.policies as unknown as React.ComponentProps<typeof IdCards>['policies']} holder={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`} />
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -176,7 +179,7 @@ const Dashboard: React.FC = () => {
           </div>
           
           <div className="space-y-4">
-            {dashboardData.policies.slice(0, 3).map((policy) => (
+            {dashboardData.policies.filter((p) => p.status === 'ACTIVE').slice(0, 3).map((policy) => (
               <div key={policy.id} className="border border-neutral-200 rounded-lg p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div>

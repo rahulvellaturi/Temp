@@ -297,7 +297,7 @@ const Profile: React.FC = () => {
 
       {/* Navigation Tabs */}
       <Card className="p-6">
-        <div className="flex space-x-1 border-b">
+        <div className="flex space-x-1 overflow-x-auto border-b whitespace-nowrap">
           {tabs.map((tab) => (
             <button
               key={tab.id}
