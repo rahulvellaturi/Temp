@@ -31,20 +31,20 @@ const LoginPage: React.FC = () => {
   ];
 
   return (
-    <div className="lux-auth">
-      <aside className="lux-auth-art">
-        <p className="lux-brand">AssureMe</p>
-        <h2>See your protection,<br />not your paperwork.</h2>
-        <ul>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <aside className="hero-night hidden flex-col justify-center gap-6 p-14 text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <p className="text-sm uppercase tracking-[0.3em] text-emerald-300">AssureMe</p>
+        <h2 className="text-5xl font-bold leading-tight">See your protection,<br />not your paperwork.</h2>
+        <ul className="space-y-3 text-lg text-indigo-100">
           <li>🪐 Your cover, drawn as an orbit around your life</li>
           <li>🔮 Try a "what if" before it ever happens</li>
           <li>⚡ File and follow claims in one place</li>
         </ul>
       </aside>
-      <div className="lux-auth-main">
+      <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md space-y-6">
           <div className="text-center">
-            <h1 className="text-3xl font-bold text-primary">AssureMe</h1>
+            <h1 className="font-heading text-3xl font-bold text-neutral-800">AssureMe</h1>
             <h2 className="mt-4 text-2xl font-bold">Sign in to your account</h2>
             <p className="mt-2 text-sm text-neutral-600">
               Or <Link to={ROUTES.REGISTER} className="font-medium text-primary">create a new account</Link>

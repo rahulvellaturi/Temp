@@ -4,7 +4,7 @@ import { DEMO_USER_CREDENTIALS } from '@/config/demoUsers';
 const DemoAccounts: React.FC<{ onPick: (account: { email: string; password: string }) => void }> = ({ onPick }) => (
   <div className="rounded-lg border border-neutral-200 p-4 text-sm">
     <p className="mb-2 font-medium">Demo accounts (click to fill)</p>
-    <ul className="max-h-64 space-y-2 overflow-y-auto">
+    <ul className="space-y-2">
       {DEMO_USER_CREDENTIALS.map(({ email, password, label, portal }) => (
         <li key={email}>
           <button
