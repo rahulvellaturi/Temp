@@ -1,6 +1,6 @@
 import React from 'react';
 
-const RULES = [/.{8,}/, /[A-Z]/, /[a-z]/, /\d/, /[@$!%*?&]/];
+const RULES = [/.{8,}/, /[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/];
 
 const PasswordStrength: React.FC<{ password?: string }> = ({ password }) => {
   if (!password) return null;

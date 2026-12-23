@@ -4,7 +4,8 @@ import { z } from 'zod';
 // Digits with the usual separators, 7 to 20 characters.
 const phoneRegex = /^\+?[0-9 ().-]{7,20}$/;
 const zipCodeRegex = /^\d{5}(-\d{4})?$/;
-const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+// Any character that is not a letter or digit counts as special
+const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/;
 
 // Auth Schemas
 export const authSchemas = {
@@ -130,9 +131,12 @@ export const paymentSchemas = {
 
   addPaymentMethod: z.object({
     cardNumber: z.string()
+      // People type card numbers in groups; keep only the digits
+      .transform((value) => value.replace(/[ -]/g, ''))
+      .pipe(z.string()
       .min(13, 'Card number must be at least 13 digits')
       .max(19, 'Card number must be at most 19 digits')
-      .regex(/^\d+$/, 'Card number must contain only digits'),
+      .regex(/^\d+$/, 'Card number must contain only digits')),
     expiryMonth: z.number().min(1).max(12),
     expiryYear: z.number().min(new Date().getFullYear()),
     cvv: z.string().min(3, 'CVV must be at least 3 digits').max(4, 'CVV must be at most 4 digits'),

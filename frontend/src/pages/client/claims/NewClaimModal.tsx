@@ -11,6 +11,7 @@ const CLAIM_TYPES: Record<string, string[]> = {
   AUTO: ['Collision', 'Comprehensive', 'Liability', 'Uninsured Motorist', 'Personal Injury'],
   HOME: ['Fire Damage', 'Water Damage', 'Theft', 'Storm Damage', 'Vandalism', 'Personal Property'],
   LIFE: ['Death Benefit', 'Terminal Illness', 'Accidental Death'],
+  OTHER: ['Accident', 'Illness', 'Property Damage', 'Liability', 'Theft', 'Other'],
   HEALTH: ['Medical Treatment', 'Prescription Drugs', 'Emergency Care', 'Preventive Care', 'Mental Health'],
 };
 
