@@ -213,4 +213,32 @@ class ApiIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.details.mfaRequired").value(true));
     }
+
+    @Test
+    void adminsCanSaveUsersAndPoliciesButOtherStaffCannot() throws Exception {
+        String manager = login("manager@assureme.com", "admin123");
+        String newClient = "{\"email\":\"made@example.com\",\"password\":\"temp-pass-1\","
+                + "\"firstName\":\"Made\",\"lastName\":\"ByAdmin\",\"role\":\"CLIENT\"}";
+        send(post("/api/admin/users"), login("billing@assureme.com", "billing123"), newClient, 403);
+        send(post("/api/admin/users"), manager, newClient.replace("CLIENT", "SUPER_ADMIN"), 403);
+        String id = json.readTree(send(post("/api/admin/users"), manager, newClient, 201))
+                .get("user").get("id").asString();
+        send(post("/api/admin/users"), manager, newClient, 409);
+        login("made@example.com", "temp-pass-1");
+        send(put("/api/admin/users/" + id), manager,
+                "{\"email\":\"made@example.com\",\"firstName\":\"Renamed\",\"lastName\":\"ByAdmin\"}", 200);
+
+        String policy = "{\"userId\":\"" + id + "\",\"policyType\":\"LIFE\",\"premiumAmount\":900,"
+                + "\"deductible\":0,\"coverage\":250000,\"startDate\":\"2026-01-01\","
+                + "\"endDate\":\"2027-01-01\",\"description\":\"Term life\"}";
+        String policyId = json.readTree(send(post("/api/admin/policies"), manager, policy, 201))
+                .get("policy").get("id").asString();
+        send(put("/api/admin/policies/" + policyId), manager,
+                "{\"premiumAmount\":950,\"deductible\":0,\"coverage\":300000,\"description\":\"Updated\"}", 200);
+        send(put("/api/admin/policies/" + policyId + "/status"), manager, "{\"status\":\"CANCELLED\"}", 200);
+        mvc.perform(get("/api/admin/policies?userId=" + id).header("Authorization", manager))
+                .andExpect(jsonPath("$.policies[0].premiumAmount").value(950.0))
+                .andExpect(jsonPath("$.policies[0].status").value("CANCELLED"))
+                .andExpect(jsonPath("$.policies[0].coverageDetails.limit").value("$300,000"));
+    }
 }

@@ -33,10 +33,16 @@ import {
 import { policySchemas } from '@/lib/validations';
 import { downloadCsvFile, downloadTextFile } from '@/lib/exportUtils';
 import { toast } from '@/components/ui/toaster';
-import { fetchAdminPolicies, fetchAdminUsers } from '@/services/portalService';
+import {
+  createAdminPolicy,
+  fetchAdminPolicies,
+  fetchAdminUsers,
+  setPolicyStatus,
+  updateAdminPolicy,
+} from '@/services/portalService';
 
 const adminCreatePolicySchema = z.object({
-  type: z.enum(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'BUSINESS']),
+  type: z.enum(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'OTHER']),
   clientId: z.string().min(1, 'Client is required'),
   agentId: z.string().optional(),
   premium: z.coerce.number().min(0, 'Premium must be positive'),
@@ -79,7 +85,7 @@ interface Policy {
 }
 
 interface NewPolicyData {
-  type: 'AUTO' | 'HOME' | 'LIFE' | 'HEALTH' | 'BUSINESS';
+  type: 'AUTO' | 'HOME' | 'LIFE' | 'HEALTH' | 'OTHER';
   clientId: string;
   agentId?: string;
   premium: number;
@@ -118,7 +124,7 @@ const AdminPolicies: React.FC = () => {
       endDate: '',
       description: '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Policy created successfully!',
   });
 
@@ -130,7 +136,7 @@ const AdminPolicies: React.FC = () => {
       deductible: 0,
       description: '',
     },
-    showSuccessMessage: true,
+    showSuccessMessage: false,
     successMessage: 'Policy updated successfully!',
   });
 
@@ -245,71 +251,57 @@ const AdminPolicies: React.FC = () => {
 
   const handleCreatePolicy = async (data: NewPolicyData) => {
     try {
-      const client = availableClients.find((c) => c.id === data.clientId);
-      const agent = data.agentId ? availableAgents.find((a) => a.id === data.agentId) : undefined;
-      const newPolicy: Policy = {
-        id: String(Date.now()),
-        policyNumber: `${data.type}-${new Date().getFullYear()}-${String(policies.length + 1).padStart(3, '0')}`,
-        type: data.type,
-        status: 'PENDING',
-        clientId: data.clientId,
-        clientName: client?.name ?? 'Unknown Client',
-        clientEmail: client?.email ?? '',
-        agentId: data.agentId,
-        agentName: agent?.name,
-        premium: data.premium,
+      await createAdminPolicy({
+        userId: data.clientId,
+        policyType: data.type,
+        premiumAmount: data.premium,
         coverage: data.coverage,
         deductible: data.deductible,
         startDate: data.startDate,
         endDate: data.endDate,
-        renewalDate: data.endDate,
         description: data.description,
-        terms: {},
-        createdDate: new Date().toISOString().split('T')[0],
-        lastModified: new Date().toISOString().split('T')[0],
-        claimsCount: 0,
-        totalClaimsAmount: 0,
-      };
-      setPolicies((prev) => [newPolicy, ...prev]);
-      setShowCreatePolicy(false);
-      newPolicyForm.reset();
-      toast.success('Policy created', `${newPolicy.policyNumber} was added.`);
-    } catch (error) {
-      console.error('Failed to create policy:', error);
-      toast.error('Create failed', 'Could not create policy.');
+      });
+    } catch (error: any) {
+      toast.error('Policy not created', error.message);
+      return;
     }
+    setShowCreatePolicy(false);
+    newPolicyForm.reset();
+    toast.success('Policy created');
+    await loadPolicies();
   };
 
   const handleUpdatePolicy = async (data: { premium: number; coverage: number; deductible: number; description: string }) => {
     if (!selectedPolicy) return;
-    setPolicies((prev) =>
-      prev.map((policy) =>
-        policy.id === selectedPolicy.id
-          ? {
-              ...policy,
-              ...data,
-              lastModified: new Date().toISOString().split('T')[0],
-            }
-          : policy
-      )
-    );
+    try {
+      await updateAdminPolicy(selectedPolicy.id, {
+        premiumAmount: data.premium,
+        coverage: data.coverage,
+        deductible: data.deductible,
+        description: data.description,
+      });
+    } catch (error: any) {
+      toast.error('Policy not updated', error.message);
+      return;
+    }
     setShowEditPolicy(false);
     setShowDetails(false);
     toast.success('Policy updated');
+    await loadPolicies();
   };
 
   const handleStatusChange = async (policyId: string, newStatus: string) => {
-    setPolicies((prev) =>
-      prev.map((policy) =>
-        policy.id === policyId
-          ? { ...policy, status: newStatus as Policy['status'], lastModified: new Date().toISOString().split('T')[0] }
-          : policy
-      )
-    );
-    if (selectedPolicy?.id === policyId) {
-      setSelectedPolicy((prev) => (prev ? { ...prev, status: newStatus as Policy['status'] } : prev));
+    // The database has no "inactive" state: suspending a policy cancels it
+    const status = newStatus === 'INACTIVE' ? 'CANCELLED' : newStatus;
+    try {
+      await setPolicyStatus(policyId, status);
+    } catch (error: any) {
+      toast.error('Status not changed', error.message);
+      return;
     }
-    toast.success('Policy status updated', `Status changed to ${newStatus.replace('_', ' ').toLowerCase()}.`);
+    setShowDetails(false);
+    toast.success('Policy status updated', `Policy is now ${status.toLowerCase()}.`);
+    await loadPolicies();
   };
 
   const handleExportPolicies = () => {
@@ -487,9 +479,9 @@ const AdminPolicies: React.FC = () => {
                   onClick={() => handleStatusChange(selectedPolicy.id, 'INACTIVE')}
                   className="text-orange-600 border-orange-300 hover:bg-orange-50"
                 >
-                  Suspend Policy
+                  Cancel Policy
                 </Button>
-              ) : selectedPolicy.status === 'INACTIVE' ? (
+              ) : selectedPolicy.status === 'CANCELLED' ? (
                 <Button
                   variant="outline"
                   onClick={() => handleStatusChange(selectedPolicy.id, 'ACTIVE')}
@@ -539,7 +531,7 @@ const AdminPolicies: React.FC = () => {
                   <option value="HOME">Home Insurance</option>
                   <option value="LIFE">Life Insurance</option>
                   <option value="HEALTH">Health Insurance</option>
-                  <option value="BUSINESS">Business Insurance</option>
+                  <option value="OTHER">Other / Business Insurance</option>
                 </select>
               </FormField>
 
@@ -552,20 +544,6 @@ const AdminPolicies: React.FC = () => {
                   {availableClients.map((client) => (
                     <option key={client.id} value={client.id}>
                       {client.name} - {client.email}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-
-              <FormField label="Agent" error={errors.agentId?.message}>
-                <select
-                  {...register('agentId')}
-                  className="w-full px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                >
-                  <option value="">Select Agent (Optional)</option>
-                  {availableAgents.map((agent) => (
-                    <option key={agent.id} value={agent.id}>
-                      {agent.name} - {agent.email}
                     </option>
                   ))}
                 </select>
@@ -797,7 +775,7 @@ const AdminPolicies: React.FC = () => {
               <option value="HOME">Home</option>
               <option value="LIFE">Life</option>
               <option value="HEALTH">Health</option>
-              <option value="BUSINESS">Business</option>
+              <option value="OTHER">Other</option>
             </select>
           </FormField>
 
@@ -927,9 +905,9 @@ const AdminPolicies: React.FC = () => {
       </Card>
 
       {/* Modals */}
-      {showDetails && <PolicyDetailsModal />}
-      {showCreatePolicy && <CreatePolicyModal />}
-      {showEditPolicy && <EditPolicyModal />}
+      {showDetails && PolicyDetailsModal()}
+      {showCreatePolicy && CreatePolicyModal()}
+      {showEditPolicy && EditPolicyModal()}
     </div>
   );
 };
