@@ -55,7 +55,7 @@ const AdminClaims: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Total claims', value: items.length, icon: FileText, color: 'text-blue-500' },
+          { label: 'Total claims', value: items.length, icon: FileText, color: 'text-indigo-500' },
           { label: 'Pending', value: count('SUBMITTED', 'UNDER_REVIEW', 'ADJUSTER_ASSIGNED'), icon: Clock, color: 'text-yellow-500' },
           { label: 'Approved', value: count('APPROVED', 'PAID'), icon: CheckCircle, color: 'text-green-500' },
           { label: 'Rejected', value: count('REJECTED'), icon: XCircle, color: 'text-red-500' },

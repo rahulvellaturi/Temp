@@ -144,3 +144,16 @@ header.landing-bar {
 /* Tab strips scroll sideways on narrow screens */
 main .border-b:has(> .view-toggle-button) { flex-wrap: wrap; }
 main .view-toggle-button { flex-shrink: 0; }
+
+/* Main buttons: the sidebar's indigo and teal */
+.btn-primary,
+.btn-primary:hover {
+  background-image: linear-gradient(90deg, #4f46e5, #0891b2, #4f46e5);
+  background-size: 200% 100%;
+  color: #fff;
+  transition: background-position 0.5s, box-shadow 0.3s;
+}
+.btn-primary:hover {
+  background-position: 100% 0;
+  box-shadow: 0 8px 24px rgb(79 70 229 / 0.35);
+}

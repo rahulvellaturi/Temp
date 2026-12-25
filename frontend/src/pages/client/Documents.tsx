@@ -59,7 +59,7 @@ const Documents: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Documents', value: items.length, icon: FileText, color: 'text-blue-500' },
+          { label: 'Documents', value: items.length, icon: FileText, color: 'text-indigo-500' },
           { label: 'Favorites', value: items.filter((d) => d.isFavorite).length, icon: Star, color: 'text-yellow-500' },
           { label: 'Categories', value: categories.length, icon: Folder, color: 'text-green-500' },
           { label: 'Total size', value: fileSize(items.reduce((sum, d) => sum + d.fileSize, 0)), icon: Archive },

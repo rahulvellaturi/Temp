@@ -67,6 +67,7 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
   return (
     <AgGridReact<T>
       theme={theme}
+      popupParent={document.body}
       rowData={rows}
       columnDefs={definitions}
       defaultColDef={defaults}

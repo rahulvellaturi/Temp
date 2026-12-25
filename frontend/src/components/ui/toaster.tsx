@@ -57,7 +57,7 @@ const Toast: React.FC<{
       case 'warning':
         return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
       case 'info':
-        return <Info className="h-5 w-5 text-blue-500" />;
+        return <Info className="h-5 w-5 text-indigo-500" />;
       default:
         return <Info className="h-5 w-5 text-gray-500" />;
     }
