@@ -87,3 +87,18 @@
     @apply inline-flex items-center px-2 py-1 rounded-full text-xs font-medium;
   }
 }
+/* AG Grid column filter pop-up */
+.ag-popup .ag-filter-wrapper,
+.ag-popup .ag-menu {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.filter-pop {
+  animation: filter-pop 0.16s ease-out;
+}
+@keyframes filter-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-pop { animation: none; }
+}

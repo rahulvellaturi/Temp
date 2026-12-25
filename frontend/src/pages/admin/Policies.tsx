@@ -57,7 +57,7 @@ const AdminPolicies: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Total policies', value: items.length, icon: Shield, color: 'text-blue-500', note: `${money(items.reduce((s, p) => s + p.premium, 0))} in premiums` },
+          { label: 'Total policies', value: items.length, icon: Shield, color: 'text-indigo-500', note: `${money(items.reduce((s, p) => s + p.premium, 0))} in premiums` },
           { label: 'Active', value: count('ACTIVE'), icon: CheckCircle, color: 'text-green-500' },
           { label: 'Pending', value: count('PENDING'), icon: Clock, color: 'text-yellow-500' },
           { label: 'Expired', value: count('EXPIRED'), icon: XCircle, color: 'text-red-500' },
