@@ -65,17 +65,17 @@ const AdminDashboard: React.FC = () => {
       <p className="text-sm text-neutral-500">Drag a card onto another to swap their places.</p>
       <Insights
         cards={[
-          { id: 'user-activity', size: 'h-40', content: (
+          { id: 'user-activity', size: 'h-44', content: (
         <Card title="User activity">
-          <Meter label="Active users" value={stats.activeUsers} percent={activeShare} color="bg-green-500" note={`${stats.totalUsers - stats.activeUsers} inactive`} />
+          <Meter label="Active users" value={stats.activeUsers} percent={activeShare} color="stroke-teal-600" note={`${stats.totalUsers - stats.activeUsers} inactive`} />
         </Card>
           ) },
-          { id: 'claim-resolution', size: 'h-40', content: (
+          { id: 'claim-resolution', size: 'h-44', content: (
         <Card title="Claim resolution">
-          <Meter label="Resolution rate" value={`${stats.claimResolutionRate}%`} percent={stats.claimResolutionRate} color="bg-indigo-500" note={`${stats.totalClaims} claims in total`} />
+          <Meter label="Resolution rate" value={`${stats.totalClaims} claims`} percent={stats.claimResolutionRate} color="stroke-indigo-600" note="filed in total" />
         </Card>
           ) },
-          { id: 'revenue-totals', size: 'h-40', content: (
+          { id: 'revenue-totals', size: 'h-44', content: (
         <Card title="Revenue">
           <p className="text-sm">Total: <strong>{money(stats.totalRevenue)}</strong></p>
           <p className="text-sm">This month: <strong>{money(stats.monthlyRevenue)}</strong></p>
