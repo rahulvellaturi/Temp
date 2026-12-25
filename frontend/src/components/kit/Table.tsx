@@ -57,6 +57,8 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
           sortable: !actions,
           resizable: !actions,
           filter: actions ? false : ValuesFilter,
+          // Buttons have no value to compare, so redraw them whenever the row is replaced
+          ...(actions && { equals: () => false }),
           ...latest.current[index][2],
           // Keep the buttons in view while the other columns scroll; small screens have no room to spare
           ...(actions && window.innerWidth >= 1024 && { pinned: 'right' as const, flex: 0, width: latest.current[index][2]?.minWidth ?? 150 }),
