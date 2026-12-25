@@ -55,7 +55,8 @@ final class Queries {
     }
 
     static Pageable newest(int page, int limit, String by) {
-        return PageRequest.of(Math.max(page, 1) - 1, Math.clamp(limit, 1, 100), Sort.by(Sort.Direction.DESC, by));
+        return PageRequest.of(Math.max(page, 1) - 1, Math.clamp(limit, 1, 100), // The id breaks ties: without it, rows with the same time change places after an update
+                Sort.by(Sort.Direction.DESC, by, "id"));
     }
 
     static <T> Map<String, Object> paged(String key, Page<T> result, Function<T, ?> view, int page) {

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { Option } from '@/lib/format';
 
 export interface FilterSelect<T> {
@@ -9,8 +10,18 @@ export interface FilterSelect<T> {
 
 /** Free-text search plus any number of drop-down filters over a list. */
 export function useFilter<T>(items: T[], text: (item: T) => string, selects: FilterSelect<T>[] = []) {
-  const [search, setSearch] = useState('');
+  // A link such as ?q=CLM-1 (from a notification) opens the list on that record
+  const location = useLocation();
+  const linked = new URLSearchParams(location.search).get('q');
+  const [search, setSearch] = useState(linked ?? '');
   const [chosen, setChosen] = useState<Record<string, string>>({});
+
+  // location.key changes on every visit, so clicking the same notification again works too
+  useEffect(() => {
+    if (linked === null) return;
+    setSearch(linked);
+    setChosen({});
+  }, [linked, location.key]);
 
   const rows = items.filter(
     (item) =>
