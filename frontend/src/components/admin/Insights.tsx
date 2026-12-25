@@ -29,7 +29,7 @@ const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
 
   const charts: SwapItem[] = data
     ? [
-        { id: 'revenue', content: (
+        { id: 'revenue', size: 'h-80 lg:col-span-3', content: (
       <Card className="p-5">
         <h3 className="mb-4 font-semibold text-neutral-800">Premiums collected, last 12 months</h3>
         <ResponsiveContainer width="100%" height={240}>
@@ -48,7 +48,7 @@ const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
         </ResponsiveContainer>
       </Card>
         ) },
-        { id: 'policy-mix', content: (
+        { id: 'policy-mix', size: 'h-80', content: (
       <Card className="p-5">
         <h3 className="mb-2 font-semibold text-neutral-800">Policy mix</h3>
         <ResponsiveContainer width="100%" height={200}>
@@ -71,7 +71,7 @@ const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
         </div>
       </Card>
         ) },
-        { id: 'claim-stages', content: (
+        { id: 'claim-stages', size: 'h-80 lg:col-span-2', content: (
       <Card className="p-5">
         <h3 className="mb-2 font-semibold text-neutral-800">Claims by stage</h3>
         <ResponsiveContainer width="100%" height={220}>
@@ -90,8 +90,7 @@ const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
   return (
     <SwapGrid
       storageKey="assureme-dashboard-cards"
-      className="grid gap-6 lg:grid-cols-3"
-      slots={['', '', '', 'lg:col-span-3', '', 'lg:col-span-2']}
+      className="grid-cols-1 gap-6 lg:grid-cols-3"
       items={[...cards, ...charts]}
     />
   );

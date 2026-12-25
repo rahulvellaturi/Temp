@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo, useRef } from 'react';
 import { AllCommunityModule, ColDef, ModuleRegistry, themeQuartz } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
+import ValuesFilter from './ValuesFilter';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -34,19 +35,32 @@ const compare = (a: string, b: string) => {
   return typeof x === 'number' && typeof y === 'number' ? x - y : a.localeCompare(b, undefined, { numeric: true });
 };
 
+// Fixed row height: measuring every row is what made scrolling and paging stutter
+const defaults: ColDef = { flex: 1, minWidth: 150, cellClass: 'flex items-center leading-5' };
+
 function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to show yet.' }: Props<T>) {
-  const definitions: ColDef<T>[] = columns.map(([heading, cell]) => {
-    const actions = heading === 'Actions';
-    return {
-      colId: heading,
-      headerName: heading,
-      valueGetter: ({ data }) => textOf(cell(data as T)),
-      cellRenderer: ({ data }: { data: T }) => <div>{cell(data)}</div>,
-      comparator: compare,
-      sortable: !actions,
-      resizable: !actions,
-    };
-  });
+  // Pages rebuild their columns on every render; keeping one definition stops the grid redrawing and losing filters
+  const latest = useRef(columns);
+  latest.current = columns;
+  const headings = columns.map(([heading]) => heading).join('|');
+  const definitions = useMemo<ColDef<T>[]>(
+    () =>
+      headings.split('|').map((heading, index) => {
+        const cell = (row: T) => latest.current[index][1](row);
+        const actions = heading === 'Actions';
+        return {
+          colId: heading,
+          headerName: heading,
+          valueGetter: ({ data }) => textOf(cell(data as T)).trim(),
+          cellRenderer: ({ data }: { data: T }) => <div className="min-w-0">{cell(data)}</div>,
+          comparator: compare,
+          sortable: !actions,
+          resizable: !actions,
+          filter: actions ? false : ValuesFilter,
+        };
+      }),
+    [headings]
+  );
 
   if (rows.length === 0) return <div className="py-6 text-center text-neutral-500">{empty}</div>;
 
@@ -55,7 +69,9 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
       theme={theme}
       rowData={rows}
       columnDefs={definitions}
-      defaultColDef={{ flex: 1, minWidth: 140, autoHeight: true, wrapText: true, cellClass: 'flex items-center py-2 leading-5' }}
+      defaultColDef={defaults}
+      rowHeight={64}
+      animateRows
       getRowId={({ data }) => data.id}
       domLayout="autoHeight"
       pagination={rows.length > 20}
