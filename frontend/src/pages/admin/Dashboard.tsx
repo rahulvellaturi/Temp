@@ -61,20 +61,28 @@ const AdminDashboard: React.FC = () => {
           { label: 'Monthly revenue', value: money(stats.monthlyRevenue), icon: DollarSign, color: 'text-purple-500', note: 'Completed payments' },
         ]}
       />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <p className="text-sm text-neutral-500">Drag a card onto another to swap their places.</p>
+      <Insights
+        cards={[
+          { id: 'user-activity', content: (
         <Card title="User activity">
           <Meter label="Active users" value={stats.activeUsers} percent={activeShare} color="bg-green-500" note={`${stats.totalUsers - stats.activeUsers} inactive`} />
         </Card>
+          ) },
+          { id: 'claim-resolution', content: (
         <Card title="Claim resolution">
           <Meter label="Resolution rate" value={`${stats.claimResolutionRate}%`} percent={stats.claimResolutionRate} color="bg-blue-500" note={`${stats.totalClaims} claims in total`} />
         </Card>
+          ) },
+          { id: 'revenue-totals', content: (
         <Card title="Revenue">
           <p className="text-sm">Total: <strong>{money(stats.totalRevenue)}</strong></p>
           <p className="text-sm">This month: <strong>{money(stats.monthlyRevenue)}</strong></p>
           <p className="text-sm">Average per policy: <strong>{money(stats.totalRevenue / (stats.totalPolicies || 1))}</strong></p>
         </Card>
-      </div>
-      <Insights />
+          ) },
+        ]}
+      />
       <Card title="Quick actions">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {quickActions.filter((a) => a.allowed).map(({ title, icon: Icon, run }) => (

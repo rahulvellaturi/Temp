@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '@/lib/api';
 import Card from '@/components/common/Card';
+import SwapGrid, { SwapItem } from '@/components/kit/SwapGrid';
 import { roleName } from '@/lib/permissions';
 
 interface Slice {
@@ -18,18 +19,18 @@ const COLORS = ['#4f46e5', '#0891b2', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'
 const money = (v: number) => `$${Math.round(v).toLocaleString()}`;
 const month = (value: string) => new Date(`${value}-15`).toLocaleString('en-US', { month: 'short' });
 
-const Insights: React.FC = () => {
+const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
   const [data, setData] = useState<Analytics>();
 
   useEffect(() => {
     api.get('/admin/analytics').then((r) => setData(r.data)).catch(() => setData(undefined));
   }, []);
 
-  if (!data) return null;
 
-  return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card className="p-5 lg:col-span-3">
+  const charts: SwapItem[] = data
+    ? [
+        { id: 'revenue', content: (
+      <Card className="p-5">
         <h3 className="mb-4 font-semibold text-neutral-800">Premiums collected, last 12 months</h3>
         <ResponsiveContainer width="100%" height={240}>
           <AreaChart data={data.revenue}>
@@ -46,6 +47,8 @@ const Insights: React.FC = () => {
           </AreaChart>
         </ResponsiveContainer>
       </Card>
+        ) },
+        { id: 'policy-mix', content: (
       <Card className="p-5">
         <h3 className="mb-2 font-semibold text-neutral-800">Policy mix</h3>
         <ResponsiveContainer width="100%" height={200}>
@@ -67,7 +70,9 @@ const Insights: React.FC = () => {
           ))}
         </div>
       </Card>
-      <Card className="p-5 lg:col-span-2">
+        ) },
+        { id: 'claim-stages', content: (
+      <Card className="p-5">
         <h3 className="mb-2 font-semibold text-neutral-800">Claims by stage</h3>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data.claimsByStatus} layout="vertical">
@@ -78,7 +83,17 @@ const Insights: React.FC = () => {
           </BarChart>
         </ResponsiveContainer>
       </Card>
-    </div>
+        ) },
+      ]
+    : [];
+
+  return (
+    <SwapGrid
+      storageKey="assureme-dashboard-cards"
+      className="grid gap-6 lg:grid-cols-3"
+      slots={['', '', '', 'lg:col-span-3', '', 'lg:col-span-2']}
+      items={[...cards, ...charts]}
+    />
   );
 };
 
