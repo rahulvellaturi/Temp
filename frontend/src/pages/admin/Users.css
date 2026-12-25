@@ -27,3 +27,19 @@
 .users-eye {
   @apply h-4 w-4;
 }
+
+.users-stat-grid {
+  @apply text-indigo-500;
+}
+
+.users-stat-grid-2 {
+  @apply text-green-500;
+}
+
+.users-stat-grid-3 {
+  @apply text-purple-500;
+}
+
+.users-stat-grid-4 {
+  @apply text-orange-500;
+}

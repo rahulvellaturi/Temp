@@ -16,9 +16,9 @@ const StatGrid: React.FC<{ stats: Stat[] }> = ({ stats }) => (
   <SwapGrid
     storageKey={`assureme-stats-${stats.map((s) => s.label).join('|')}`}
     className="stat-grid-swap-grid"
-    items={stats.map(({ label, value, icon: Icon, color = 'text-indigo-500', note }) => ({
+    items={stats.map(({ label, value, icon: Icon, color = 'stat-grid-swap-grid-2', note }) => ({
       id: label,
-      size: 'h-32',
+      size: 'stat-grid-swap-grid-3',
       content: (
         <Card className="stat-grid-card">
           <div className="stat-grid-div">

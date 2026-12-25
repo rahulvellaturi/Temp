@@ -23,3 +23,8 @@
 .charts-p-2 {
   @apply text-base font-bold text-neutral-900;
 }
+
+.recharts-cartesian-axis-tick-value {
+  fill: #64748b;
+  font-size: 12px;
+}

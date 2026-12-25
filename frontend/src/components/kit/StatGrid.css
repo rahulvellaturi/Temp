@@ -27,3 +27,11 @@
 .stat-grid-p-3 {
   @apply line-clamp-2 text-xs text-neutral-500;
 }
+
+.stat-grid-swap-grid-2 {
+  @apply text-indigo-500;
+}
+
+.stat-grid-swap-grid-3 {
+  @apply h-32;
+}

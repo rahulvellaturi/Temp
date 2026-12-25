@@ -23,3 +23,19 @@
 .admin-claims-eye {
   @apply h-4 w-4;
 }
+
+.admin-claims-stat-grid {
+  @apply text-indigo-500;
+}
+
+.admin-claims-stat-grid-2 {
+  @apply text-yellow-500;
+}
+
+.admin-claims-stat-grid-3 {
+  @apply text-green-500;
+}
+
+.admin-claims-stat-grid-4 {
+  @apply text-red-500;
+}

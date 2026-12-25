@@ -41,10 +41,10 @@ const Claims: React.FC = () => {
       <PageHeader title="Claims Center" description="File new claims and track existing ones" actions={fileButton} />
       <StatGrid
         stats={[
-          { label: 'Total claims', value: items.length, icon: FileText, color: 'text-indigo-500' },
-          { label: 'Under review', value: count('SUBMITTED', 'UNDER_REVIEW'), icon: Clock, color: 'text-yellow-500' },
-          { label: 'Approved', value: count('APPROVED', 'PAID'), icon: CheckCircle, color: 'text-green-500' },
-          { label: 'Total paid', value: money(items.filter((c) => c.status === 'PAID').reduce((sum, c) => sum + c.amount, 0)), icon: DollarSign, color: 'text-green-500' },
+          { label: 'Total claims', value: items.length, icon: FileText, color: 'client-claims-stat-grid' },
+          { label: 'Under review', value: count('SUBMITTED', 'UNDER_REVIEW'), icon: Clock, color: 'client-claims-stat-grid-2' },
+          { label: 'Approved', value: count('APPROVED', 'PAID'), icon: CheckCircle, color: 'client-claims-stat-grid-3' },
+          { label: 'Total paid', value: money(items.filter((c) => c.status === 'PAID').reduce((sum, c) => sum + c.amount, 0)), icon: DollarSign, color: 'client-claims-stat-grid-3' },
         ]}
       />
       <FilterBar {...bar} placeholder="Claim number, type..." />

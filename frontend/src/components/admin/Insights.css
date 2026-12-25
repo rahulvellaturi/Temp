@@ -55,3 +55,25 @@
 .insights-swap-grid {
   @apply grid-cols-1 gap-6 lg:grid-cols-3;
 }
+
+/* Chart colors. The policy type colors are checked for color-blind separation. */
+.insights-from { stop-color: #4f46e5; }
+.insights-to { stop-color: #0d9488; }
+.insights-fade-from { stop-color: #4f46e5; stop-opacity: 0.35; }
+.insights-fade-to { stop-color: #0d9488; stop-opacity: 0.02; }
+
+.insights-type { fill: #64748b; }
+.insights-type-AUTO { fill: #4f46e5; }
+.insights-type-HOME { fill: #0d9488; }
+.insights-type-LIFE { fill: #d97706; }
+.insights-type-HEALTH { fill: #0284c7; }
+.insights-type-OTHER { fill: #db2777; }
+
+.recharts-pie-sector path { stroke: none; }
+.recharts-cartesian-grid line { stroke: #eef2f7; }
+.recharts-area-curve { stroke-width: 3; }
+.recharts-active-dot circle { fill: #4f46e5; stroke: #fff; stroke-width: 3; }
+.recharts-curve.recharts-tooltip-cursor { stroke: #4f46e5; stroke-dasharray: 4 4; }
+.recharts-rectangle.recharts-tooltip-cursor { fill: #f1f5f9; }
+.recharts-bar-background-rectangle { fill: #f8fafc; }
+.recharts-label-list text { fill: #334155; font-size: 12px; font-weight: 600; }

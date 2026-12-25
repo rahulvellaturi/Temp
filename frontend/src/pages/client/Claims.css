@@ -47,3 +47,15 @@
 .client-claims-calendar {
   @apply mr-1 inline h-3 w-3;
 }
+
+.client-claims-stat-grid {
+  @apply text-indigo-500;
+}
+
+.client-claims-stat-grid-2 {
+  @apply text-yellow-500;
+}
+
+.client-claims-stat-grid-3 {
+  @apply text-green-500;
+}

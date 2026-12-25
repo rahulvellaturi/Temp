@@ -43,3 +43,23 @@
 .dashboard-meter-indigo {
   @apply stroke-indigo-600;
 }
+
+.admin-dashboard-stat-grid {
+  @apply text-indigo-500;
+}
+
+.admin-dashboard-stat-grid-2 {
+  @apply text-green-500;
+}
+
+.admin-dashboard-stat-grid-3 {
+  @apply text-orange-500;
+}
+
+.admin-dashboard-stat-grid-4 {
+  @apply text-purple-500;
+}
+
+.admin-dashboard-insights {
+  @apply h-44;
+}

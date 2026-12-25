@@ -47,3 +47,19 @@
 .payments-eye {
   @apply h-4 w-4;
 }
+
+.payments-stat-grid {
+  @apply text-indigo-500;
+}
+
+.payments-stat-grid-2 {
+  @apply text-yellow-500;
+}
+
+.payments-stat-grid-3 {
+  @apply text-green-500;
+}
+
+.payments-stat-grid-4 {
+  @apply text-red-500;
+}

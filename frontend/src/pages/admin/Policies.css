@@ -27,3 +27,19 @@
 .admin-policies-eye {
   @apply h-4 w-4;
 }
+
+.admin-policies-stat-grid {
+  @apply text-indigo-500;
+}
+
+.admin-policies-stat-grid-2 {
+  @apply text-green-500;
+}
+
+.admin-policies-stat-grid-3 {
+  @apply text-yellow-500;
+}
+
+.admin-policies-stat-grid-4 {
+  @apply text-red-500;
+}

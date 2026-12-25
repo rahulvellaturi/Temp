@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppDispatch';
 import store from '@/store';
@@ -25,15 +25,6 @@ const Toast: React.FC<{
 }> = ({ toast, onRemove }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
-  const progress = useRef<HTMLDivElement>(null);
-
-  // The progress bar runs down for as long as the toast stays
-  useEffect(() => {
-    if (!toast.duration) return;
-    const run = progress.current?.animate?.([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], toast.duration);
-    return () => run?.cancel();
-  }, [toast.duration]);
-
   // Animation effect on mount
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 10);
@@ -111,7 +102,7 @@ const Toast: React.FC<{
         {/* Progress bar for timed toasts */}
         {toast.duration && toast.duration > 0 && (
           <div className="toast-progress-container">
-            <div ref={progress} className={`toast-progress-bar toast-progress-${toast.type} toaster-div`} />
+            <div className={`toast-progress-bar toast-progress-${toast.type} toaster-div`} />
           </div>
         )}
       </div>
@@ -213,22 +204,23 @@ const dispatchToast = (
   store.dispatch(addNotification({ type, title, message, duration }));
 };
 
+// How long each kind stays; the progress bar times in toaster.css match these
 // Toast utility functions for easy usage outside React components
 export const toast = {
-  success: (title: string, message?: string, duration: number = 5000) => {
-    dispatchToast('success', title, message, duration);
+  success: (title: string, message?: string) => {
+    dispatchToast('success', title, message, 5000);
   },
 
-  error: (title: string, message?: string, duration: number = 7000) => {
-    dispatchToast('error', title, message, duration);
+  error: (title: string, message?: string) => {
+    dispatchToast('error', title, message, 7000);
   },
 
-  warning: (title: string, message?: string, duration: number = 6000) => {
-    dispatchToast('warning', title, message, duration);
+  warning: (title: string, message?: string) => {
+    dispatchToast('warning', title, message, 6000);
   },
 
-  info: (title: string, message?: string, duration: number = 5000) => {
-    dispatchToast('info', title, message, duration);
+  info: (title: string, message?: string) => {
+    dispatchToast('info', title, message, 5000);
   },
 };
 

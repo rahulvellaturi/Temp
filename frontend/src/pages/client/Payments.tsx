@@ -51,10 +51,10 @@ const Payments: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Records', value: items.length, icon: Receipt, color: 'text-indigo-500' },
-          { label: 'Awaiting payment', value: items.filter((p) => p.status === 'PENDING' || p.status === 'OVERDUE').length, icon: Clock, color: 'text-yellow-500' },
-          { label: 'Paid this month', value: money(paidThisMonth), icon: Banknote, color: 'text-green-500' },
-          { label: 'Outstanding', value: money(due.reduce((sum, p) => sum + p.balance, 0)), icon: RefreshCw, color: 'text-red-500' },
+          { label: 'Records', value: items.length, icon: Receipt, color: 'payments-stat-grid' },
+          { label: 'Awaiting payment', value: items.filter((p) => p.status === 'PENDING' || p.status === 'OVERDUE').length, icon: Clock, color: 'payments-stat-grid-2' },
+          { label: 'Paid this month', value: money(paidThisMonth), icon: Banknote, color: 'payments-stat-grid-3' },
+          { label: 'Outstanding', value: money(due.reduce((sum, p) => sum + p.balance, 0)), icon: RefreshCw, color: 'payments-stat-grid-4' },
         ]}
       />
       {due.length > 0 && (

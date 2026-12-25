@@ -64,10 +64,10 @@ const Users: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Total users', value: items.length, icon: UsersIcon, color: 'text-indigo-500' },
-          { label: 'Active', value: items.filter((u) => u.status === 'ACTIVE').length, icon: UserCheck, color: 'text-green-500' },
-          { label: 'Clients', value: items.filter((u) => u.role === 'CLIENT').length, icon: UsersIcon, color: 'text-purple-500' },
-          { label: 'Staff', value: items.filter((u) => u.role !== 'CLIENT').length, icon: Shield, color: 'text-orange-500' },
+          { label: 'Total users', value: items.length, icon: UsersIcon, color: 'users-stat-grid' },
+          { label: 'Active', value: items.filter((u) => u.status === 'ACTIVE').length, icon: UserCheck, color: 'users-stat-grid-2' },
+          { label: 'Clients', value: items.filter((u) => u.role === 'CLIENT').length, icon: UsersIcon, color: 'users-stat-grid-3' },
+          { label: 'Staff', value: items.filter((u) => u.role !== 'CLIENT').length, icon: Shield, color: 'users-stat-grid-4' },
         ]}
       />
       <FilterBar {...bar} placeholder="Name or email..." />
