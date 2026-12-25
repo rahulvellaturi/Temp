@@ -63,7 +63,6 @@ Note: the guide predates the Java backend, so its backend, database and deployme
 The guide includes:
 - 📋 **Complete Installation Guide** - Step-by-step setup
 - 🚀 **Deployment Guide** - Free production deployment
-- 🧪 **Testing Implementation** - 90%+ coverage with 2,000+ tests
 - 🏭 **Industry Improvements** - Enterprise-grade enhancements
 - ♻️ **Code Reusability** - 90% code reduction techniques
 - 🔧 **Troubleshooting** - Common issues and solutions
@@ -106,7 +105,7 @@ The guide includes:
 1. Fork the repository
 2. Create feature branch: `git checkout -b feature/amazing-feature`
 3. Make changes with tests
-4. Run quality checks: `npm test && npm run test:backend`
+4. Run quality checks: `npm run test:backend`
 5. Commit: `git commit -m 'Add amazing feature'`
 6. Push: `git push origin feature/amazing-feature`
 7. Create Pull Request

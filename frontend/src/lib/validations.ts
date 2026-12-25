@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
 // Common validation patterns
-const phoneRegex = /^(\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/;
+// Digits with the usual separators, 7 to 20 characters.
+const phoneRegex = /^\+?[0-9 ().-]{7,20}$/;
 const zipCodeRegex = /^\d{5}(-\d{4})?$/;
-const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+// Any character that is not a letter or digit counts as special
+const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/;
 
 // Auth Schemas
 export const authSchemas = {
@@ -129,9 +131,12 @@ export const paymentSchemas = {
 
   addPaymentMethod: z.object({
     cardNumber: z.string()
+      // People type card numbers in groups; keep only the digits
+      .transform((value) => value.replace(/[ -]/g, ''))
+      .pipe(z.string()
       .min(13, 'Card number must be at least 13 digits')
       .max(19, 'Card number must be at most 19 digits')
-      .regex(/^\d+$/, 'Card number must contain only digits'),
+      .regex(/^\d+$/, 'Card number must contain only digits')),
     expiryMonth: z.number().min(1).max(12),
     expiryYear: z.number().min(new Date().getFullYear()),
     cvv: z.string().min(3, 'CVV must be at least 3 digits').max(4, 'CVV must be at most 4 digits'),
@@ -145,143 +150,3 @@ export const paymentSchemas = {
     isDefault: z.boolean().optional(),
   }),
 };
-
-// Policy Schemas
-export const policySchemas = {
-  requestQuote: z.object({
-    type: z.enum(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'BUSINESS']),
-    coverage: z.number().min(1000, 'Coverage amount must be at least $1,000'),
-    deductible: z.number().min(0, 'Deductible must be positive'),
-    personalInfo: z.object({
-      firstName: z.string().min(1, 'First name is required'),
-      lastName: z.string().min(1, 'Last name is required'),
-      email: z.string().email('Please enter a valid email address'),
-      phone: z.string().regex(phoneRegex, 'Please enter a valid phone number'),
-      dateOfBirth: z.string().min(1, 'Date of birth is required'),
-      address: z.string().min(1, 'Address is required'),
-      city: z.string().min(1, 'City is required'),
-      state: z.string().min(1, 'State is required'),
-      zipCode: z.string().regex(zipCodeRegex, 'Please enter a valid ZIP code'),
-    }),
-    additionalInfo: z.record(z.any()).optional(),
-  }),
-
-  updatePolicy: z.object({
-    coverage: z.number().min(1000, 'Coverage amount must be at least $1,000').optional(),
-    deductible: z.number().min(0, 'Deductible must be positive').optional(),
-    beneficiaries: z.array(z.string()).optional(),
-    additionalInfo: z.record(z.any()).optional(),
-  }),
-};
-
-// Document Schemas
-export const documentSchemas = {
-  uploadDocument: z.object({
-    name: z.string().min(1, 'Document name is required'),
-    type: z.enum(['POLICY', 'CLAIM', 'PAYMENT', 'ID_CARD', 'CERTIFICATE', 'OTHER']),
-    category: z.string().min(1, 'Category is required'),
-    description: z.string().optional(),
-    tags: z.array(z.string()).optional(),
-    isConfidential: z.boolean().default(false),
-    policyId: z.string().optional(),
-    claimId: z.string().optional(),
-  }),
-
-  updateDocument: z.object({
-    name: z.string().min(1, 'Document name is required').optional(),
-    description: z.string().optional(),
-    tags: z.array(z.string()).optional(),
-    isConfidential: z.boolean().optional(),
-  }),
-};
-
-// Business Entity Schemas
-export const businessSchemas = {
-  createPolicy: z.object({
-    policyNumber: z.string().min(1, 'Policy number is required'),
-    type: z.enum(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'BUSINESS']),
-    status: z.enum(['ACTIVE', 'INACTIVE', 'PENDING', 'EXPIRED', 'CANCELLED']).default('PENDING'),
-    premium: z.number().min(0, 'Premium must be positive'),
-    coverage: z.number().min(1000, 'Coverage amount must be at least $1,000'),
-    deductible: z.number().min(0, 'Deductible must be positive'),
-    startDate: z.string().min(1, 'Start date is required'),
-    endDate: z.string().min(1, 'End date is required'),
-    clientId: z.string().min(1, 'Client ID is required'),
-    agentId: z.string().optional(),
-    terms: z.record(z.any()).optional(),
-  }),
-
-  updatePolicyStatus: z.object({
-    status: z.enum(['ACTIVE', 'INACTIVE', 'PENDING', 'EXPIRED', 'CANCELLED']),
-    reason: z.string().optional(),
-    effectiveDate: z.string().optional(),
-  }),
-};
-
-// API Response Schemas
-export const apiSchemas = {
-  errorResponse: z.object({
-    success: z.literal(false),
-    error: z.object({
-      code: z.string(),
-      message: z.string(),
-      details: z.any().optional(),
-    }),
-    timestamp: z.string(),
-  }),
-
-  successResponse: z.object({
-    success: z.literal(true),
-    data: z.any(),
-    message: z.string().optional(),
-    timestamp: z.string(),
-  }),
-
-  paginatedResponse: z.object({
-    success: z.literal(true),
-    data: z.array(z.any()),
-    pagination: z.object({
-      page: z.number(),
-      limit: z.number(),
-      total: z.number(),
-      pages: z.number(),
-    }),
-    timestamp: z.string(),
-  }),
-};
-
-// Contact & Support Schemas
-export const contactSchemas = {
-  contactForm: z.object({
-    name: z.string().min(1, 'Name is required'),
-    email: z.string().email('Please enter a valid email address'),
-    phone: z.string().regex(phoneRegex, 'Please enter a valid phone number').optional(),
-    subject: z.string().min(1, 'Subject is required'),
-    message: z.string().min(10, 'Message must be at least 10 characters'),
-    category: z.enum(['GENERAL', 'BILLING', 'CLAIMS', 'TECHNICAL', 'COMPLAINT']).default('GENERAL'),
-    priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
-  }),
-
-  supportTicket: z.object({
-    subject: z.string().min(1, 'Subject is required'),
-    description: z.string().min(10, 'Description must be at least 10 characters'),
-    category: z.enum(['GENERAL', 'BILLING', 'CLAIMS', 'TECHNICAL', 'COMPLAINT']),
-    priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
-    attachments: z.array(z.string()).optional(),
-  }),
-};
-
-// Export all schemas
-export const validationSchemas = {
-  auth: authSchemas,
-  user: userSchemas,
-  claim: claimSchemas,
-  payment: paymentSchemas,
-  policy: policySchemas,
-  document: documentSchemas,
-  business: businessSchemas,
-  api: apiSchemas,
-  contact: contactSchemas,
-};
-
-export default validationSchemas;

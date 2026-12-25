@@ -1,0 +1,63 @@
+import React from 'react';
+import Button from '@/components/common/Button';
+import FormDialog from '@/components/kit/FormDialog';
+import { paymentSchemas } from '@/lib/validations';
+import { attempt } from '@/lib/attempt';
+import { money } from '@/lib/format';
+import { fetchPolicyOptions, submitPayment } from '@/services/portalService';
+import type { SavedCard } from './AddCardModal';
+
+export interface PayDraft {
+  policyId?: string;
+  amount?: number;
+}
+
+interface Props {
+  draft: PayDraft;
+  policies: Awaited<ReturnType<typeof fetchPolicyOptions>>;
+  cards: SavedCard[];
+  onAddCard: () => void;
+  onClose: () => void;
+  onPaid: () => unknown;
+}
+
+const MakePaymentModal: React.FC<Props> = ({ draft, policies, cards, onAddCard, onClose, onPaid }) => {
+  const pay = async ({ policyId, amount, paymentMethodId }: any) => {
+    const paid = await attempt(
+      async () => {
+        await submitPayment({ policyId, amount, paymentMethodToken: paymentMethodId });
+        await onPaid();
+      },
+      'Payment processed',
+      'Payment failed'
+    );
+    if (paid) onClose();
+  };
+
+  return (
+    <FormDialog
+      key={cards.length}
+      title="Make Payment"
+      columns={1}
+      fields={[
+        { name: 'policyId', label: 'Policy', type: 'select', required: true, options: policies.map((p) => [p.id, `${p.number} (balance ${money(p.balance)})`]) },
+        { name: 'amount', label: 'Amount ($)', type: 'number', required: true },
+        { name: 'paymentMethodId', label: 'Payment method', type: 'select', required: true, options: cards.map((c) => [c.id, `${c.nickname} ••••${c.lastFour}`]) },
+      ]}
+      schema={paymentSchemas.makePayment}
+      values={{ policyId: draft.policyId ?? '', amount: draft.amount, paymentMethodId: cards[0]?.id ?? '' }}
+      onSubmit={pay}
+      onCancel={onClose}
+      submitText="Process Payment"
+    >
+      {cards.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+          Add a payment method before paying.
+          <Button size="sm" variant="outline" onClick={onAddCard}>Add Method</Button>
+        </div>
+      )}
+    </FormDialog>
+  );
+};
+
+export default MakePaymentModal;

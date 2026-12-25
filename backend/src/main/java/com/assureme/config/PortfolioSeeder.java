@@ -88,6 +88,8 @@ public class PortfolioSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        // Separate from the check below so databases that were seeded earlier get these too
+        addStarterPolicies();
         if (policies.findByPolicyNumber("AUTO-DEMO-001").isPresent()) {
             return;
         }
@@ -170,6 +172,32 @@ public class PortfolioSeeder implements ApplicationRunner {
                 }
             }
         }
+    }
+
+    /** Gives the plain "Client" demo login one policy of each main kind, each with a premium due. */
+    private void addStarterPolicies() {
+        if (policies.findByPolicyNumber("AUTO-DEMO-101").isPresent()) {
+            return;
+        }
+        users.findByEmail("client@assureme.com").ifPresent(client -> {
+            LocalDate today = LocalDate.now(ZoneOffset.UTC);
+            Map<String, List<Policy>> added = new LinkedHashMap<>();
+            Map<String, Integer> numbering = new HashMap<>(Map.of("AUTO", 100, "HOME", 100, "LIFE", 100, "HLTH", 100));
+            int month = 1;
+            for (String code : List.of("AUTO", "HOME", "LIFE", "HLTH")) {
+                policy(code, client, today.minusMonths(month++), added, numbering);
+            }
+            int days = 5;
+            for (List<Policy> group : added.values()) {
+                Policy policy = group.get(0);
+                BillingStatement due = new BillingStatement();
+                due.setUser(client);
+                due.setPolicy(policy);
+                due.setAmountDue(Math.round(policy.getPremiumAmount() / 12 * 100) / 100.0);
+                due.setDueDate(at(today.plusDays(days += 4)));
+                statements.save(due);
+            }
+        });
     }
 
     private void policy(String code, User owner, LocalDate start, Map<String, List<Policy>> byCode,

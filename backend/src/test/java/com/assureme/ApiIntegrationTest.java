@@ -281,4 +281,15 @@ class ApiIntegrationTest {
         mvc.perform(get("/api/notifications").header("Authorization", agent))
                 .andExpect(jsonPath("$.notifications[0].type").value("QUOTE"));
     }
+
+    @Test
+    void claimsMustFallInsideThePolicyPeriod() throws Exception {
+        String john = login("john.doe@example.com", "client123");
+        String policies = send(get("/api/policies"), john, null, 200);
+        String policyId = com.jayway.jsonpath.JsonPath.read(policies, "$.policies[0].id");
+        for (String date : new String[] {"1999-01-01", "2999-01-01"}) {
+            send(post("/api/claims"), john, "{\"policyId\":\"" + policyId + "\",\"incidentDate\":\"" + date
+                    + "\",\"incidentLocation\":\"Austin\",\"description\":\"Outside the covered period\"}", 400);
+        }
+    }
 }

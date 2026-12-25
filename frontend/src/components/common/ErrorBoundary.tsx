@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, Bug } from 'lucide-react';
 import Button from './Button';
 import Card from './Card';
@@ -271,31 +271,5 @@ Timestamp: ${new Date().toISOString()}
     return children;
   }
 }
-
-// HOC for wrapping components with error boundary
-export const withErrorBoundary = <P extends object>(
-  WrappedComponent: React.ComponentType<P>,
-  errorBoundaryProps?: Omit<Props, 'children'>
-) => {
-  const WithErrorBoundaryComponent = (props: P) => (
-    <ErrorBoundary {...errorBoundaryProps}>
-      <WrappedComponent {...props} />
-    </ErrorBoundary>
-  );
-
-  WithErrorBoundaryComponent.displayName = `withErrorBoundary(${WrappedComponent.displayName || WrappedComponent.name})`;
-
-  return WithErrorBoundaryComponent;
-};
-
-// Hook for manual error reporting
-export const useErrorHandler = () => {
-  return (error: Error, context?: string) => {
-    const errorBoundary = new ErrorBoundary({ children: null });
-    errorBoundary.componentDidCatch(error, {
-      componentStack: context || 'Manual error report',
-    });
-  };
-};
 
 export default ErrorBoundary;

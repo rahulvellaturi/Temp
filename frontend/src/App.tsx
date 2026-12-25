@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppDispatch';
 import { initializeAuth, getCurrentUser } from '@/store/slices/authSlice';
@@ -38,7 +38,7 @@ import { Toaster } from '@/components/ui/toaster';
 
 function App() {
   const dispatch = useAppDispatch();
-  const { isAuthenticated, token, isLoading } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, user, token, isLoading } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
     // Initialize auth state from localStorage
@@ -50,7 +50,8 @@ function App() {
     }
   }, [dispatch, token, isAuthenticated]);
 
-  if (isLoading) {
+  // Block only while a saved session is being restored; replacing the router later would reset the open page
+  if (isLoading && token && !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-50">
         <div className="text-center">
