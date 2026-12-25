@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppDispatch';
 import store from '@/store';
@@ -24,6 +24,14 @@ const Toast: React.FC<{
 }> = ({ toast, onRemove }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const progress = useRef<HTMLDivElement>(null);
+
+  // The progress bar runs down for as long as the toast stays
+  useEffect(() => {
+    if (!toast.duration) return;
+    const run = progress.current?.animate?.([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], toast.duration);
+    return () => run?.cancel();
+  }, [toast.duration]);
 
   // Animation effect on mount
   useEffect(() => {
@@ -102,13 +110,7 @@ const Toast: React.FC<{
         {/* Progress bar for timed toasts */}
         {toast.duration && toast.duration > 0 && (
           <div className="toast-progress-container">
-            <div 
-              className={`toast-progress-bar toast-progress-${toast.type}`}
-              style={{
-                animation: `toast-progress-shrink ${toast.duration}ms linear`,
-                transformOrigin: 'left',
-              }}
-            />
+            <div ref={progress} className={`toast-progress-bar toast-progress-${toast.type} origin-left`} />
           </div>
         )}
       </div>
@@ -131,7 +133,6 @@ export function Toaster() {
       toastContainer = document.createElement('div');
       toastContainer.id = 'toast-container';
       toastContainer.className = 'toast-container';
-      toastContainer.style.pointerEvents = 'none';
       document.body.appendChild(toastContainer);
     }
     

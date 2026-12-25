@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowDownAZ, ArrowUpAZ, Check, Minus, Search, X } from 'lucide-react';
 import { CustomFilterProps, useGridFilter } from 'ag-grid-react';
+import Bar from '@/components/kit/Bar';
 
 const Box: React.FC<{ state: 'on' | 'off' | 'some' }> = ({ state }) => (
   <span
@@ -111,7 +112,7 @@ const ValuesFilter: React.FC<CustomFilterProps> = ({ model, onModelChange, getVa
             return (
               <div key={value} className="group relative flex items-center rounded-lg hover:bg-indigo-50">
                 {/* How common the value is */}
-                <span className="absolute inset-y-1 left-0 rounded-md bg-indigo-100/60" style={{ width: `${((counts.get(value) ?? 0) / most) * 100}%` }} />
+                <Bar percent={((counts.get(value) ?? 0) / most) * 100} className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-full" fill="fill-indigo-100/60" radius={6} />
                 <label className="relative flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5">
                   <input type="checkbox" className="peer sr-only" checked={on} onChange={() => toggle(value)} />
                   <Box state={on ? 'on' : 'off'} />

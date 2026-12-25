@@ -84,7 +84,9 @@ const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
       <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
         {slices.map((s, i) => (
           <li key={s.name} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(undefined)} className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color(s.name) }} />
+            <svg className="h-2.5 w-2.5 shrink-0 rounded-sm" aria-hidden="true">
+              <rect width="100%" height="100%" fill={color(s.name)} />
+            </svg>
             <span className="text-neutral-600">{roleName(s.name)}</span>
             <span className="ml-auto font-semibold text-neutral-900">{share(s.value)}%</span>
           </li>

@@ -61,10 +61,6 @@ const Landing: React.FC = () => {
               <span
                 key={p.id}
                 className="absolute rounded-2xl bg-white/15 p-3 backdrop-blur"
-                style={{
-                  left: `calc(${50 + 50 * Math.cos((i / PRODUCTS.length) * 2 * Math.PI)}% - 24px)`,
-                  top: `calc(${50 + 50 * Math.sin((i / PRODUCTS.length) * 2 * Math.PI)}% - 24px)`,
-                }}
               >
                 <p.icon className="h-6 w-6" />
               </span>

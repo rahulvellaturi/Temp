@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Car, Home, HeartPulse, Sprout, ShieldCheck } from 'lucide-react';
+import Bar from '@/components/kit/Bar';
 
 interface HubPolicy {
   type: string;
@@ -11,10 +12,10 @@ interface HubPolicy {
 }
 
 const AREAS = [
-  { key: 'AUTO', label: 'Auto', Icon: Car, x: 50, y: 10 },
-  { key: 'HOME', label: 'Home', Icon: Home, x: 90, y: 50 },
-  { key: 'HEALTH', label: 'Health', Icon: HeartPulse, x: 50, y: 90 },
-  { key: 'LIFE', label: 'Life', Icon: Sprout, x: 10, y: 50 },
+  { key: 'AUTO', label: 'Auto', Icon: Car, spot: 'hub-top' },
+  { key: 'HOME', label: 'Home', Icon: Home, spot: 'hub-right' },
+  { key: 'HEALTH', label: 'Health', Icon: HeartPulse, spot: 'hub-bottom' },
+  { key: 'LIFE', label: 'Life', Icon: Sprout, spot: 'hub-left' },
 ];
 
 // Illustrative round numbers, not quotes
@@ -54,14 +55,13 @@ const ProtectionHub: React.FC<{ policies: HubPolicy[] }> = ({ policies }) => {
             <ShieldCheck className="h-6 w-6 text-emerald-300" />
             <span className="text-3xl font-bold">{covered * 25}%</span>
           </div>
-          {AREAS.map(({ key, label, Icon, x, y }) => (
+          {AREAS.map(({ key, label, Icon, spot }) => (
             <button
               key={key}
               type="button"
               onClick={() => setArea(key)}
               aria-pressed={area === key}
-              style={{ left: `${x}%`, top: `${y}%` }}
-              className={`absolute flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-xs transition hover:scale-110 ${
+              className={`${spot} absolute flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-xs transition hover:scale-110 ${
                 policyFor(key)
                   ? 'bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-900 shadow-lg shadow-emerald-400/50'
                   : 'border border-dashed border-slate-400 bg-slate-800 text-slate-300'
@@ -102,10 +102,7 @@ const ProtectionHub: React.FC<{ policies: HubPolicy[] }> = ({ policies }) => {
         </div>
 
         <div className="flex h-4 overflow-hidden rounded-full bg-rose-400">
-          <div
-            className="bg-emerald-500 transition-all duration-700"
-            style={{ width: `${(insurer / scenario.cost) * 100}%` }}
-          />
+          <Bar percent={(insurer / scenario.cost) * 100} className="h-full w-full" fill="fill-emerald-500 transition-all duration-700" />
         </div>
         <div className="mt-3 flex justify-between" aria-live="polite">
           <div>
