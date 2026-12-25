@@ -92,6 +92,8 @@ export const UI = {
 // Environment Variables
 export const ENV = {
   API_URL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
+  // Claim decisions stay in the browser until a refresh. Set REACT_APP_DEMO_MODE=false to save them (live use).
+  DEMO_MODE: process.env.REACT_APP_DEMO_MODE !== 'false',
   NODE_ENV: process.env.NODE_ENV || 'development',
   VERSION: process.env.REACT_APP_VERSION || '1.0.0',
 } as const;

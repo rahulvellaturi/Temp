@@ -13,6 +13,7 @@ import { useFilter } from '@/hooks/useFilter';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { canDecideClaims } from '@/lib/permissions';
 import { day, label, money, options } from '@/lib/format';
+import { ENV } from '@/lib/constants';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchAdminClaims } from '@/services/portalService';
 import type { Claim } from '@/types';
@@ -26,7 +27,7 @@ const exportClaims = (claims: Claim[]) =>
     'assureme-claims',
     'Claim list',
     claims.map((c) => [c.claimNumber, label(c.status), claimant(c), label(c.policy?.policyType), money(c.payoutAmount)]),
-    ['Claim number', 'Status', 'Client', 'Type', 'Amount']
+    ['Claim number', 'Status', 'Customer', 'Type', 'Amount']
   );
 
 const AdminClaims: React.FC = () => {
@@ -50,7 +51,7 @@ const AdminClaims: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Claims Management"
-        description="Review and decide on claims"
+        description={ENV.DEMO_MODE ? 'Demo mode: your decisions reset when you refresh the page' : 'Review and decide on claims'}
         actions={<Button variant="outline" onClick={() => exportClaims(rows)}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>}
       />
       <StatGrid
@@ -61,14 +62,14 @@ const AdminClaims: React.FC = () => {
           { label: 'Rejected', value: count('REJECTED'), icon: XCircle, color: 'text-red-500' },
         ]}
       />
-      <FilterBar {...bar} placeholder="Number, claimant, description..." />
+      <FilterBar {...bar} placeholder="Number, customer, description..." />
       <Card title={`Claims (${rows.length})`}>
         <Table
           rows={rows}
           empty="No claims match these filters."
           columns={[
             ['Claim', (c) => <span className="font-medium">{c.claimNumber}</span>, { minWidth: 220 }],
-            ['Claimant', (c) => claimant(c)],
+            ['Customer', (c) => claimant(c)],
             ['Type', (c) => label(c.policy?.policyType), { minWidth: 120 }],
             ['Status', (c) => <StatusBadge status={c.status} />, { minWidth: 200 }],
             ['Description', (c) => <p className="line-clamp-2" title={c.description}>{c.description}</p>, { minWidth: 240, flex: 2 }],
