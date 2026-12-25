@@ -1,5 +1,8 @@
 package com.assureme.service;
 
+import com.assureme.exception.ApiException;
+import com.assureme.model.PaymentMethod;
+import com.assureme.repository.PaymentMethodRepository;
 import com.assureme.dto.Requests;
 import com.assureme.dto.Views;
 import com.assureme.model.*;
@@ -24,6 +27,28 @@ public class PaymentService {
     private final UserRepository users;
     private final PolicyService policies;
     private final NotificationService notifier;
+    private final PaymentMethodRepository methods;
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> methods(AuthUser me) {
+        return Map.of("methods", methods.findByUserIdOrderByCreatedAt(me.id()));
+    }
+
+    public Map<String, Object> addMethod(AuthUser me, Requests.NewPaymentMethod body) {
+        PaymentMethod method = new PaymentMethod();
+        method.setUserId(me.id());
+        method.setNickname(body.nickname());
+        method.setLastFour(body.lastFour());
+        method.setExpiryMonth(body.expiryMonth());
+        method.setExpiryYear(body.expiryYear());
+        return Map.of("method", methods.saveAndFlush(method));
+    }
+
+    public Map<String, Object> removeMethod(AuthUser me, String id) {
+        methods.delete(methods.findByIdAndUserId(id, me.id())
+                .orElseThrow(() -> ApiException.notFound("Payment method")));
+        return Map.of("message", "Payment method removed");
+    }
 
     @Transactional(readOnly = true)
     public Map<String, Object> history(AuthUser me) {
@@ -47,7 +72,9 @@ public class PaymentService {
         payment.setPolicy(policy);
         payment.setAmount(body.amount());
         payment.setStatus(PaymentStatus.COMPLETED);
-        payment.setMethod("Credit Card");
+        payment.setMethod(methods.findByIdAndUserId(body.paymentMethodToken(), me.id())
+                .map(m -> "Card ending " + m.getLastFour())
+                .orElse("Credit Card"));
         payment.setTransactionId("txn_" + UUID.randomUUID());
         Payment saved = payments.saveAndFlush(payment);
         String amount = NumberFormat.getCurrencyInstance(Locale.US).format(body.amount());

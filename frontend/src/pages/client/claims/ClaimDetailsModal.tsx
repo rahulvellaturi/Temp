@@ -5,6 +5,8 @@ import Dialog from '@/components/kit/Dialog';
 import Details, { Pair } from '@/components/kit/Details';
 import { day, fileSize, money } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
+import { attempt } from '@/lib/attempt';
+import { uploadDocument } from '@/services/portalService';
 
 export interface ClientClaim {
   id: string;
@@ -65,6 +67,20 @@ const ClaimDetailsModal: React.FC<{ claim: ClientClaim; onClose: () => void }> =
           );
         })}
       </section>
+      <label className="block text-sm font-medium">
+        Attach a photo or document
+        <input
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx"
+          className="mt-1 block w-full text-sm"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (file && (await attempt(() => uploadDocument(file, claim.id), 'File attached', 'Upload failed'))) {
+              onClose();
+            }
+          }}
+        />
+      </label>
       {claim.documents.length > 0 && (
         <section>
           <h3 className="mb-3 text-lg font-medium">Documents</h3>

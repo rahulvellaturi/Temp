@@ -1,5 +1,7 @@
 package com.assureme;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +13,7 @@ import com.assureme.security.Totp;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import java.time.Duration;
+import org.springframework.mock.web.MockMultipartFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -178,7 +181,7 @@ class ApiIntegrationTest {
                         .file(new MockMultipartFile("file", "a.pdf", "application/pdf", new byte[] {1, 2, 3}))
                         .param("documentType", "CLAIM_SUPPORT")
                         .header("Authorization", john))
-                .andExpect(status().isServiceUnavailable()); // no Cloudinary keys in tests
+                .andExpect(status().isCreated()); // no Cloudinary keys in tests, so the file is kept on disk
     }
 
     @Test
@@ -292,4 +295,31 @@ class ApiIntegrationTest {
                     + "\",\"incidentLocation\":\"Austin\",\"description\":\"Outside the covered period\"}", 400);
         }
     }
+
+    @Test
+    void cardsFilesFavoritesAndResetLinksAreSaved() throws Exception {
+        String john = login("john.doe@example.com", "client123");
+        String card = json.readTree(send(post("/api/payments/methods"), john,
+                "{\"nickname\":\"Visa\",\"lastFour\":\"4242\",\"expiryMonth\":1,\"expiryYear\":2030}", 201))
+                .get("method").get("id").asString();
+        send(post("/api/payments/methods"), john,
+                "{\"nickname\":\"x\",\"lastFour\":\"4242424242424242\",\"expiryMonth\":1,\"expiryYear\":2030}", 400);
+        mvc.perform(delete("/api/payments/methods/" + card).header("Authorization", john)).andExpect(status().isOk());
+
+        String uploaded = mvc.perform(multipart("/api/documents/upload")
+                        .file(new MockMultipartFile("file", "a.pdf", "application/pdf", "%PDF".getBytes()))
+                        .param("documentType", "OTHER").header("Authorization", john))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = json.readTree(uploaded).get("document").get("id").asString();
+        mvc.perform(get("/api/documents/" + id + "/file").header("Authorization", john))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/documents/" + id + "/file")
+                .header("Authorization", login("client@assureme.com", "client123"))).andExpect(status().isNotFound());
+        send(put("/api/documents/" + id + "/favorite"), john, "{\"favorite\":true}", 200);
+
+        mvc.perform(post("/api/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"a.1.b\",\"password\":\"Password123\"}"))
+                .andExpect(status().isBadRequest());
+    }
 }
+

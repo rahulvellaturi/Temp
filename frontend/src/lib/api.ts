@@ -135,6 +135,7 @@ const createApiClient = (): AxiosInstance => {
       // A 401 from sign-in itself is a wrong password, not an expired session
       if (error.response?.status === 401 && !originalRequest?.skipAuth && !/^\/auth\/(login|change-password)/.test(originalRequest?.url ?? '')) {
         localStorage.removeItem('token');
+        localStorage.removeItem('persist:root'); // the saved user would otherwise still look signed in
         delete client.defaults.headers.common['Authorization'];
         window.location.href = '/login';
         return Promise.reject(new ApiError('Authentication required', 401, 'UNAUTHORIZED'));

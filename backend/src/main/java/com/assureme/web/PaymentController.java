@@ -32,4 +32,22 @@ public class PaymentController {
     Map<String, Object> statements(@AuthenticationPrincipal AuthUser me) {
         return payments.statements(me);
     }
+
+    @GetMapping("/methods")
+    java.util.Map<String, Object> methods(@AuthenticationPrincipal AuthUser me) {
+        return payments.methods(me);
+    }
+
+    @PostMapping("/methods")
+    @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    java.util.Map<String, Object> addMethod(@AuthenticationPrincipal AuthUser me,
+            @jakarta.validation.Valid @RequestBody com.assureme.dto.Requests.NewPaymentMethod body) {
+        return payments.addMethod(me, body);
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/methods/{id}")
+    java.util.Map<String, Object> removeMethod(@AuthenticationPrincipal AuthUser me,
+            @org.springframework.web.bind.annotation.PathVariable String id) {
+        return payments.removeMethod(me, id);
+    }
 }

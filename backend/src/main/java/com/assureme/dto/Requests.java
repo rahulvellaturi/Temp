@@ -2,6 +2,9 @@ package com.assureme.dto;
 
 import com.assureme.model.*;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.util.List;
@@ -67,6 +70,11 @@ public final class Requests {
 
     public record NewPayment(String policyId, @NotNull @Positive Double amount,
             @NotBlank String paymentMethodToken) {}
+
+    public record NewPaymentMethod(@NotBlank String nickname, @NotBlank @Pattern(regexp = "\\d{4}") String lastFour,
+            @Min(1) @Max(12) int expiryMonth, @Min(2000) @Max(2100) int expiryYear) {}
+
+    public record Favorite(boolean favorite) {}
 
     public record NewMessage(String receiverId, String claimId, @NotBlank String content) {}
 }

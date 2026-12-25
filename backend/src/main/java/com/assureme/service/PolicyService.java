@@ -1,5 +1,7 @@
 package com.assureme.service;
 
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import com.assureme.dto.Requests;
 import com.assureme.dto.Views;
 import com.assureme.exception.ApiException;
@@ -180,7 +182,8 @@ public class PolicyService {
     }
 
     /** Moves policies to "pending renewal" 30 days before they end, and to "expired" afterwards. */
-    @Scheduled(initialDelay = 5_000, fixedDelay = 3_600_000)
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(initialDelay = 3_600_000, fixedDelay = 3_600_000)
     public void refreshStatuses() {
         Instant now = Instant.now();
         for (Policy policy : policies.findAll()) {

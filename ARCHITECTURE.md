@@ -19,3 +19,8 @@ Schema changes go in `backend/src/main/resources/db/migration/` (Flyway). Settin
 
 ## Run
 `npm install`, then `npm run dev` (see README.md). Backend tests: `npm run test:backend`.
+
+## Not connected to outside services
+- Uploads go to `uploads/` (set `app.upload-dir`) unless Cloudinary keys are set.
+- No payment gateway: payments are recorded, never charged.
+- No e-mail provider: reset links are logged when `app.log-reset-links` is true (dev only).

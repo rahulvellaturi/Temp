@@ -1,5 +1,11 @@
 package com.assureme.web;
 
+import com.assureme.dto.Requests;
+import java.nio.charset.StandardCharsets;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import com.assureme.model.DocumentType;
 import com.assureme.security.AuthUser;
 import com.assureme.service.DocumentService;
@@ -31,5 +37,21 @@ public class DocumentController {
             @RequestParam DocumentType documentType, @RequestParam(required = false) String policyId,
             @RequestParam(required = false) String claimId) throws IOException {
         return documents.upload(me, file, documentType, policyId, claimId);
+    }
+
+    @GetMapping("/{id}/file")
+    ResponseEntity<FileSystemResource> file(@AuthenticationPrincipal AuthUser me, @PathVariable String id) {
+        var file = documents.file(me, id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(file.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(file.filename(), StandardCharsets.UTF_8).build().toString())
+                .body(new FileSystemResource(file.path()));
+    }
+
+    @PutMapping("/{id}/favorite")
+    Map<String, Object> favorite(@AuthenticationPrincipal AuthUser me, @PathVariable String id,
+            @RequestBody Requests.Favorite body) {
+        return documents.favorite(me, id, body.favorite());
     }
 }

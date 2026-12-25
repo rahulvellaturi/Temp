@@ -42,7 +42,8 @@ public class ClaimService {
     @Transactional(readOnly = true)
     public Map<String, Object> mine(AuthUser me) {
         return Map.of("claims", claims.findByUserIdOrderBySubmittedAtDesc(me.id()).stream()
-                .map(c -> Views.ClaimView.of(c, Views.PolicyRef.of(c.getPolicy()), null, null, documents(c), null,
+                .map(c -> Views.ClaimView.of(c, Views.PolicyRef.of(c.getPolicy()), null,
+                        Views.Person.of(c.getAssignedAdjuster()), documents(c), null,
                         null))
                 .toList());
     }

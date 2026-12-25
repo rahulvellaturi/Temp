@@ -39,7 +39,7 @@ app:
     secret: ${JWT_SECRET}
     expiry: ${JWT_EXPIRES_IN:24h}
   rate-limit:
-    max-requests: ${RATE_LIMIT_MAX_REQUESTS:100}
+    max-requests: ${RATE_LIMIT_MAX_REQUESTS:1000}
     window: 15m
   mfa:
     issuer: ${MFA_ISSUER:AssureMe Insurance}

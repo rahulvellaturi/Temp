@@ -1,18 +1,15 @@
 import React from 'react';
 import FormDialog from '@/components/kit/FormDialog';
-import { api } from '@/lib/api';
+import { uploadDocument } from '@/services/portalService';
 import { attempt } from '@/lib/attempt';
 import { toast } from '@/components/ui/toaster';
 
 const UploadModal: React.FC<{ onClose: () => void; onUploaded: () => unknown }> = ({ onClose, onUploaded }) => {
   const upload = async ({ file }: { file?: FileList }) => {
     if (!file?.length) return void toast.error('Choose a file first');
-    const form = new FormData();
-    form.append('file', file[0]);
-    form.append('documentType', 'OTHER');
     const done = await attempt(
       async () => {
-        await api.post('/documents/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+        await uploadDocument(file[0]);
         await onUploaded();
       },
       'Document uploaded',

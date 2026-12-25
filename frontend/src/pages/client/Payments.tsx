@@ -11,7 +11,8 @@ import PageLoader from '@/components/kit/PageLoader';
 import { useList } from '@/hooks/useList';
 import { useFilter } from '@/hooks/useFilter';
 import { day, money, options } from '@/lib/format';
-import { fetchClientPayments, fetchPolicyOptions } from '@/services/portalService';
+import { attempt } from '@/lib/attempt';
+import { fetchClientPayments, fetchPaymentMethods, fetchPolicyOptions, removePaymentMethod } from '@/services/portalService';
 import PaymentModal, { ClientPayment, downloadReceipt } from './payments/PaymentModal';
 import MakePaymentModal, { PayDraft } from './payments/MakePaymentModal';
 import AddCardModal, { SavedCard } from './payments/AddCardModal';
@@ -19,7 +20,7 @@ import AddCardModal, { SavedCard } from './payments/AddCardModal';
 const Payments: React.FC = () => {
   const { items, loading, reload } = useList<ClientPayment>(fetchClientPayments, 'your payments');
   const { items: policies, reload: reloadPolicies } = useList(fetchPolicyOptions, 'your balances');
-  const [cards, setCards] = useState<SavedCard[]>([]);
+  const { items: cards, reload: reloadCards } = useList<SavedCard>(fetchPaymentMethods, 'your cards');
   const [selected, setSelected] = useState<ClientPayment | null>(null);
   const [draft, setDraft] = useState<PayDraft | null>(null);
   const [addingCard, setAddingCard] = useState(false);
@@ -72,10 +73,24 @@ const Payments: React.FC = () => {
       {cards.length > 0 && (
         <Card title="Payment methods">
           {cards.map((card) => (
-            <p key={card.id} className="py-1 text-sm">
-              <CreditCard className="mr-2 inline h-4 w-4" />
-              {card.nickname} ••••{card.lastFour}, expires {card.expires}
-            </p>
+            <div key={card.id} className="flex items-center justify-between gap-2 py-1 text-sm">
+              <span>
+                <CreditCard className="mr-2 inline h-4 w-4" />
+                {card.nickname} ••••{card.lastFour}, expires {card.expires}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  attempt(async () => {
+                    await removePaymentMethod(card.id);
+                    await reloadCards();
+                  }, 'Card removed', 'Card not removed')
+                }
+              >
+                Remove
+              </Button>
+            </div>
           ))}
         </Card>
       )}
@@ -119,7 +134,7 @@ const Payments: React.FC = () => {
           onPaid={() => Promise.all([reload(), reloadPolicies()])}
         />
       )}
-      {addingCard && <AddCardModal onClose={() => setAddingCard(false)} onAdd={(card) => setCards((all) => [...all, card])} />}
+      {addingCard && <AddCardModal onClose={() => setAddingCard(false)} onAdd={reloadCards} />}
     </div>
   );
 };

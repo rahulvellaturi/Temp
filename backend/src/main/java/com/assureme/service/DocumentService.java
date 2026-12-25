@@ -1,5 +1,7 @@
 package com.assureme.service;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.assureme.dto.Views;
 import com.assureme.exception.ApiException;
 import com.assureme.model.Document;
@@ -63,6 +65,30 @@ public class DocumentService {
         document.setUploadedBy(me.id());
         return Map.of("message", "Document uploaded successfully", "document",
                 view(documents.saveAndFlush(document)));
+    }
+
+    public record Download(String filename, String contentType, Path path) {}
+
+    @Transactional(readOnly = true)
+    public Download file(AuthUser me, String id) {
+        Document document = owned(me, id);
+        Path path = document.getUrl().startsWith("local:") ? storage.local(document.getUrl()) : null;
+        if (path == null || !Files.exists(path)) {
+            throw ApiException.notFound("File");
+        }
+        return new Download(document.getFilename(), document.getFileType(), path);
+    }
+
+    public Map<String, Object> favorite(AuthUser me, String id, boolean favorite) {
+        Document document = owned(me, id);
+        document.setFavorite(favorite);
+        return Map.of("document", view(document));
+    }
+
+    private Document owned(AuthUser me, String id) {
+        return documents.findById(id)
+                .filter(d -> d.getUser().getId().equals(me.id()))
+                .orElseThrow(() -> ApiException.notFound("Document"));
     }
 
     private static Views.DocumentView view(Document d) {

@@ -47,4 +47,7 @@ public class Document {
     private Instant uploadedAt;
 
     private String uploadedBy;
+
+    @Column(name = "isFavorite")
+    private boolean favorite;
 }

@@ -1,7 +1,6 @@
 package com.assureme.web;
 
 import com.assureme.dto.Requests;
-import com.assureme.exception.ApiException;
 import com.assureme.model.*;
 import com.assureme.security.AuthUser;
 import com.assureme.service.*;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService auth;
+    private final com.assureme.service.PasswordResetService resets;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -40,15 +40,17 @@ public class AuthController {
         return auth.changePassword(me, body);
     }
 
-    /** Password reset e-mails are not implemented; the reply never reveals whether an account exists. */
+    /** The reply never reveals whether an account exists. */
     @PostMapping("/forgot-password")
     Map<String, Object> forgotPassword(@Valid @RequestBody Requests.ForgotPassword body) {
-        return AuthService.success("If the email exists, a reset link has been sent");
+        resets.request(body.email());
+        return AuthService.success("If the email exists, a reset link has been created");
     }
 
     @PostMapping("/reset-password")
     Map<String, Object> resetPassword(@Valid @RequestBody Requests.ResetPassword body) {
-        throw new ApiException(HttpStatus.NOT_IMPLEMENTED, "Password reset is not available yet");
+        resets.reset(body.token(), body.password());
+        return AuthService.success("Password updated");
     }
 
     @PostMapping("/mfa/setup")

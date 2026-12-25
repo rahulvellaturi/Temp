@@ -141,7 +141,7 @@ public final class Views {
 
     public record DocumentView(
             String id, String filename, String fileType, int fileSize, String url, String userId, String policyId,
-            String claimId, DocumentType documentType, Instant uploadedAt, String uploadedBy,
+            String claimId, DocumentType documentType, Instant uploadedAt, String uploadedBy, boolean favorite,
             @JsonInclude(JsonInclude.Include.NON_NULL) PolicyRef policy,
             @JsonInclude(JsonInclude.Include.NON_NULL) ClaimRef claim) {
 
@@ -149,7 +149,7 @@ public final class Views {
             return new DocumentView(d.getId(), d.getFilename(), d.getFileType(), d.getFileSize(), d.getUrl(),
                     d.getUser().getId(), d.getPolicy() == null ? null : d.getPolicy().getId(),
                     d.getClaim() == null ? null : d.getClaim().getId(), d.getDocumentType(), d.getUploadedAt(),
-                    d.getUploadedBy(), policy, claim);
+                    d.getUploadedBy(), d.isFavorite(), policy, claim);
         }
 
         public static DocumentView of(Document d) {

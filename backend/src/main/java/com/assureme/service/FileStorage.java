@@ -1,5 +1,9 @@
 package com.assureme.service;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import com.assureme.config.AppProperties;
 import com.assureme.exception.ApiException;
 import java.io.IOException;
@@ -22,14 +26,26 @@ import org.springframework.web.multipart.MultipartFile;
 class FileStorage {
     private final AppProperties.Cloudinary cloudinary;
 
-    FileStorage(AppProperties props) {
+    private final Path folder;
+
+    FileStorage(AppProperties props, @Value("${app.upload-dir:uploads}") String uploadDir) {
         this.cloudinary = props.cloudinary();
+        this.folder = Path.of(uploadDir).toAbsolutePath();
+    }
+
+    /** A file saved by {@link #store} on this server. */
+    Path local(String url) {
+        return folder.resolve(url.substring("local:".length()));
     }
 
     /** Returns the public address of the stored file. */
     String store(String owner, MultipartFile file) throws IOException {
         if (cloudinary.cloudName().isBlank() || cloudinary.apiKey().isBlank() || cloudinary.apiSecret().isBlank()) {
-            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "File storage is not configured");
+            // The name is generated here, so nothing the client sends can steer the path
+            String name = UUID.randomUUID().toString();
+            Files.createDirectories(folder);
+            file.transferTo(folder.resolve(name));
+            return "local:" + name;
         }
         String timestamp = String.valueOf(System.currentTimeMillis() / 1000);
         String publicId = owner + "_" + System.currentTimeMillis();

@@ -116,6 +116,8 @@ export const fetchClientClaims = async () => {
     incidentDate: toDay(claim.incidentDate),
     description: claim.description,
     location: claim.incidentLocation,
+    adjusterName: claim.assignedAdjuster ? `${claim.assignedAdjuster.firstName} ${claim.assignedAdjuster.lastName}` : undefined,
+    adjusterEmail: claim.assignedAdjuster?.email,
     documents: (claim.documents ?? []).map((doc) => ({
       id: doc.id,
       name: doc.filename,
@@ -194,6 +196,39 @@ export const fetchClientPayments = async () => {
   const [payments, statements] = await Promise.all([fetchPaymentRecords(), fetchStatements()]);
   return toClientPayments(payments, statements);
 };
+
+export const setDocumentFavorite = (id: string, favorite: boolean) =>
+  api.put(`/documents/${id}/favorite`, { favorite });
+
+/** Fetched with the session token, then handed to the browser as a normal download. */
+export const downloadStoredFile = async (id: string, name: string) => {
+  const { data } = await api.get(`/documents/${id}/file`, { responseType: 'blob' });
+  const link = window.document.createElement('a');
+  link.href = URL.createObjectURL(data);
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
+export const uploadDocument = (file: File, claimId?: string) => {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('documentType', claimId ? 'CLAIM_SUPPORT' : 'OTHER');
+  if (claimId) form.append('claimId', claimId);
+  return api.post('/documents/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+};
+
+export const fetchPaymentMethods = async () =>
+  (await api.get('/payments/methods')).data.methods.map(
+    (m: { id: string; nickname: string; lastFour: string; expiryMonth: number; expiryYear: number }) => ({
+      id: m.id,
+      nickname: m.nickname,
+      lastFour: m.lastFour,
+      expires: `${m.expiryMonth}/${m.expiryYear}`,
+    })
+  );
+export const addPaymentMethod = (method: object) => api.post('/payments/methods', method);
+export const removePaymentMethod = (id: string) => api.delete(`/payments/methods/${id}`);
 
 /** Policies that can be paid or claimed against, with any unpaid statement balance. */
 export const fetchPolicyOptions = async () => {
@@ -274,7 +309,7 @@ export const fetchClientDocuments = async () => {
     claimId: doc.claimId,
     claimNumber: doc.claim?.claimNumber,
     isConfidential: false,
-    isFavorite: false,
+    isFavorite: Boolean((doc as { favorite?: boolean }).favorite),
     description: titleCase(doc.documentType),
     tags: [doc.documentType.toLowerCase()],
     downloadUrl: doc.url,

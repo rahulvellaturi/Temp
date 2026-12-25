@@ -15,7 +15,7 @@ const ForgotPasswordPage: React.FC = () => (
       schema={authSchemas.forgotPassword}
       values={{ email: '' }}
       onSubmit={({ email }) =>
-        attempt(() => api.post('/auth/forgot-password', { email }), 'Reset link sent. Check your email.', 'Could not send the link')
+        attempt(() => api.post('/auth/forgot-password', { email }), 'If that account exists, a reset link has been created.', 'Could not send the link')
       }
       submitText="Send Reset Link"
     />

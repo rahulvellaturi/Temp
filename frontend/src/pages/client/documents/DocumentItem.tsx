@@ -3,13 +3,16 @@ import { Download, Eye, FileText, Star } from 'lucide-react';
 import Button from '@/components/common/Button';
 import { day, fileSize, label } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
-import { fetchClientDocuments } from '@/services/portalService';
+import { attempt } from '@/lib/attempt';
+import { downloadStoredFile, fetchClientDocuments } from '@/services/portalService';
 
 export type ClientDocument = Awaited<ReturnType<typeof fetchClientDocuments>>[number];
 
 /** Opens the stored file, or saves the record as a PDF when no file is stored. */
 export const download = (d: ClientDocument) =>
-  d.downloadUrl.startsWith('http')
+  d.downloadUrl.startsWith('local:')
+    ? attempt(() => downloadStoredFile(d.id, d.name), 'Download started', 'Download failed')
+    : d.downloadUrl.startsWith('http')
     ? window.open(d.downloadUrl, '_blank', 'noopener,noreferrer')
     : downloadPdf(d.name.replace(/\.\w+$/, ''), 'Document record', [
         ['Name', d.name],

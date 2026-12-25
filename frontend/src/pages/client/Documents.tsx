@@ -10,7 +10,8 @@ import PageLoader from '@/components/kit/PageLoader';
 import { useList } from '@/hooks/useList';
 import { useFilter } from '@/hooks/useFilter';
 import { fileSize, Option } from '@/lib/format';
-import { fetchClientDocuments } from '@/services/portalService';
+import { attempt } from '@/lib/attempt';
+import { fetchClientDocuments, setDocumentFavorite } from '@/services/portalService';
 import DocumentItem, { ClientDocument } from './documents/DocumentItem';
 import DocumentModal from './documents/DocumentModal';
 import UploadModal from './documents/UploadModal';
@@ -36,7 +37,15 @@ const Documents: React.FC = () => {
   ]);
   const selected = items.find((d) => d.id === selectedId);
   const toggleFavorite = (id: string) =>
-    setItems((all) => all.map((d) => (d.id === id ? { ...d, isFavorite: !d.isFavorite } : d)));
+    attempt(
+      async () => {
+        const isFavorite = !items.find((d) => d.id === id)?.isFavorite;
+        await setDocumentFavorite(id, isFavorite);
+        setItems((all) => all.map((d) => (d.id === id ? { ...d, isFavorite } : d)));
+      },
+      'Favorites updated',
+      'Could not update favorites'
+    );
   const uploadButton = (
     <Button onClick={() => setUploading(true)}>
       <Upload className="mr-2 h-4 w-4" /> Upload Document
