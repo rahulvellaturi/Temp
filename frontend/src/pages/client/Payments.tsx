@@ -11,6 +11,7 @@ import PageLoader from '@/components/kit/PageLoader';
 import { useList } from '@/hooks/useList';
 import { useFilter } from '@/hooks/useFilter';
 import { day, money, options } from '@/lib/format';
+import { api } from '@/lib/api';
 import { attempt } from '@/lib/attempt';
 import { fetchClientPayments, fetchPaymentMethods, fetchPolicyOptions, removePaymentMethod } from '@/services/portalService';
 import PaymentModal, { ClientPayment, downloadReceipt } from './payments/PaymentModal';
@@ -30,6 +31,18 @@ const Payments: React.FC = () => {
   const month = new Date().toISOString().slice(0, 7);
   const paidThisMonth = items.filter((p) => p.paidDate?.startsWith(month)).reduce((sum, p) => sum + p.amount, 0);
   const due = policies.filter((p) => p.balance > 0);
+
+  // Back from Stripe: record the payment, then drop the id from the address
+  React.useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('session_id');
+    if (!id) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    attempt(async () => {
+      await api.post(`/payments/checkout/${encodeURIComponent(id)}/confirm`);
+      await Promise.all([reload(), reloadPolicies()]);
+    }, 'Payment processed', 'Payment not confirmed');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (loading) return <PageLoader />;
 

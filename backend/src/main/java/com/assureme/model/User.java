@@ -58,4 +58,7 @@ public class User {
 
     @OneToMany(mappedBy = "user")
     private List<Claim> claims = new ArrayList<>();
+
+    /** Comma-separated e-mail categories the user switched off. */
+    private String emailOptOut = "";
 }

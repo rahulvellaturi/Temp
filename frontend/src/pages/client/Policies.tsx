@@ -11,27 +11,20 @@ import { useList } from '@/hooks/useList';
 import { useFilter } from '@/hooks/useFilter';
 import { day, label, money, options } from '@/lib/format';
 import { getPolicyIcon } from '@/components/common/policyIcon';
-import { attempt } from '@/lib/attempt';
-import { api } from '@/lib/api';
+import QuoteModal from './QuoteModal';
 import { fetchClientPolicies } from '@/services/portalService';
 import PolicyModal, { ClientPolicy, downloadPolicy } from './PolicyModal';
 
-const requestQuote = () =>
-  attempt(
-    () => api.post('/policies/quote-requests', { product: 'New cover', details: 'Asked from the Policies page. Please get in touch.' }),
-    'Quote requested',
-    'Request not sent'
-  );
-
 const Policies: React.FC = () => {
   const { items, loading } = useList<ClientPolicy>(fetchClientPolicies, 'your policies');
+  const [quoting, setQuoting] = useState(false);
   const [selected, setSelected] = useState<ClientPolicy | null>(null);
   const { rows, bar } = useFilter(items, (p) => `${p.policyNumber} ${p.type} ${p.description}`, [
     { label: 'Status', options: options(['ACTIVE', 'PENDING', 'INACTIVE', 'EXPIRED', 'CANCELLED']), value: (p) => p.status },
     { label: 'Policy type', options: options(['AUTO', 'HOME', 'LIFE', 'HEALTH', 'BUSINESS']), value: (p) => p.type },
   ]);
   const quoteButton = (
-    <Button onClick={requestQuote}>
+    <Button onClick={() => setQuoting(true)}>
       <Plus className="mr-2 h-4 w-4" /> Request Quote
     </Button>
   );
@@ -84,6 +77,7 @@ const Policies: React.FC = () => {
           <EmptyState icon={Shield} title="No policies found">{items.length ? 'Try adjusting your filters.' : quoteButton}</EmptyState>
         </Card>
       )}
+      {quoting && <QuoteModal onClose={() => setQuoting(false)} />}
       {selected && <PolicyModal policy={selected} onClose={() => setSelected(null)} />}
     </div>
   );

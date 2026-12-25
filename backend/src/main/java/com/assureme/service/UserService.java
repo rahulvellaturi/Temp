@@ -147,4 +147,15 @@ public class UserService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Only a super administrator can manage administrators");
         }
     }
+
+    private static final java.util.Set<String> EMAIL_CHOICES = java.util.Set.of("ALL", "POLICY", "PAYMENT", "CLAIM");
+
+    @Transactional(readOnly = true)
+    public java.util.List<String> emailOptOut(AuthUser me) {
+        return java.util.Arrays.stream(get(me.id()).getEmailOptOut().split(",")).filter(s -> !s.isEmpty()).toList();
+    }
+
+    public void setEmailOptOut(AuthUser me, java.util.List<String> off) {
+        get(me.id()).setEmailOptOut(String.join(",", off.stream().filter(EMAIL_CHOICES::contains).distinct().toList()));
+    }
 }

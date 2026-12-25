@@ -50,4 +50,24 @@ public class PaymentController {
             @org.springframework.web.bind.annotation.PathVariable String id) {
         return payments.removeMethod(me, id);
     }
+
+    record Checkout(@jakarta.validation.constraints.NotBlank String policyId,
+            @jakarta.validation.constraints.Positive double amount) {}
+
+    @GetMapping("/config")
+    java.util.Map<String, Object> config() {
+        return payments.config();
+    }
+
+    @PostMapping("/checkout")
+    java.util.Map<String, Object> checkout(@AuthenticationPrincipal AuthUser me,
+            @jakarta.validation.Valid @RequestBody Checkout body) {
+        return payments.checkout(me, body.policyId(), body.amount());
+    }
+
+    @PostMapping("/checkout/{sessionId}/confirm")
+    java.util.Map<String, Object> confirm(@AuthenticationPrincipal AuthUser me,
+            @org.springframework.web.bind.annotation.PathVariable String sessionId) {
+        return payments.confirm(me, sessionId);
+    }
 }

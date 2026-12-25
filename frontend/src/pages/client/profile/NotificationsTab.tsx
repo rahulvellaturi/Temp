@@ -1,32 +1,31 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Card from '@/components/common/Card';
+import { api } from '@/lib/api';
+import { attempt } from '@/lib/attempt';
 
-const CHOICES = {
-  emailNotifications: 'Email notifications',
-  smsNotifications: 'SMS notifications',
-  policyUpdates: 'Policy updates',
-  paymentReminders: 'Payment reminders',
-  claimUpdates: 'Claim updates',
-  marketingEmails: 'Marketing emails',
-};
-const KEY = 'assureme-notification-choices';
-const DEFAULTS = { emailNotifications: true, policyUpdates: true, paymentReminders: true, claimUpdates: true };
+const CHOICES = { ALL: 'Email notifications', POLICY: 'Policy updates', PAYMENT: 'Payments', CLAIM: 'Claim updates' };
 
 const NotificationsTab: React.FC = () => {
-  const [on, setOn] = useState<Record<string, boolean>>(() => JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? DEFAULTS);
+  const [off, setOff] = useState<string[]>([]);
+
+  useEffect(() => {
+    api.get('/users/preferences').then((r) => setOff(r.data.emailOff)).catch(() => undefined);
+  }, []);
+
   const toggle = (name: string) => {
-    const next = { ...on, [name]: !on[name] };
-    localStorage.setItem(KEY, JSON.stringify(next));
-    setOn(next);
+    const emailOff = off.includes(name) ? off.filter((n) => n !== name) : [...off, name];
+    attempt(async () => {
+      setOff((await api.put('/users/preferences', { emailOff })).data.emailOff);
+    }, 'Preferences saved', 'Preferences not saved');
   };
 
   return (
     <Card title="Notification preferences">
-      <p className="mb-3 text-sm text-neutral-500">Saved in this browser. Email and SMS delivery is not connected yet.</p>
+      <p className="mb-3 text-sm text-neutral-500">Choose which e-mails you get. In-app notifications are always on.</p>
       {Object.entries(CHOICES).map(([name, text]) => (
         <label key={name} className="flex items-center justify-between border-b border-neutral-100 py-3">
           {text}
-          <input type="checkbox" className="h-5 w-5" checked={Boolean(on[name])} onChange={() => toggle(name)} />
+          <input type="checkbox" className="h-5 w-5" checked={!off.includes(name)} onChange={() => toggle(name)} />
         </label>
       ))}
     </Card>

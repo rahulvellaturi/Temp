@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "emailOptOut" TEXT NOT NULL DEFAULT '';

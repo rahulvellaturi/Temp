@@ -32,9 +32,11 @@ public class PasswordResetService {
     private final PasswordEncoder passwords;
     private final AppProperties props;
     private final boolean logLinks;
+    private final Mailer mailer;
 
     PasswordResetService(UserRepository users, PasswordEncoder passwords, AppProperties props,
-            @Value("${app.log-reset-links:false}") boolean logLinks) {
+            @Value("${app.log-reset-links:false}") boolean logLinks, Mailer mailer) {
+        this.mailer = mailer;
         this.users = users;
         this.passwords = passwords;
         this.props = props;
@@ -42,13 +44,18 @@ public class PasswordResetService {
     }
 
     public void request(String email) {
-        // No e-mail provider is connected yet; only local setups may read the link from the log
-        if (!logLinks) {
+        if (!mailer.enabled() && !logLinks) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Password reset e-mail is not configured");
         }
-        users.findByEmail(email.toLowerCase(Locale.ROOT)).filter(User::isActive).ifPresent(user -> log.info(
-                "Password reset link: {}/reset-password?token={}", props.frontendUrl(),
-                token(user, Instant.now().plus(Duration.ofMinutes(30)).getEpochSecond())));
+        users.findByEmail(email.toLowerCase(Locale.ROOT)).filter(User::isActive).ifPresent(user -> {
+            String link = props.frontendUrl() + "/reset-password?token="
+                    + token(user, Instant.now().plus(Duration.ofMinutes(30)).getEpochSecond());
+            if (mailer.enabled()) {
+                mailer.send(user.getEmail(), "Reset your AssureMe password", "Use this link within 30 minutes: " + link);
+            } else {
+                log.info("Password reset link: {}", link);
+            }
+        });
     }
 
     public void reset(String token, String password) {

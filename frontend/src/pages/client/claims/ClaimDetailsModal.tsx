@@ -7,6 +7,7 @@ import { day, fileSize, money } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
 import { attempt } from '@/lib/attempt';
 import { uploadDocument } from '@/services/portalService';
+import ClaimThread from '@/components/common/ClaimThread';
 
 export interface ClientClaim {
   id: string;
@@ -91,6 +92,7 @@ const ClaimDetailsModal: React.FC<{ claim: ClientClaim; onClose: () => void }> =
           ))}
         </section>
       )}
+      <ClaimThread claimId={claim.id} />
       {claim.adjusterName && <Details title="Your adjuster" pairs={adjuster} />}
       <div className="flex flex-wrap justify-end gap-3">
         {claim.adjusterPhone && (

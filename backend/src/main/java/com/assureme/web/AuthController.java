@@ -62,4 +62,15 @@ public class AuthController {
     Map<String, Object> verifyMfa(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody Requests.MfaToken body) {
         return auth.verifyMfa(me, body.token());
     }
+
+    @org.springframework.web.bind.annotation.GetMapping("/mfa")
+    java.util.Map<String, Object> mfaStatus(@AuthenticationPrincipal AuthUser me) {
+        return auth.mfaStatus(me);
+    }
+
+    @PostMapping("/mfa/disable")
+    java.util.Map<String, Object> disableMfa(@AuthenticationPrincipal AuthUser me,
+            @Valid @RequestBody Requests.MfaToken body) {
+        return auth.disableMfa(me, body.token());
+    }
 }

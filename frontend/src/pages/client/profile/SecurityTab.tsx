@@ -9,6 +9,7 @@ import { authSchemas } from '@/lib/validations';
 import { attempt } from '@/lib/attempt';
 import { label } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
+import TwoFactor from './TwoFactor';
 
 const SecurityTab: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -47,7 +48,8 @@ const SecurityTab: React.FC = () => {
           </Button>
         </div>
       ))}
-      <p className="pt-3 text-sm text-neutral-500">To delete your account or set up two-factor authentication, contact support.</p>
+      <TwoFactor />
+      <p className="pt-3 text-sm text-neutral-500">To delete your account, contact support.</p>
       {changing && (
         <FormDialog
           title="Change Password"

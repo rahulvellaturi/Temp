@@ -22,4 +22,18 @@ public class UserController {
             @Valid @RequestBody Requests.ProfileUpdate body) {
         return users.updateProfile(me, body);
     }
+
+    public record Preferences(@jakarta.validation.constraints.NotNull java.util.List<String> emailOff) {}
+
+    @org.springframework.web.bind.annotation.GetMapping("/preferences")
+    Preferences preferences(@AuthenticationPrincipal AuthUser me) {
+        return new Preferences(users.emailOptOut(me));
+    }
+
+    @org.springframework.web.bind.annotation.PutMapping("/preferences")
+    Preferences savePreferences(@AuthenticationPrincipal AuthUser me,
+            @jakarta.validation.Valid @RequestBody Preferences body) {
+        users.setEmailOptOut(me, body.emailOff());
+        return preferences(me);
+    }
 }

@@ -321,5 +321,17 @@ class ApiIntegrationTest {
                 .content("{\"token\":\"a.1.b\",\"password\":\"Password123\"}"))
                 .andExpect(status().isBadRequest());
     }
-}
 
+    @Test
+    void messagesPreferencesAndPaymentsAreApplied() throws Exception {
+        String john = login("john.doe@example.com", "client123");
+        String claimId = json.readTree(send(get("/api/claims"), john, null, 200))
+                .get("claims").get(0).get("id").asString();
+        send(post("/api/conversations/" + claimId), john, "{\"content\":\"Hello\"}", 200);
+        send(get("/api/conversations/" + claimId), login("adjuster@assureme.com", "adjuster123"), null, 200);
+        send(get("/api/conversations/" + claimId), login("client@assureme.com", "client123"), null, 404);
+        send(put("/api/users/preferences"), john, "{\"emailOff\":[\"CLAIM\",\"bogus\"]}", 200);
+        send(get("/api/auth/mfa"), john, null, 200);
+        send(get("/api/payments/config"), john, null, 200);
+    }
+}

@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class NotificationService {
     private final NotificationRepository notifications;
     private final UserRepository users;
+    private final Mailer mailer;
     private final Map<String, List<SseEmitter>> streams = new ConcurrentHashMap<>();
 
     void toUser(String userId, String type, String title, String message, String link) {
@@ -34,6 +35,10 @@ public class NotificationService {
         notification.setMessage(message);
         notification.setLink(link);
         Notification saved = notifications.saveAndFlush(notification);
+        if (mailer.enabled()) {
+            users.findById(userId).filter(u -> wantsEmail(u.getEmailOptOut(), type))
+                    .ifPresent(u -> mailer.send(u.getEmail(), title, message));
+        }
         // Never announce something that is later rolled back
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -94,5 +99,10 @@ public class NotificationService {
         } catch (IOException | IllegalStateException closed) {
             list.remove(emitter);
         }
+    }
+
+    private static boolean wantsEmail(String optOut, String type) {
+        var off = java.util.Arrays.asList(optOut.split(","));
+        return !off.contains("ALL") && !off.contains(type);
     }
 }

@@ -168,4 +168,15 @@ public class AuthService {
             throw new IllegalStateException("Could not create the QR code", e);
         }
     }
+
+    public Map<String, Object> mfaStatus(AuthUser me) {
+        return success(null, "enabled", mfaSettings.findByUserId(me.id()).map(Mfa::isEnabled).orElse(false));
+    }
+
+    /** Turning it off needs a current code, so a borrowed session alone cannot do it. */
+    public Map<String, Object> disableMfa(AuthUser me, String code) {
+        verifyMfa(me, code);
+        mfaSettings.findByUserId(me.id()).ifPresent(mfaSettings::delete);
+        return success("Two-factor authentication turned off");
+    }
 }
