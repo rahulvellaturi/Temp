@@ -1,0 +1,17 @@
+/* Styles for utils.ts */
+
+.utils {
+  @apply bg-secondary-100 text-secondary-700;
+}
+
+.utils-2 {
+  @apply bg-warning/20 text-warning;
+}
+
+.utils-3 {
+  @apply bg-destructive-100 text-destructive-700;
+}
+
+.utils-4 {
+  @apply bg-neutral-100 text-neutral-700;
+}

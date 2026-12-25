@@ -1,9 +1,10 @@
 import React from 'react';
+import './NotPublishedPage.css';
 
 const NotPublishedPage: React.FC<{ title: string }> = ({ title }) => (
-  <div className="min-h-screen flex flex-col items-center justify-center gap-2 p-6 text-center">
-    <h1 className="text-2xl font-heading font-bold text-neutral-800">{title}</h1>
-    <p className="text-neutral-600">This document has not been published yet. Please contact AssureMe for a copy.</p>
+  <div className="not-published-page-div">
+    <h1 className="not-published-page-h1">{title}</h1>
+    <p className="not-published-page-p">This document has not been published yet. Please contact AssureMe for a copy.</p>
   </div>
 );
 

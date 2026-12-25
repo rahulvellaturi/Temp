@@ -1,0 +1,21 @@
+/* Styles for FieldControl.tsx */
+
+.field-control-span {
+  @apply md:col-span-2;
+}
+
+.field-control-label {
+  @apply flex items-start gap-2 text-sm text-neutral-700;
+}
+
+.field-control-input {
+  @apply mt-1 h-4 w-4;
+}
+
+.field-control-p {
+  @apply text-sm text-red-600;
+}
+
+.field-control-textarea {
+  @apply w-full rounded-md border border-neutral-300 px-3 py-2 text-sm;
+}

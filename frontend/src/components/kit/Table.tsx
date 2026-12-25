@@ -2,6 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import { AllCommunityModule, ColDef, ModuleRegistry, themeQuartz } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import ValuesFilter from './ValuesFilter';
+import './Table.css';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -36,7 +37,7 @@ const compare = (a: string, b: string) => {
 };
 
 // Fixed row height: measuring every row is what made scrolling and paging stutter
-const defaults: ColDef = { flex: 1, minWidth: 150, cellClass: 'flex items-center leading-5' };
+const defaults: ColDef = { flex: 1, minWidth: 150, cellClass: 'table-defaults' };
 
 function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to show yet.' }: Props<T>) {
   // Pages rebuild their columns on every render; keeping one definition stops the grid redrawing and losing filters
@@ -52,7 +53,7 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
           colId: heading,
           headerName: heading,
           valueGetter: ({ data }) => textOf(cell(data as T)).trim(),
-          cellRenderer: ({ data }: { data: T }) => <div className="min-w-0">{cell(data)}</div>,
+          cellRenderer: ({ data }: { data: T }) => <div className="table-div">{cell(data)}</div>,
           comparator: compare,
           sortable: !actions,
           resizable: !actions,
@@ -67,7 +68,7 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
     [headings]
   );
 
-  if (rows.length === 0) return <div className="py-6 text-center text-neutral-500">{empty}</div>;
+  if (rows.length === 0) return <div className="table-div-2">{empty}</div>;
 
   return (
     <AgGridReact<T>

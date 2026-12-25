@@ -1,0 +1,49 @@
+/* Styles for Claims.tsx */
+
+.client-claims-plus {
+  @apply mr-2 h-4 w-4;
+}
+
+.client-claims-div {
+  @apply space-y-6;
+}
+
+.client-claims-div-2 {
+  @apply flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between;
+}
+
+.client-claims-div-3 {
+  @apply flex min-w-0 gap-3;
+}
+
+.client-claims-claims {
+  @apply h-6 w-6 shrink-0;
+}
+
+.client-claims-div-4 {
+  @apply min-w-0 space-y-1;
+}
+
+.client-claims-div-5 {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.client-claims-h3 {
+  @apply font-semibold;
+}
+
+.client-claims-p {
+  @apply text-sm text-neutral-600;
+}
+
+.client-claims-p-2 {
+  @apply break-words text-sm;
+}
+
+.client-claims-div-6 {
+  @apply flex flex-wrap gap-4 text-xs text-neutral-500;
+}
+
+.client-claims-calendar {
+  @apply mr-1 inline h-3 w-3;
+}

@@ -1,0 +1,21 @@
+/* Styles for App.tsx */
+
+.app-div {
+  @apply min-h-screen flex items-center justify-center bg-neutral-50;
+}
+
+.app-div-2 {
+  @apply text-center;
+}
+
+.app-div-3 {
+  @apply animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4;
+}
+
+.app-div-4 {
+  @apply text-lg font-medium text-neutral-700;
+}
+
+.app-div-5 {
+  @apply text-sm text-neutral-500 mt-1;
+}

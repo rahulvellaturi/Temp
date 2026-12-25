@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Car, HeartPulse, Home, PawPrint, Plane, ShieldCheck, Umbrella, Users } from 'lucide-react';
+import './Landing.css';
 
 const PRODUCTS = [
   { id: 'auto', name: 'Auto', icon: Car, base: 1680, text: 'Liability, collision, roadside help day and night.' },
@@ -32,110 +33,106 @@ const Landing: React.FC = () => {
   const monthly = (product.base * [0.8, 1, 1.3][level] * ageFactor * youngDriver) / 12;
 
   return (
-    <div className="hero-night min-h-screen overflow-x-hidden text-white">
-      <header className="landing-bar mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <span className="flex items-center gap-2 font-heading text-xl font-bold">
-          <ShieldCheck className="h-6 w-6 text-emerald-300" /> AssureMe
+    <div className="landing-div hero-night">
+      <header className="landing-header landing-bar">
+        <span className="landing-span">
+          <ShieldCheck className="landing-shield-check" /> AssureMe
         </span>
-        <div className="flex items-center gap-3 text-sm">
-          <Link to="/login" className="px-3 py-2">Sign in</Link>
-          <Link to="/register" className="btn-glow rounded-full px-4 py-2 font-semibold">Join</Link>
+        <div className="landing-div-2">
+          <Link to="/login" className="landing-link">Sign in</Link>
+          <Link to="/register" className="landing-link-2 btn-glow">Join</Link>
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:py-20">
+      <section className="landing-section">
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }}>
-          <h1 className="text-4xl font-bold leading-tight text-white sm:text-6xl">
+          <h1 className="landing-h1">
             Insurance you can <span className="shine-text">actually see.</span>
           </h1>
-          <p className="mt-5 max-w-md text-lg text-white/70">
+          <p className="landing-p">
             Your cover drawn as an orbit around your life, claims you can follow live, and a price that moves as you do.
           </p>
-          <a href="#estimate" className="btn-glow mt-8 inline-block rounded-full px-6 py-3 font-semibold">
+          <a href="#estimate" className="landing-a btn-glow">
             Price it in 10 seconds
           </a>
         </motion.div>
-        <div className="relative mx-auto aspect-square w-full max-w-md" aria-hidden="true">
-          <div className="hub-ring landing-orbit absolute inset-6 rounded-full border border-dashed border-white/25">
+        <div className="landing-div-3" aria-hidden="true">
+          <div className="landing-div-4 hub-ring landing-orbit">
             {PRODUCTS.map((p, i) => (
               <span
                 key={p.id}
-                className="absolute rounded-2xl bg-white/15 p-3 backdrop-blur"
-                style={{
-                  left: `calc(${50 + 50 * Math.cos((i / PRODUCTS.length) * 2 * Math.PI)}% - 24px)`,
-                  top: `calc(${50 + 50 * Math.sin((i / PRODUCTS.length) * 2 * Math.PI)}% - 24px)`,
-                }}
+                className="landing-span-2"
               >
-                <p.icon className="h-6 w-6" />
+                <p.icon className="landing-p-icon" />
               </span>
             ))}
           </div>
           <motion.div
             animate={{ scale: [1, 1.06, 1] }}
             transition={{ repeat: Infinity, duration: 4 }}
-            className="absolute inset-[32%] flex items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-emerald-400"
+            className="landing-motion-div"
           >
-            <ShieldCheck className="h-14 w-14" />
+            <ShieldCheck className="landing-shield-check-2" />
           </motion.div>
         </div>
       </section>
 
-      <section id="estimate" className="mx-auto max-w-6xl px-5 py-10">
-        <motion.div {...reveal} className="grid gap-8 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-10 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <h2 className="text-2xl font-bold text-white">What would it cost?</h2>
-            <div className="mt-5 flex flex-wrap gap-2">
+      <section id="estimate" className="landing-section-2">
+        <motion.div {...reveal} className="landing-motion-div-2">
+          <div className="landing-div-5">
+            <h2 className="landing-h2">What would it cost?</h2>
+            <div className="landing-div-6">
               {PRODUCTS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setProduct(p)}
                   aria-pressed={p.id === product.id}
-                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${p.id === product.id ? 'bg-white font-semibold text-slate-900' : 'bg-white/10'}`}
+                  className={`landing-button ${p.id === product.id ? 'landing-button-2' : 'landing-button-3'}`}
                 >
-                  <p.icon className="h-4 w-4" /> {p.name}
+                  <p.icon className="landing-p-icon-2" /> {p.name}
                 </button>
               ))}
             </div>
-            <label className="mt-6 block text-sm text-white/70">
-              Your age: <b className="text-white">{age}</b>
-              <input type="range" min={18} max={75} value={age} onChange={(e) => setAge(Number(e.target.value))} className="mt-2 w-full accent-emerald-400" />
+            <label className="landing-label">
+              Your age: <b className="landing-b">{age}</b>
+              <input type="range" min={18} max={75} value={age} onChange={(e) => setAge(Number(e.target.value))} className="landing-input" />
             </label>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
+            <div className="landing-div-7">
               {['Essential', 'Balanced', 'Complete'].map((name, i) => (
-                <button key={name} type="button" onClick={() => setLevel(i)} aria-pressed={level === i} className={`rounded-xl border py-3 ${level === i ? 'border-emerald-300 bg-emerald-400/20' : 'border-white/15'}`}>
+                <button key={name} type="button" onClick={() => setLevel(i)} aria-pressed={level === i} className={`landing-button-4 ${level === i ? 'landing-button-5' : 'landing-button-6'}`}>
                   {name}
                 </button>
               ))}
             </div>
           </div>
-          <div className="flex flex-col justify-center rounded-2xl bg-slate-950/50 p-6 text-center lg:col-span-2">
-            <p className="text-sm text-white/60">{product.name} from about</p>
-            <motion.p key={monthly.toFixed(0)} initial={{ scale: 0.85 }} animate={{ scale: 1 }} className="my-2 text-5xl font-bold">
+          <div className="landing-div-8">
+            <p className="landing-p-2">{product.name} from about</p>
+            <motion.p key={monthly.toFixed(0)} initial={{ scale: 0.85 }} animate={{ scale: 1 }} className="landing-motion-p">
               ${monthly.toFixed(0)}
-              <span className="text-lg font-normal text-white/60">/mo</span>
+              <span className="landing-span-3">/mo</span>
             </motion.p>
-            <p className="text-sm text-white/70">{product.text}</p>
-            <Link to="/register" className="btn-glow mt-5 rounded-full px-5 py-3 font-semibold">Get my real quote</Link>
-            <p className="mt-3 text-xs text-white/40">An illustration, not an offer. Final prices need underwriting.</p>
+            <p className="landing-p-3">{product.text}</p>
+            <Link to="/register" className="landing-link-3 btn-glow">Get my real quote</Link>
+            <p className="landing-p-4">An illustration, not an offer. Final prices need underwriting.</p>
           </div>
         </motion.div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <h2 className="text-2xl font-bold text-white">A claim, start to finish</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="landing-section-3">
+        <h2 className="landing-h2">A claim, start to finish</h2>
+        <ol className="landing-ol">
           {CLAIM_STEPS.map((step, i) => (
-            <motion.li key={step} {...reveal} transition={{ delay: i * 0.12 }} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <span className="shine-text text-4xl font-bold">{i + 1}</span>
-              <p className="mt-2 font-semibold">{step}</p>
+            <motion.li key={step} {...reveal} transition={{ delay: i * 0.12 }} className="landing-motion-li">
+              <span className="landing-span-4 shine-text">{i + 1}</span>
+              <p className="landing-p-5">{step}</p>
             </motion.li>
           ))}
         </ol>
       </section>
 
-      <footer className="border-t border-white/10 px-5 py-8 text-center text-sm text-white/50">
-        Demonstration website. <Link to="/terms" className="underline">Terms</Link> · <Link to="/privacy" className="underline">Privacy</Link>
+      <footer className="landing-footer">
+        Demonstration website. <Link to="/terms" className="landing-link-4">Terms</Link> · <Link to="/privacy" className="landing-link-4">Privacy</Link>
       </footer>
     </div>
   );

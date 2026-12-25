@@ -1,0 +1,21 @@
+/* Styles for AutoForm.tsx */
+
+.auto-form-form {
+  @apply space-y-5;
+}
+
+.auto-form-div {
+  @apply grid grid-cols-1 gap-4;
+}
+
+.auto-form-div-2 {
+  @apply md:grid-cols-2;
+}
+
+.auto-form-div-3 {
+  @apply flex flex-wrap justify-end gap-3;
+}
+
+.auto-form-button {
+  @apply w-full;
+}

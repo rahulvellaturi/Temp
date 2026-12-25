@@ -1,0 +1,57 @@
+/* Styles for Insights.tsx */
+
+.insights-p {
+  @apply text-right text-xl font-bold text-neutral-900;
+}
+
+.insights-div {
+  @apply relative;
+}
+
+.insights-div-2 {
+  @apply pointer-events-none absolute inset-0 flex flex-col items-center justify-center;
+}
+
+.insights-span {
+  @apply text-2xl font-bold text-neutral-900;
+}
+
+.insights-span-2 {
+  @apply text-xs text-neutral-500;
+}
+
+.insights-ul {
+  @apply mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs;
+}
+
+.insights-li {
+  @apply flex items-center gap-2;
+}
+
+.insights-svg {
+  @apply h-2.5 w-2.5 shrink-0 rounded-sm;
+}
+
+.insights-span-3 {
+  @apply text-neutral-600;
+}
+
+.insights-span-4 {
+  @apply ml-auto font-semibold text-neutral-900;
+}
+
+.insights-charts {
+  @apply h-80 lg:col-span-3;
+}
+
+.insights-charts-2 {
+  @apply h-80;
+}
+
+.insights-charts-3 {
+  @apply h-80 lg:col-span-2;
+}
+
+.insights-swap-grid {
+  @apply grid-cols-1 gap-6 lg:grid-cols-3;
+}

@@ -1,0 +1,29 @@
+/* Styles for StatGrid.tsx */
+
+.stat-grid-swap-grid {
+  @apply grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4;
+}
+
+.stat-grid-card {
+  @apply p-4;
+}
+
+.stat-grid-div {
+  @apply flex items-center justify-between gap-2;
+}
+
+.stat-grid-p {
+  @apply text-sm font-medium leading-tight text-neutral-600;
+}
+
+.stat-grid-icon {
+  @apply h-6 w-6 shrink-0;
+}
+
+.stat-grid-p-2 {
+  @apply truncate text-xl font-bold text-neutral-900;
+}
+
+.stat-grid-p-3 {
+  @apply line-clamp-2 text-xs text-neutral-500;
+}

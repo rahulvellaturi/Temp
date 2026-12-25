@@ -1,0 +1,5 @@
+/* Styles for policyIcon.tsx */
+
+.policy-icon-get-policy-icon {
+  @apply h-4 w-4;
+}

@@ -1,0 +1,117 @@
+/* Styles for ErrorBoundary.tsx */
+
+.error-boundary-div {
+  @apply min-h-screen flex items-center justify-center bg-neutral-50 p-4;
+}
+
+.error-boundary-card {
+  @apply max-w-lg w-full text-center;
+}
+
+.error-boundary-div-2 {
+  @apply mb-6;
+}
+
+.error-boundary-alert-triangle {
+  @apply h-16 w-16 text-red-500 mx-auto mb-4;
+}
+
+.error-boundary-h1 {
+  @apply text-2xl font-bold text-neutral-900 mb-2;
+}
+
+.error-boundary-p {
+  @apply text-neutral-600;
+}
+
+.error-boundary-p-2 {
+  @apply text-sm text-neutral-500 mt-2;
+}
+
+.error-boundary-div-3 {
+  @apply space-y-3;
+}
+
+.error-boundary-button {
+  @apply w-full;
+}
+
+.error-boundary-refresh-cw {
+  @apply h-4 w-4 mr-2;
+}
+
+.error-boundary-div-4 {
+  @apply min-h-96 flex items-center justify-center p-4;
+}
+
+.error-boundary-card-2 {
+  @apply max-w-md w-full text-center;
+}
+
+.error-boundary-alert-triangle-2 {
+  @apply h-12 w-12 text-yellow-500 mx-auto mb-4;
+}
+
+.error-boundary-h2 {
+  @apply text-xl font-semibold text-neutral-900 mb-2;
+}
+
+.error-boundary-div-5 {
+  @apply space-y-2;
+}
+
+.error-boundary-details {
+  @apply mt-4 text-left;
+}
+
+.error-boundary-summary {
+  @apply cursor-pointer text-sm font-medium;
+}
+
+.error-boundary-div-6 {
+  @apply mt-2 p-3 bg-neutral-100 rounded text-xs;
+}
+
+.error-boundary-pre {
+  @apply whitespace-pre-wrap;
+}
+
+.error-boundary-pre-2 {
+  @apply whitespace-pre-wrap mt-2 border-t pt-2;
+}
+
+.error-boundary-div-7 {
+  @apply p-4 border border-red-200 bg-red-50 rounded-md;
+}
+
+.error-boundary-div-8 {
+  @apply flex items-center;
+}
+
+.error-boundary-alert-triangle-3 {
+  @apply h-5 w-5 text-red-500 mr-2;
+}
+
+.error-boundary-h3 {
+  @apply text-sm font-medium text-red-800;
+}
+
+.error-boundary-p-3 {
+  @apply text-sm text-red-700 mt-1;
+}
+
+.error-boundary-p-4 {
+  @apply text-xs text-red-600 mt-1;
+}
+
+.error-boundary-div-9 {
+  @apply mt-3;
+}
+
+.error-boundary-button-2 {
+  @apply text-red-700 border-red-300 hover:bg-red-100;
+}
+
+.error-boundary-refresh-cw-2 {
+  @apply h-3 w-3 mr-1;
+}

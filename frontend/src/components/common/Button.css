@@ -1,0 +1,37 @@
+/* Styles for Button.tsx */
+
+.button-base-classes {
+  @apply inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+}
+
+.button-variants {
+  @apply border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700;
+}
+
+.button-variants-2 {
+  @apply hover:bg-neutral-100 text-neutral-700;
+}
+
+.button-sizes {
+  @apply h-8 px-3 text-sm;
+}
+
+.button-sizes-2 {
+  @apply h-10 px-4 text-sm;
+}
+
+.button-sizes-3 {
+  @apply h-12 px-6 text-base;
+}
+
+.button-svg {
+  @apply animate-spin -ml-1 mr-2 h-4 w-4;
+}
+
+.button-circle {
+  @apply opacity-25;
+}
+
+.button-path {
+  @apply opacity-75;
+}

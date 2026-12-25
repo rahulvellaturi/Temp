@@ -7,6 +7,7 @@ import { day, label, money } from '@/lib/format';
 import { attempt } from '@/lib/attempt';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchClientPolicies, requestPolicyChange } from '@/services/portalService';
+import './PolicyModal.css';
 
 export type ClientPolicy = Awaited<ReturnType<typeof fetchClientPolicies>>[number];
 
@@ -35,9 +36,9 @@ const PolicyModal: React.FC<{ policy: ClientPolicy; onClose: () => void }> = ({ 
       <Details key={v.vin} title="Covered vehicle" pairs={[['Make & model', `${v.make} ${v.model}`], ['Year', v.year], ['VIN', v.vin]]} />
     ))}
     {policy.property && <Details title="Property" pairs={Object.entries(policy.property).map(([k, v]) => [label(k), String(v)])} />}
-    <div className="flex flex-wrap justify-end gap-3">
+    <div className="client-policy-modal-div">
       <Button variant="outline" onClick={() => downloadPolicy(policy)}>
-        <Download className="mr-2 h-4 w-4" /> Download PDF
+        <Download className="client-policy-modal-download" /> Download PDF
       </Button>
       <Button
         onClick={() =>

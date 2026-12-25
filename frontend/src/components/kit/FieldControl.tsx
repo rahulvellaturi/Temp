@@ -3,6 +3,7 @@ import { FieldValues, UseFormRegister } from 'react-hook-form';
 import { FormField, FormInput } from '@/components/common/Form';
 import type { Option } from '@/lib/format';
 import Select from './Select';
+import './FieldControl.css';
 
 export interface Field {
   name: string;
@@ -30,7 +31,7 @@ interface Props {
 
 const FieldControl: React.FC<Props> = ({ field, values, register, error, disabled }) => {
   const { name, label, type = 'text', options = [], hint, required, wide, placeholder, autoComplete, numeric, locked } = field;
-  const span = wide ? 'md:col-span-2' : '';
+  const span = wide ? 'field-control-span' : '';
   const input = register(name, numeric || type === 'number'
     ? { setValueAs: (v) => (v === '' || v === undefined ? undefined : Number(v)) }
     : {});
@@ -38,11 +39,11 @@ const FieldControl: React.FC<Props> = ({ field, values, register, error, disable
   if (type === 'checkbox') {
     return (
       <div className={span}>
-        <label className="flex items-start gap-2 text-sm text-neutral-700">
-          <input type="checkbox" className="mt-1 h-4 w-4" disabled={disabled} {...input} />
+        <label className="field-control-label">
+          <input type="checkbox" className="field-control-input" disabled={disabled} {...input} />
           <span>{label}</span>
         </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="field-control-p">{error}</p>}
       </div>
     );
   }
@@ -53,7 +54,7 @@ const FieldControl: React.FC<Props> = ({ field, values, register, error, disable
       {type === 'select' ? (
         <Select {...shared} options={typeof options === 'function' ? options(values) : options} placeholder={placeholder ?? 'Select...'} />
       ) : type === 'textarea' ? (
-        <textarea rows={3} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm" {...shared} />
+        <textarea rows={3} className="field-control-textarea" {...shared} />
       ) : (
         <FormInput
           {...shared}

@@ -1,0 +1,25 @@
+/* Styles for AuthLayout.tsx */
+
+.auth-layout-div {
+  @apply flex min-h-screen items-center justify-center bg-neutral-50 px-4 py-10;
+}
+
+.auth-layout-div-2 {
+  @apply w-full max-w-lg space-y-6;
+}
+
+.auth-layout-div-3 {
+  @apply text-center;
+}
+
+.auth-layout-h1 {
+  @apply text-3xl font-bold text-primary;
+}
+
+.auth-layout-h2 {
+  @apply mt-4 text-2xl font-bold text-neutral-900;
+}
+
+.auth-layout-p {
+  @apply mt-2 text-sm text-neutral-600;
+}

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppDispatch, useAppSelector } from '@/hooks/useAppDispatch';
 import store from '@/store';
 import { addNotification, removeNotification } from '@/store/slices/uiSlice';
 import { X, CheckCircle, XCircle, AlertTriangle, Info } from 'lucide-react';
+import './toaster.css';
 
 // Toast item interface
 interface ToastItem {
@@ -24,6 +25,14 @@ const Toast: React.FC<{
 }> = ({ toast, onRemove }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const progress = useRef<HTMLDivElement>(null);
+
+  // The progress bar runs down for as long as the toast stays
+  useEffect(() => {
+    if (!toast.duration) return;
+    const run = progress.current?.animate?.([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], toast.duration);
+    return () => run?.cancel();
+  }, [toast.duration]);
 
   // Animation effect on mount
   useEffect(() => {
@@ -51,15 +60,15 @@ const Toast: React.FC<{
   const getIcon = () => {
     switch (toast.type) {
       case 'success':
-        return <CheckCircle className="h-5 w-5 text-green-500" />;
+        return <CheckCircle className="toaster-check-circle" />;
       case 'error':
-        return <XCircle className="h-5 w-5 text-red-500" />;
+        return <XCircle className="toaster-xcircle" />;
       case 'warning':
-        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
+        return <AlertTriangle className="toaster-alert-triangle" />;
       case 'info':
-        return <Info className="h-5 w-5 text-indigo-500" />;
+        return <Info className="toaster-info" />;
       default:
-        return <Info className="h-5 w-5 text-gray-500" />;
+        return <Info className="toaster-info-2" />;
     }
   };
 
@@ -102,13 +111,7 @@ const Toast: React.FC<{
         {/* Progress bar for timed toasts */}
         {toast.duration && toast.duration > 0 && (
           <div className="toast-progress-container">
-            <div 
-              className={`toast-progress-bar toast-progress-${toast.type}`}
-              style={{
-                animation: `toast-progress-shrink ${toast.duration}ms linear`,
-                transformOrigin: 'left',
-              }}
-            />
+            <div ref={progress} className={`toast-progress-bar toast-progress-${toast.type} toaster-div`} />
           </div>
         )}
       </div>
@@ -131,7 +134,6 @@ export function Toaster() {
       toastContainer = document.createElement('div');
       toastContainer.id = 'toast-container';
       toastContainer.className = 'toast-container';
-      toastContainer.style.pointerEvents = 'none';
       document.body.appendChild(toastContainer);
     }
     
@@ -172,7 +174,7 @@ export function Toaster() {
   }
 
   return createPortal(
-    <div className="toast-container w-[calc(100%-2rem)] max-w-sm">
+    <div className="toaster-div-2 toast-container">
     <div className="toast-list">
       {/* Clear all button when multiple toasts */}
       {toasts.length > 2 && (

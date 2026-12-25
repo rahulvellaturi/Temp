@@ -1,0 +1,13 @@
+/* Styles for Underwriting.tsx */
+
+.underwriting-span {
+  @apply font-medium;
+}
+
+.underwriting-div {
+  @apply flex gap-2;
+}
+
+.underwriting-div-2 {
+  @apply space-y-4;
+}

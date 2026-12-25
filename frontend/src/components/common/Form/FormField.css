@@ -1,0 +1,13 @@
+/* Styles for FormField.tsx */
+
+.form-field-div {
+  @apply space-y-2;
+}
+
+.form-field-p {
+  @apply text-sm text-neutral-600 -mt-1;
+}
+
+.form-field-div-2 {
+  @apply relative;
+}

@@ -1,27 +1,4 @@
-/* Table and List Component Styles */
-
-/* Base Table Styles */
-
-.table {
-  @apply min-w-full divide-y divide-neutral-200;
-}
-
-/* Table Actions */
-
-/* Table Status Indicators */
-
-/* Table Empty State */
-
-/* Table Loading State */
-
-/* Table Pagination */
-
-/* Card List Styles */
-
-/* Grid List Styles */
-
-/* List View Toggle */
-
+/* Tab strip buttons */
 .view-toggle-button {
   @apply px-3 py-2 rounded-md text-sm font-medium transition-colors;
 }
@@ -33,21 +10,3 @@
 .view-toggle-button-inactive {
   @apply text-neutral-600 hover:text-neutral-900;
 }
-
-/* Search and Filter Bar */
-
-/* Bulk Actions */
-
-/* Sort Indicators */
-
-/* Selection Controls */
-
-/* Status Pills */
-
-/* Mobile Responsive */
-
-/* Compact Table Variant */
-
-/* Striped Table Variant */
-
-/* Bordered Table Variant */

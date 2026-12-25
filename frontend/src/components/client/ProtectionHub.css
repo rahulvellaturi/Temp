@@ -1,0 +1,133 @@
+/* Styles for ProtectionHub.tsx */
+
+.protection-hub-div {
+  @apply grid gap-6 lg:grid-cols-2;
+}
+
+.protection-hub-section {
+  @apply rounded-3xl p-6 text-white;
+}
+
+.protection-hub-h2 {
+  @apply text-xl font-semibold;
+}
+
+.protection-hub-p {
+  @apply text-sm text-indigo-200;
+}
+
+.protection-hub-div-2 {
+  @apply relative mx-auto my-4 aspect-square w-full max-w-xs;
+}
+
+.protection-hub-div-3 {
+  @apply absolute inset-[10%] rounded-full border border-dashed border-indigo-300/40;
+}
+
+.protection-hub-div-4 {
+  @apply absolute inset-[30%] flex flex-col items-center justify-center rounded-full bg-white/10 backdrop-blur;
+}
+
+.protection-hub-shield-check {
+  @apply h-6 w-6 text-emerald-300;
+}
+
+.protection-hub-span {
+  @apply text-3xl font-bold;
+}
+
+.protection-hub-button {
+  @apply absolute flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-xs transition hover:scale-110;
+}
+
+.protection-hub-button-2 {
+  @apply bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-900 shadow-lg shadow-emerald-400/50;
+}
+
+.protection-hub-button-3 {
+  @apply border border-dashed border-slate-400 bg-slate-800 text-slate-300;
+}
+
+.protection-hub-button-4 {
+  @apply ring-4 ring-white/70;
+}
+
+.protection-hub-icon {
+  @apply h-5 w-5;
+}
+
+.protection-hub-p-2 {
+  @apply text-center text-sm;
+}
+
+.protection-hub-section-2 {
+  @apply rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm;
+}
+
+.protection-hub-h2-2 {
+  @apply text-xl font-semibold text-neutral-900;
+}
+
+.protection-hub-p-3 {
+  @apply text-sm text-neutral-500;
+}
+
+.protection-hub-div-5 {
+  @apply my-4 grid grid-cols-2 gap-2;
+}
+
+.protection-hub-button-5 {
+  @apply rounded-xl border p-3 text-left text-sm transition hover:-translate-y-0.5;
+}
+
+.protection-hub-button-6 {
+  @apply border-indigo-500 bg-indigo-50 font-semibold;
+}
+
+.protection-hub-button-7 {
+  @apply border-neutral-200;
+}
+
+.protection-hub-span-2 {
+  @apply block text-neutral-500;
+}
+
+.protection-hub-div-6 {
+  @apply flex h-4 overflow-hidden rounded-full bg-rose-400;
+}
+
+.protection-hub-bar {
+  @apply h-full w-full;
+}
+
+.protection-hub-bar-2 {
+  @apply fill-emerald-500 transition-all duration-700;
+}
+
+.protection-hub-div-7 {
+  @apply mt-3 flex justify-between;
+}
+
+.protection-hub-p-4 {
+  @apply text-xs text-neutral-500;
+}
+
+.protection-hub-p-5 {
+  @apply text-2xl font-bold text-emerald-600;
+}
+
+.protection-hub-div-8 {
+  @apply text-right;
+}
+
+.protection-hub-p-6 {
+  @apply text-2xl font-bold text-rose-500;
+}
+
+.protection-hub-link {
+  @apply mt-4 block rounded-xl py-2 text-center font-semibold text-white;
+}
+
+.protection-hub-p-7 {
+  @apply mt-2 text-xs text-neutral-400;
+}

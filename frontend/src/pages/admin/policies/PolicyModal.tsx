@@ -7,6 +7,7 @@ import { attempt } from '@/lib/attempt';
 import { day, label, money } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchAdminPolicies, setPolicyStatus } from '@/services/portalService';
+import './PolicyModal.css';
 
 export type AdminPolicy = Awaited<ReturnType<typeof fetchAdminPolicies>>[number];
 
@@ -49,9 +50,9 @@ const PolicyModal: React.FC<Props> = ({ policy, canEdit, onClose, onEdit, onChan
   return (
     <Dialog title={policy.policyNumber} subtitle={policy.clientName} onClose={onClose}>
       <Details pairs={pairs(policy)} />
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="policies-policy-modal-div">
         <Button variant="outline" onClick={() => downloadPdf(policy.policyNumber, 'Policy summary', pairs(policy))}>
-          <Download className="mr-2 h-4 w-4" /> Download PDF
+          <Download className="policies-policy-modal-download" /> Download PDF
         </Button>
         {canEdit && policy.status === 'ACTIVE' && (
           <Button variant="destructive" onClick={() => window.confirm('Cancel this policy?') && setStatus('CANCELLED', 'Policy cancelled')}>

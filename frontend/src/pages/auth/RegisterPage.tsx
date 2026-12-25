@@ -8,6 +8,7 @@ import AutoForm from '@/components/kit/AutoForm';
 import AuthLayout from '@/components/layout/AuthLayout';
 import PasswordStrength from './PasswordStrength';
 import { registerFields } from './fields';
+import './RegisterPage.css';
 
 const RegisterPage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -25,9 +26,9 @@ const RegisterPage: React.FC = () => {
   return (
     <AuthLayout
       title="Create your account"
-      intro={<>Already have an account? <Link to={ROUTES.LOGIN} className="font-medium text-primary">Sign in here</Link></>}
+      intro={<>Already have an account? <Link to={ROUTES.LOGIN} className="register-page-link">Sign in here</Link></>}
     >
-      {error && <div role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {error && <div role="alert" className="register-page-div">{error}</div>}
       <AutoForm
         fields={registerFields}
         schema={authSchemas.register}

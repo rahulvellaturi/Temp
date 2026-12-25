@@ -1,0 +1,5 @@
+/* Styles for Bar.tsx */
+
+.bar-svg {
+  @apply block;
+}

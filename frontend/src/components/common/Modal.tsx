@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import Button from './Button';
+import './Modal.css';
 
 interface ModalProps {
   isOpen: boolean;
@@ -45,24 +46,22 @@ const Modal: React.FC<ModalProps> = ({
 
     if (isOpen) {
       document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
     }
 
     return () => {
       document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
     };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   const sizeClasses = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    '2xl': 'max-w-2xl',
-    full: 'max-w-full mx-4'
+    sm: 'modal-size-classes',
+    md: 'modal-size-classes-2',
+    lg: 'modal-size-classes-3',
+    xl: 'modal-size-classes-4',
+    '2xl': 'modal-size-classes-5',
+    full: 'modal-size-classes-6'
   };
 
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -73,31 +72,29 @@ const Modal: React.FC<ModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+      className="modal-div backdrop"
       onClick={handleBackdropClick}
     >
-      <div className={`
-        bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto
-        ${sizeClasses[size]} ${className}
+      <div className={` modal-div-2 ${sizeClasses[size]} ${className}
       `}>
         {/* Header */}
         {(title || showCloseButton || icon) && (
-          <div className={`px-6 py-4 border-b border-neutral-200 ${headerClassName}`}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
+          <div className={`modal-div-3 ${headerClassName}`}>
+            <div className="modal-div-4">
+              <div className="modal-div-5">
                 {icon && (
-                  <div className="p-2 bg-primary/10 rounded-full text-primary">
+                  <div className="modal-div-6">
                     {icon}
                   </div>
                 )}
                 <div>
                   {title && (
-                    <h2 className="text-xl font-semibold text-neutral-900">
+                    <h2 className="modal-h2">
                       {title}
                     </h2>
                   )}
                   {subtitle && (
-                    <p className="text-sm text-neutral-600 mt-1">
+                    <p className="modal-p">
                       {subtitle}
                     </p>
                   )}
@@ -108,9 +105,9 @@ const Modal: React.FC<ModalProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={onClose}
-                  className="flex-shrink-0"
+                  className="modal-button"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="modal-x" />
                 </Button>
               )}
             </div>
@@ -118,13 +115,13 @@ const Modal: React.FC<ModalProps> = ({
         )}
 
         {/* Body */}
-        <div className={`px-6 py-4 ${bodyClassName}`}>
+        <div className={`modal-div-7 ${bodyClassName}`}>
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className={`px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-lg ${footerClassName}`}>
+          <div className={`modal-div-8 ${footerClassName}`}>
             {footer}
           </div>
         )}

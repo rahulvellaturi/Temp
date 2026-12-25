@@ -14,6 +14,7 @@ import { useList } from '@/hooks/useList';
 import { ROUTES } from '@/lib/constants';
 import { day, money } from '@/lib/format';
 import { fetchClientDashboard } from '@/services/portalService';
+import './Dashboard.css';
 
 const loadDashboard = async () => [await fetchClientDashboard()];
 
@@ -24,7 +25,7 @@ const QUICK_ACTIONS = [
 ];
 
 const more = (to: string, text: string) => (
-  <Link to={to} className="text-sm font-medium text-primary">{text} →</Link>
+  <Link to={to} className="client-dashboard-link">{text} →</Link>
 );
 
 const Dashboard: React.FC = () => {
@@ -36,12 +37,12 @@ const Dashboard: React.FC = () => {
   const { policies, claims, payments, stats } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="client-dashboard-div">
       <PageHeader title={`Welcome back, ${user?.firstName}!`} description="Here's an overview of your insurance portfolio" />
       <ProtectionHub policies={policies} />
       {stats.pendingPayments > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 p-4 text-amber-800">
-          <AlertTriangle className="h-5 w-5" />
+        <div className="client-dashboard-div-2">
+          <AlertTriangle className="client-dashboard-alert-triangle" />
           {stats.pendingPayments} payment{stats.pendingPayments > 1 ? 's are' : ' is'} waiting. Pay to keep your coverage active.
           {more(ROUTES.CLIENT.PAYMENTS, 'View payments')}
         </div>
@@ -55,34 +56,34 @@ const Dashboard: React.FC = () => {
         ]}
       />
       <IdCards policies={policies as React.ComponentProps<typeof IdCards>['policies']} holder={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="client-dashboard-div-3">
         <Card title="Active policies">
           {policies.filter((p) => p.status === 'ACTIVE').slice(0, 3).map((p) => (
-            <div key={p.id} className="border-b border-neutral-100 py-3 text-sm">
-              <div className="flex justify-between">
-                <h4 className="font-medium">{p.type} <span className="text-neutral-500">{p.policyNumber}</span></h4>
+            <div key={p.id} className="client-dashboard-div-4">
+              <div className="client-dashboard-div-5">
+                <h4 className="client-dashboard-h4">{p.type} <span className="client-dashboard-span">{p.policyNumber}</span></h4>
                 <StatusBadge status={p.status} />
               </div>
-              <p className="text-neutral-600">
+              <p className="client-dashboard-p">
                 Coverage {money(p.coverage)} • {money(p.premium)}/year • Expires {day(p.expiryDate)}
               </p>
             </div>
           ))}
-          <p className="pt-3">{more(ROUTES.CLIENT.POLICIES, 'View all policies')}</p>
+          <p className="client-dashboard-p-2">{more(ROUTES.CLIENT.POLICIES, 'View all policies')}</p>
         </Card>
         <Card title="Recent claims">
           {claims.map((c) => (
-            <div key={c.id} className="border-b border-neutral-100 py-3 text-sm">
-              <div className="flex justify-between gap-2">
-                <h4 className="font-medium">{c.type} <span className="text-neutral-500">{c.claimNumber}</span></h4>
+            <div key={c.id} className="client-dashboard-div-4">
+              <div className="client-dashboard-div-6">
+                <h4 className="client-dashboard-h4">{c.type} <span className="client-dashboard-span">{c.claimNumber}</span></h4>
                 <StatusBadge status={c.status} />
               </div>
-              <p className="break-words text-neutral-600">{c.description}</p>
-              <p className="text-neutral-500">{money(c.amount)} • {day(c.submittedDate)}</p>
+              <p className="client-dashboard-p-3">{c.description}</p>
+              <p className="client-dashboard-span">{money(c.amount)} • {day(c.submittedDate)}</p>
             </div>
           ))}
-          {claims.length === 0 && <p className="py-3 text-neutral-500">No claims filed yet.</p>}
-          <p className="pt-3">{more(ROUTES.CLIENT.CLAIMS, 'File or track a claim')}</p>
+          {claims.length === 0 && <p className="client-dashboard-p-4">No claims filed yet.</p>}
+          <p className="client-dashboard-p-2">{more(ROUTES.CLIENT.CLAIMS, 'File or track a claim')}</p>
         </Card>
       </div>
       <Card title="Recent payments">
@@ -97,14 +98,14 @@ const Dashboard: React.FC = () => {
             ['Status', (p) => <StatusBadge status={p.status} />],
           ]}
         />
-        <p className="pt-3">{more(ROUTES.CLIENT.PAYMENTS, 'View all payments')}</p>
+        <p className="client-dashboard-p-2">{more(ROUTES.CLIENT.PAYMENTS, 'View all payments')}</p>
       </Card>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="client-dashboard-div-7">
         {QUICK_ACTIONS.map(({ to, icon: Icon, title, note }) => (
-          <Link key={title} to={to} className="rounded-lg border border-neutral-200 p-4 hover:border-primary">
-            <Icon className="mb-2 h-6 w-6 text-primary" />
-            <h4 className="font-medium">{title}</h4>
-            <p className="text-sm text-neutral-600">{note}</p>
+          <Link key={title} to={to} className="client-dashboard-link-2 panel">
+            <Icon className="client-dashboard-icon" />
+            <h4 className="client-dashboard-h4">{title}</h4>
+            <p className="client-dashboard-p-5">{note}</p>
           </Link>
         ))}
       </div>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Field } from '@/components/kit/AutoForm';
 import { US_STATES } from '@/lib/format';
+import './fields.css';
 
 export const registerFields: Field[] = [
   { name: 'firstName', label: 'First name', required: true },
@@ -20,8 +21,8 @@ export const registerFields: Field[] = [
     wide: true,
     label: (
       <>
-        I agree to the <Link to="/terms" target="_blank" className="text-primary">Terms of Service</Link> and{' '}
-        <Link to="/privacy" target="_blank" className="text-primary">Privacy Policy</Link> *
+        I agree to the <Link to="/terms" target="_blank" className="fields-link">Terms of Service</Link> and{' '}
+        <Link to="/privacy" target="_blank" className="fields-link">Privacy Policy</Link> *
       </>
     ),
   },

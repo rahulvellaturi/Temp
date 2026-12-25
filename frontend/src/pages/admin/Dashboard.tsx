@@ -16,6 +16,7 @@ import { canManage, canOpen, canSell } from '@/lib/permissions';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchAdminDashboard } from '@/services/portalService';
 import Meter from './Meter';
+import './Dashboard.css';
 
 const loadDashboard = async () => [await fetchAdminDashboard()];
 
@@ -43,14 +44,14 @@ const AdminDashboard: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="admin-dashboard-div">
       <PageHeader
         title={`Welcome back, ${user?.firstName || 'Admin'}!`}
         description="Monitor your insurance business operations and analytics"
         actions={
-          <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={reload}><RefreshCw className="mr-2 h-4 w-4" /> Refresh</Button>
-            <Button onClick={() => downloadReport(data)}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>
+          <div className="admin-dashboard-div-2">
+            <Button variant="outline" onClick={reload}><RefreshCw className="admin-dashboard-refresh-cw" /> Refresh</Button>
+            <Button onClick={() => downloadReport(data)}><Download className="admin-dashboard-refresh-cw" /> Export PDF</Button>
           </div>
         }
       />
@@ -62,34 +63,34 @@ const AdminDashboard: React.FC = () => {
           { label: 'Monthly revenue', value: money(stats.monthlyRevenue), icon: DollarSign, color: 'text-purple-500', note: 'Completed payments' },
         ]}
       />
-      <p className="text-sm text-neutral-500">Drag a card onto another to swap their places.</p>
+      <p className="admin-dashboard-p">Drag a card onto another to swap their places.</p>
       <Insights
         cards={[
           { id: 'user-activity', size: 'h-44', content: (
         <Card title="User activity">
-          <Meter label="Active users" value={stats.activeUsers} percent={activeShare} color="stroke-teal-600" note={`${stats.totalUsers - stats.activeUsers} inactive`} />
+          <Meter label="Active users" value={stats.activeUsers} percent={activeShare} color="dashboard-meter-teal" note={`${stats.totalUsers - stats.activeUsers} inactive`} />
         </Card>
           ) },
           { id: 'claim-resolution', size: 'h-44', content: (
         <Card title="Claim resolution">
-          <Meter label="Resolution rate" value={`${stats.totalClaims} claims`} percent={stats.claimResolutionRate} color="stroke-indigo-600" note="filed in total" />
+          <Meter label="Resolution rate" value={`${stats.totalClaims} claims`} percent={stats.claimResolutionRate} color="dashboard-meter-indigo" note="filed in total" />
         </Card>
           ) },
           { id: 'revenue-totals', size: 'h-44', content: (
         <Card title="Revenue">
-          <p className="text-sm">Total: <strong>{money(stats.totalRevenue)}</strong></p>
-          <p className="text-sm">This month: <strong>{money(stats.monthlyRevenue)}</strong></p>
-          <p className="text-sm">Average per policy: <strong>{money(stats.totalRevenue / (stats.totalPolicies || 1))}</strong></p>
+          <p className="admin-dashboard-p-2">Total: <strong>{money(stats.totalRevenue)}</strong></p>
+          <p className="admin-dashboard-p-2">This month: <strong>{money(stats.monthlyRevenue)}</strong></p>
+          <p className="admin-dashboard-p-2">Average per policy: <strong>{money(stats.totalRevenue / (stats.totalPolicies || 1))}</strong></p>
         </Card>
           ) },
         ]}
       />
       <Card title="Quick actions">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="admin-dashboard-div-3">
           {quickActions.filter((a) => a.allowed).map(({ title, icon: Icon, run }) => (
-            <button key={title} onClick={run} className="rounded-lg border-2 border-dashed border-neutral-200 p-4 text-left hover:border-primary">
-              <Icon className="mb-2 h-6 w-6 text-primary" />
-              <span className="font-medium">{title}</span>
+            <button key={title} onClick={run} className="admin-dashboard-button">
+              <Icon className="admin-dashboard-icon" />
+              <span className="admin-dashboard-span">{title}</span>
             </button>
           ))}
         </div>

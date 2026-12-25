@@ -1,0 +1,5 @@
+/* Styles for Dialog.tsx */
+
+.dialog-div {
+  @apply space-y-6;
+}

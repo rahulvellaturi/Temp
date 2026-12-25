@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
+import './IdCards.css';
 
 interface CardPolicy {
   id: string;
@@ -14,10 +15,10 @@ interface CardPolicy {
 }
 
 const SKINS: Record<string, string> = {
-  AUTO: 'from-indigo-600 to-sky-500',
-  HOME: 'from-emerald-600 to-teal-400',
-  LIFE: 'from-rose-600 to-orange-400',
-  HEALTH: 'from-violet-600 to-fuchsia-500',
+  AUTO: 'id-cards-skins',
+  HOME: 'id-cards-skins-2',
+  LIFE: 'id-cards-skins-3',
+  HEALTH: 'id-cards-skins-4',
 };
 const money = (v: number) => `$${v.toLocaleString()}`;
 
@@ -29,36 +30,36 @@ const IdCards: React.FC<{ policies: CardPolicy[]; holder: string }> = ({ policie
 
   return (
     <section>
-      <h3 className="mb-3 text-lg font-semibold text-neutral-900">Your digital ID cards</h3>
-      <div className="flex snap-x gap-4 overflow-x-auto pb-3">
+      <h3 className="id-cards-h3">Your digital ID cards</h3>
+      <div className="id-cards-div">
         {current.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => setFlipped(flipped === p.id ? null : p.id)}
-            className="h-44 w-72 shrink-0 snap-start text-left [perspective:1000px]"
+            className="id-cards-button"
             aria-label={`ID card ${p.policyNumber}`}
           >
             <motion.div
               animate={{ rotateY: flipped === p.id ? 180 : 0 }}
               transition={{ duration: 0.6 }}
-              className="relative h-full w-full [transform-style:preserve-3d]"
+              className="id-cards-motion-div"
             >
-              <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br p-4 text-white shadow-lg [backface-visibility:hidden] ${SKINS[p.type.split(' ')[0].toUpperCase()] ?? 'from-slate-700 to-slate-500'}`}>
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1 font-bold"><ShieldCheck className="h-4 w-4" /> AssureMe</span>
-                  <span className="text-xs uppercase tracking-widest">{p.type}</span>
+              <div className={`id-cards-div-2 ${SKINS[p.type.split(' ')[0].toUpperCase()] ?? 'id-cards-div-3'}`}>
+                <div className="id-cards-div-4">
+                  <span className="id-cards-span"><ShieldCheck className="id-cards-shield-check" /> AssureMe</span>
+                  <span className="id-cards-span-2">{p.type}</span>
                 </div>
-                <p className="mt-6 font-mono text-lg tracking-wider">{p.policyNumber}</p>
-                <p className="mt-3 text-sm font-semibold">{holder}</p>
-                <p className="text-xs text-white/80">Valid to {new Date(p.endDate).toLocaleDateString()}</p>
+                <p className="id-cards-p">{p.policyNumber}</p>
+                <p className="id-cards-p-2">{holder}</p>
+                <p className="id-cards-p-3">Valid to {new Date(p.endDate).toLocaleDateString()}</p>
               </div>
-              <div className="absolute inset-0 rounded-2xl bg-slate-900 p-4 text-white shadow-lg [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                <p className="text-sm font-semibold">{p.description}</p>
-                <p className="mt-4 text-xs text-white/60">Coverage limit</p>
-                <p className="font-bold">{money(p.coverage)}</p>
-                <p className="mt-2 text-xs text-white/60">Deductible</p>
-                <p className="font-bold">{money(p.deductible)}</p>
+              <div className="id-cards-div-5">
+                <p className="id-cards-p-4">{p.description}</p>
+                <p className="id-cards-p-5">Coverage limit</p>
+                <p className="id-cards-p-6">{money(p.coverage)}</p>
+                <p className="id-cards-p-7">Deductible</p>
+                <p className="id-cards-p-6">{money(p.deductible)}</p>
               </div>
             </motion.div>
           </button>

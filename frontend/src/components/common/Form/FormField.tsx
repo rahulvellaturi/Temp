@@ -2,6 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import FormLabel from './FormLabel';
 import FormError from './FormError';
+import './FormField.css';
 
 export interface FormFieldProps {
   children: React.ReactNode;
@@ -29,7 +30,7 @@ const FormField: React.FC<FormFieldProps> = ({
   htmlFor,
 }) => {
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn('form-field-div', className)}>
       {label && (
         <FormLabel
           htmlFor={htmlFor}
@@ -42,12 +43,12 @@ const FormField: React.FC<FormFieldProps> = ({
       )}
       
       {description && (
-        <p className="text-sm text-neutral-600 -mt-1">
+        <p className="form-field-p">
           {description}
         </p>
       )}
       
-      <div className="relative">
+      <div className="form-field-div-2">
         {children}
       </div>
       

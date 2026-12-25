@@ -8,6 +8,7 @@ import Table, { Column } from '@/components/kit/Table';
 import { toast } from '@/components/ui/toaster';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { canUnderwrite } from '@/lib/permissions';
+import './Underwriting.css';
 
 interface ChangeRequest {
   id: string;
@@ -44,7 +45,7 @@ const Underwriting: React.FC = () => {
   };
 
   const columns: Column<ChangeRequest>[] = [
-    ['Request', (r) => <span className="font-medium">{r.requestType}</span>],
+    ['Request', (r) => <span className="underwriting-span">{r.requestType}</span>],
     ['Policy', (r) => r.policy?.policyNumber],
     ['Client', (r) => `${r.user?.firstName ?? ''} ${r.user?.lastName ?? ''}`],
     ['Submitted', (r) => new Date(r.submittedAt).toLocaleDateString()],
@@ -52,7 +53,7 @@ const Underwriting: React.FC = () => {
   ];
   if (canUnderwrite(role)) {
     columns.push(['Actions', (r) => r.status === 'PENDING' && (
-      <div className="flex gap-2">
+      <div className="underwriting-div">
         <Button size="sm" onClick={() => decide(r.id, 'APPROVED')}>Approve</Button>
         <Button size="sm" variant="outline" onClick={() => decide(r.id, 'REJECTED')}>Reject</Button>
       </div>
@@ -60,7 +61,7 @@ const Underwriting: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="underwriting-div-2">
       <PageHeader title="Underwriting" description="Policy change requests from clients" />
       <Card>
         <Table rows={requests} empty="No requests to review." columns={columns} />

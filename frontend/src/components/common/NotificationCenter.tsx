@@ -7,6 +7,7 @@ import { ENV } from '@/lib/constants';
 import { toast } from '@/components/ui/toaster';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { canOpen } from '@/lib/permissions';
+import './NotificationCenter.css';
 
 interface Notice {
   id: string;
@@ -105,21 +106,21 @@ const NotificationCenter: React.FC = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="notification-center-div">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="relative rounded-full border border-neutral-200 bg-white p-2.5"
+        className="notification-center-button"
         aria-label={`Notifications, ${unread} unread`}
         aria-expanded={open}
       >
-        <Bell className="h-5 w-5 text-neutral-700" />
+        <Bell className="notification-center-bell" />
         {unread > 0 && (
           <motion.span
             key={unread}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className="absolute -right-1 -top-1 min-w-5 rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white"
+            className="notification-center-motion-span"
           >
             {unread}
           </motion.span>
@@ -131,33 +132,33 @@ const NotificationCenter: React.FC = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="fixed inset-x-3 top-16 z-40 overflow-hidden rounded-2xl border bg-white shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96"
+            className="notification-center-motion-div"
           >
-            <div className="flex items-center justify-between border-b px-4 py-3">
-              <p className="flex items-center gap-2 font-semibold text-neutral-800">
+            <div className="notification-center-div-2">
+              <p className="notification-center-p">
                 Notifications
-                <span className={`h-2 w-2 rounded-full ${live ? 'bg-emerald-500' : 'bg-neutral-300'}`} />
-                <span className="text-xs font-normal text-neutral-500">{live ? 'Live' : 'Reconnecting'}</span>
+                <span className={`notification-center-span ${live ? 'notification-center-span-2' : 'notification-center-span-3'}`} />
+                <span className="notification-center-span-4">{live ? 'Live' : 'Reconnecting'}</span>
               </p>
-              <button type="button" className="text-xs text-primary" onClick={markAllRead}>
+              <button type="button" className="notification-center-button-2" onClick={markAllRead}>
                 Mark all read
               </button>
             </div>
-            <ul className="max-h-[60vh] overflow-y-auto">
-              {items.length === 0 && <li className="p-6 text-center text-sm text-neutral-500">Nothing yet.</li>}
+            <ul className="notification-center-ul">
+              {items.length === 0 && <li className="notification-center-li">Nothing yet.</li>}
               {items.map((n) => (
                 <li key={n.id}>
                   <button
                     type="button"
-                    className={`w-full border-b px-4 py-3 text-left hover:bg-neutral-50 ${n.read ? '' : 'bg-indigo-50'}`}
+                    className={`notification-center-button-3 ${n.read ? '' : 'notification-center-button-4'}`}
                     onClick={() => {
                       setOpen(false);
                       if (n.link) navigate(destination(n, role));
                     }}
                   >
-                    <p className="text-sm font-medium text-neutral-800">{n.title}</p>
-                    <p className="text-sm text-neutral-600">{n.message}</p>
-                    <p className="mt-1 text-xs text-neutral-400">{ago(n.createdAt)}</p>
+                    <p className="notification-center-p-2">{n.title}</p>
+                    <p className="notification-center-p-3">{n.message}</p>
+                    <p className="notification-center-p-4">{ago(n.createdAt)}</p>
                   </button>
                 </li>
               ))}

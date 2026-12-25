@@ -1,0 +1,25 @@
+/* Styles for Claims.tsx */
+
+.admin-claims-div {
+  @apply space-y-6;
+}
+
+.admin-claims-download {
+  @apply mr-2 h-4 w-4;
+}
+
+.admin-claims-span {
+  @apply font-medium;
+}
+
+.admin-claims-p {
+  @apply line-clamp-2;
+}
+
+.admin-claims-div-2 {
+  @apply flex gap-1;
+}
+
+.admin-claims-eye {
+  @apply h-4 w-4;
+}

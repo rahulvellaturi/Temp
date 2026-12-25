@@ -1,0 +1,5 @@
+/* Styles for fields.tsx */
+
+.fields-link {
+  @apply text-primary;
+}

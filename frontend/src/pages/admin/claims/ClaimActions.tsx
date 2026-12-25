@@ -5,6 +5,7 @@ import { attempt } from '@/lib/attempt';
 import { ENV } from '@/lib/constants';
 import { setClaimStatus } from '@/services/portalService';
 import type { Claim, ClaimStatus } from '@/types';
+import './ClaimActions.css';
 
 type Move = [status: ClaimStatus, text: string, variant: 'primary' | 'outline' | 'destructive'];
 
@@ -48,7 +49,7 @@ const ClaimActions: React.FC<Props> = ({ claim, onChanged, compact }) => {
         const Icon = ICONS[status]!;
         return (
           <Button key={status} size="sm" variant={variant} disabled={busy} aria-label={text} title={text} onClick={() => move([status, text, variant])}>
-            {compact ? <Icon className="h-4 w-4" /> : text}
+            {compact ? <Icon className="claim-actions-icon" /> : text}
           </Button>
         );
       })}

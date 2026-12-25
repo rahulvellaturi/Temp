@@ -1,0 +1,45 @@
+/* Styles for ClaimDetailsModal.tsx */
+
+.claim-details-modal-h3 {
+  @apply mb-3 text-lg font-medium;
+}
+
+.claim-details-modal-div {
+  @apply mb-3 flex gap-3;
+}
+
+.claim-details-modal-icon {
+  @apply h-5 w-5 shrink-0;
+}
+
+.claim-details-modal-icon-2 {
+  @apply text-green-500;
+}
+
+.claim-details-modal-icon-3 {
+  @apply text-yellow-500;
+}
+
+.claim-details-modal-h4 {
+  @apply font-medium;
+}
+
+.claim-details-modal-p {
+  @apply text-sm text-neutral-600;
+}
+
+.claim-details-modal-p-2 {
+  @apply flex items-center gap-2 text-sm;
+}
+
+.claim-details-modal-file-text {
+  @apply h-4 w-4;
+}
+
+.claim-details-modal-div-2 {
+  @apply flex flex-wrap justify-end gap-3;
+}
+
+.claim-details-modal-phone {
+  @apply mr-2 h-4 w-4;
+}

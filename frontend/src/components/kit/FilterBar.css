@@ -1,0 +1,25 @@
+/* Styles for FilterBar.tsx */
+
+.filter-bar-card {
+  @apply p-4 sm:p-6;
+}
+
+.filter-bar-div {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-4;
+}
+
+.filter-bar-search {
+  @apply h-4 w-4;
+}
+
+.filter-bar-div-2 {
+  @apply flex items-end;
+}
+
+.filter-bar-button {
+  @apply w-full;
+}
+
+.filter-bar-filter {
+  @apply mr-2 h-4 w-4;
+}

@@ -14,6 +14,7 @@ import { fetchClientDocuments } from '@/services/portalService';
 import DocumentItem, { ClientDocument } from './documents/DocumentItem';
 import DocumentModal from './documents/DocumentModal';
 import UploadModal from './documents/UploadModal';
+import './Documents.css';
 
 const TYPES: Option[] = [
   ['POLICY', 'Policy documents'],
@@ -39,19 +40,19 @@ const Documents: React.FC = () => {
     setItems((all) => all.map((d) => (d.id === id ? { ...d, isFavorite: !d.isFavorite } : d)));
   const uploadButton = (
     <Button onClick={() => setUploading(true)}>
-      <Upload className="mr-2 h-4 w-4" /> Upload Document
+      <Upload className="documents-upload" /> Upload Document
     </Button>
   );
 
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="documents-div">
       <PageHeader
         title="Document Center"
         description="Access and manage your insurance documents"
         actions={
-          <div className="flex flex-wrap gap-3">
+          <div className="documents-div-2">
             <Button variant="outline" onClick={() => setGrid(!grid)}>{grid ? 'List View' : 'Grid View'}</Button>
             {uploadButton}
           </div>
@@ -65,17 +66,17 @@ const Documents: React.FC = () => {
           { label: 'Total size', value: fileSize(items.reduce((sum, d) => sum + d.fileSize, 0)), icon: Archive },
         ]}
       />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="documents-div-3">
         {TYPES.map(([type, name]) => (
-          <button key={type} onClick={() => bar.choose('Type', type)} className="rounded-lg border border-neutral-200 p-3 text-left hover:border-primary">
-            <span className="block text-sm font-medium">{name}</span>
-            <span className="text-2xl font-bold">{items.filter((d) => d.type === type).length}</span>
+          <button key={type} onClick={() => bar.choose('Type', type)} className="documents-button panel">
+            <span className="documents-span">{name}</span>
+            <span className="documents-span-2">{items.filter((d) => d.type === type).length}</span>
           </button>
         ))}
       </div>
       <FilterBar {...bar} placeholder="Name, description, tags..." />
       <Card title={`Documents (${rows.length})`}>
-        <div className={grid ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-3'}>
+        <div className={grid ? 'documents-div-4' : 'documents-div-5'}>
           {rows.map((document) => (
             <DocumentItem key={document.id} document={document} onOpen={() => setSelectedId(document.id)} />
           ))}

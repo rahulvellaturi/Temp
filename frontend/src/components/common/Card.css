@@ -1,0 +1,21 @@
+/* Styles for Card.tsx */
+
+.card-div {
+  @apply p-6;
+}
+
+.card-div-2 {
+  @apply cursor-pointer hover:shadow-md transition-shadow;
+}
+
+.card-div-3 {
+  @apply mb-4;
+}
+
+.card-h3 {
+  @apply text-lg font-medium text-neutral-800;
+}
+
+.card-p {
+  @apply text-neutral-600 text-sm mt-1;
+}

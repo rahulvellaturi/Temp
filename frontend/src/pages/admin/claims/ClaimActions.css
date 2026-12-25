@@ -1,0 +1,5 @@
+/* Styles for ClaimActions.tsx */
+
+.claim-actions-icon {
+  @apply h-4 w-4;
+}

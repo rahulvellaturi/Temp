@@ -1,0 +1,61 @@
+/* Styles for Policies.tsx */
+
+.client-policies-plus {
+  @apply mr-2 h-4 w-4;
+}
+
+.client-policies-div {
+  @apply space-y-6;
+}
+
+.client-policies-div-2 {
+  @apply grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3;
+}
+
+.client-policies-div-3 {
+  @apply mb-4 flex items-start justify-between gap-2;
+}
+
+.client-policies-div-4 {
+  @apply flex gap-3;
+}
+
+.client-policies-policies {
+  @apply h-6 w-6 text-primary;
+}
+
+.client-policies-h3 {
+  @apply font-semibold;
+}
+
+.client-policies-p {
+  @apply text-sm text-neutral-600;
+}
+
+.client-policies-dl {
+  @apply mb-4 space-y-1 text-sm;
+}
+
+.client-policies-div-5 {
+  @apply flex justify-between;
+}
+
+.client-policies-dt {
+  @apply text-neutral-600;
+}
+
+.client-policies-dd {
+  @apply font-medium;
+}
+
+.client-policies-div-6 {
+  @apply flex gap-2;
+}
+
+.client-policies-button {
+  @apply flex-1;
+}
+
+.client-policies-download {
+  @apply h-4 w-4;
+}

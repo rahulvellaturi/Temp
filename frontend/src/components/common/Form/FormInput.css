@@ -1,0 +1,77 @@
+/* Styles for FormInput.tsx */
+
+.form-input-size-classes {
+  @apply h-8 px-3 text-sm;
+}
+
+.form-input-size-classes-2 {
+  @apply h-10 px-4 text-sm;
+}
+
+.form-input-size-classes-3 {
+  @apply h-12 px-4 text-base;
+}
+
+.form-input-base-classes {
+  @apply flex w-full rounded-md border bg-white transition-colors;
+}
+
+.form-input-base-classes-2 {
+  @apply file:border-0 file:bg-transparent file:text-sm file:font-medium;
+}
+
+.form-input-base-classes-3 {
+  @apply placeholder:text-neutral-500;
+}
+
+.form-input-base-classes-4 {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+}
+
+.form-input-base-classes-5 {
+  @apply disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.form-input-base-classes-6 {
+  @apply border-neutral-300 focus-visible:ring-primary;
+}
+
+.form-input-base-classes-7 {
+  @apply border-red-500 focus-visible:ring-red-500;
+}
+
+.form-input-base-classes-8 {
+  @apply pl-10;
+}
+
+.form-input-base-classes-9 {
+  @apply pr-10;
+}
+
+.form-input-div {
+  @apply relative;
+}
+
+.form-input-div-2 {
+  @apply absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500;
+}
+
+.form-input-search {
+  @apply h-4 w-4;
+}
+
+.form-input-div-3 {
+  @apply absolute right-3 top-1/2 -translate-y-1/2 flex items-center space-x-1;
+}
+
+.form-input-div-4 {
+  @apply animate-spin rounded-full h-4 w-4 border-2 border-neutral-300 border-t-primary;
+}
+
+.form-input-button {
+  @apply text-neutral-500 hover:text-neutral-700 transition-colors;
+}
+
+.form-input-div-5 {
+  @apply text-neutral-500;
+}

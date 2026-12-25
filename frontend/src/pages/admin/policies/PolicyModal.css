@@ -1,0 +1,9 @@
+/* Styles for PolicyModal.tsx */
+
+.policies-policy-modal-div {
+  @apply flex flex-wrap justify-end gap-3;
+}
+
+.policies-policy-modal-download {
+  @apply mr-2 h-4 w-4;
+}

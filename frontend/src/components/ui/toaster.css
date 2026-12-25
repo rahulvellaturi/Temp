@@ -1,0 +1,29 @@
+/* Styles for toaster.tsx */
+
+.toaster-check-circle {
+  @apply h-5 w-5 text-green-500;
+}
+
+.toaster-xcircle {
+  @apply h-5 w-5 text-red-500;
+}
+
+.toaster-alert-triangle {
+  @apply h-5 w-5 text-yellow-500;
+}
+
+.toaster-info {
+  @apply h-5 w-5 text-indigo-500;
+}
+
+.toaster-info-2 {
+  @apply h-5 w-5 text-gray-500;
+}
+
+.toaster-div {
+  @apply origin-left;
+}
+
+.toaster-div-2 {
+  @apply w-[calc(100%-2rem)] max-w-sm;
+}

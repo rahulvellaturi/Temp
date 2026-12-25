@@ -18,6 +18,7 @@ import { downloadPdf } from '@/lib/pdf';
 import { fetchAdminPolicies } from '@/services/portalService';
 import PolicyModal, { AdminPolicy } from './policies/PolicyModal';
 import PolicyFormModal from './policies/PolicyFormModal';
+import './Policies.css';
 
 const exportPolicies = (policies: AdminPolicy[]) =>
   downloadPdf(
@@ -43,15 +44,15 @@ const AdminPolicies: React.FC = () => {
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="admin-policies-div">
       <PageHeader
         title="Policy Management"
         description="Manage insurance policies across the business"
         actions={
-          <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={reload}><RefreshCw className="mr-2 h-4 w-4" /> Refresh</Button>
-            <Button variant="outline" onClick={() => exportPolicies(rows)}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>
-            {canSell(role) && <Button onClick={() => setEditing({})}><Plus className="mr-2 h-4 w-4" /> Create Policy</Button>}
+          <div className="admin-policies-div-2">
+            <Button variant="outline" onClick={reload}><RefreshCw className="admin-policies-refresh-cw" /> Refresh</Button>
+            <Button variant="outline" onClick={() => exportPolicies(rows)}><Download className="admin-policies-refresh-cw" /> Export PDF</Button>
+            {canSell(role) && <Button onClick={() => setEditing({})}><Plus className="admin-policies-refresh-cw" /> Create Policy</Button>}
           </div>
         }
       />
@@ -69,17 +70,17 @@ const AdminPolicies: React.FC = () => {
           rows={rows}
           empty="No policies match these filters."
           columns={[
-            ['Policy', (p) => <><p className="font-medium">{p.policyNumber}</p><p className="text-neutral-500">{p.description}</p></>],
-            ['Client', (p) => <><p>{p.clientName}</p><p className="text-neutral-500">{p.clientEmail}</p></>],
+            ['Policy', (p) => <><p className="admin-policies-p">{p.policyNumber}</p><p className="admin-policies-p-2">{p.description}</p></>],
+            ['Client', (p) => <><p>{p.clientName}</p><p className="admin-policies-p-2">{p.clientEmail}</p></>],
             ['Type', (p) => label(p.type)],
             ['Status', (p) => <StatusBadge status={p.status} />],
             ['Premium', (p) => money(p.premium)],
             ['Coverage', (p) => money(p.coverage)],
             ['Renewal', (p) => day(p.renewalDate)],
             ['Actions', (p) => (
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" aria-label="View" onClick={() => setViewing(p)}><Eye className="h-4 w-4" /></Button>
-                {canUnderwrite(role) && <Button variant="outline" size="sm" aria-label="Edit" onClick={() => setEditing(p)}><Edit className="h-4 w-4" /></Button>}
+              <div className="admin-policies-div-3">
+                <Button variant="outline" size="sm" aria-label="View" onClick={() => setViewing(p)}><Eye className="admin-policies-eye" /></Button>
+                {canUnderwrite(role) && <Button variant="outline" size="sm" aria-label="Edit" onClick={() => setEditing(p)}><Edit className="admin-policies-eye" /></Button>}
               </div>
             )],
           ]}

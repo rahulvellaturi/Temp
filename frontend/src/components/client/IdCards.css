@@ -1,0 +1,89 @@
+/* Styles for IdCards.tsx */
+
+.id-cards-skins {
+  @apply from-indigo-600 to-sky-500;
+}
+
+.id-cards-skins-2 {
+  @apply from-emerald-600 to-teal-400;
+}
+
+.id-cards-skins-3 {
+  @apply from-rose-600 to-orange-400;
+}
+
+.id-cards-skins-4 {
+  @apply from-violet-600 to-fuchsia-500;
+}
+
+.id-cards-h3 {
+  @apply mb-3 text-lg font-semibold text-neutral-900;
+}
+
+.id-cards-div {
+  @apply flex snap-x gap-4 overflow-x-auto pb-3;
+}
+
+.id-cards-button {
+  @apply h-44 w-72 shrink-0 snap-start text-left [perspective:1000px];
+}
+
+.id-cards-motion-div {
+  @apply relative h-full w-full [transform-style:preserve-3d];
+}
+
+.id-cards-div-2 {
+  @apply absolute inset-0 rounded-2xl bg-gradient-to-br p-4 text-white shadow-lg [backface-visibility:hidden];
+}
+
+.id-cards-div-3 {
+  @apply from-slate-700 to-slate-500;
+}
+
+.id-cards-div-4 {
+  @apply flex items-center justify-between;
+}
+
+.id-cards-span {
+  @apply flex items-center gap-1 font-bold;
+}
+
+.id-cards-shield-check {
+  @apply h-4 w-4;
+}
+
+.id-cards-span-2 {
+  @apply text-xs uppercase tracking-widest;
+}
+
+.id-cards-p {
+  @apply mt-6 font-mono text-lg tracking-wider;
+}
+
+.id-cards-p-2 {
+  @apply mt-3 text-sm font-semibold;
+}
+
+.id-cards-p-3 {
+  @apply text-xs text-white/80;
+}
+
+.id-cards-div-5 {
+  @apply absolute inset-0 rounded-2xl bg-slate-900 p-4 text-white shadow-lg [backface-visibility:hidden] [transform:rotateY(180deg)];
+}
+
+.id-cards-p-4 {
+  @apply text-sm font-semibold;
+}
+
+.id-cards-p-5 {
+  @apply mt-4 text-xs text-white/60;
+}
+
+.id-cards-p-6 {
+  @apply font-bold;
+}
+
+.id-cards-p-7 {
+  @apply mt-2 text-xs text-white/60;
+}

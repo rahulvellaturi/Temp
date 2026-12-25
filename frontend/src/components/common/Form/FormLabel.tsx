@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import './FormLabel.css';
 
 export interface FormLabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   required?: boolean;
@@ -16,10 +17,10 @@ const FormLabel: React.FC<FormLabelProps> = ({
   return (
     <label
       className={cn(
-        'text-sm font-medium leading-none',
+        'form-label-label',
         {
-          'text-neutral-700': !disabled,
-          'text-neutral-400': disabled,
+          'form-label-label-2': !disabled,
+          'form-label-label-3': disabled,
         },
         className
       )}
@@ -27,7 +28,7 @@ const FormLabel: React.FC<FormLabelProps> = ({
     >
       {children}
       {required && (
-        <span className="text-red-500 ml-1" aria-label="required">
+        <span className="form-label-span" aria-label="required">
           *
         </span>
       )}

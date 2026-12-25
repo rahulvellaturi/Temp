@@ -1,58 +1,8 @@
-/* Component Styles Index */
-
-/* Import all component-specific styles */
-@import './dashboard.css';
-@import './forms.css';
+/* Component styles */
 @import './tables.css';
-@import './modals.css';
 @import './toaster.css';
-@import './claims.css';
 
-/* Additional component utilities */
-
-/* Status Color Utilities */
-
-/* Button Variants */
-.btn-primary {
-  @apply bg-primary text-white hover:bg-primary/90 focus:ring-primary;
-}
-
-.btn-secondary {
-  @apply bg-neutral-200 text-neutral-900 hover:bg-neutral-300 focus:ring-neutral-500;
-}
-
-/* Card Variants */
-
-/* Text Utilities */
-
-/* Spacing Utilities */
-
-/* Layout Utilities */
-
-/* Interactive States */
-
-/* Loading States */
-
-@keyframes loading-dots {
-  0%, 20% { content: '.'; }
-  40% { content: '..'; }
-  60% { content: '...'; }
-  80%, 100% { content: ''; }
-}
-
-/* Skeleton Loading */
-
-/* Focus States */
-
-/* Accessibility */
-
-/* Print Utilities */
-
-/* High Contrast Mode */
-
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  
   .animate-pulse,
   .animate-spin {
     animation: none;

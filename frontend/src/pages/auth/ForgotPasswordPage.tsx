@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { attempt } from '@/lib/attempt';
 import AutoForm from '@/components/kit/AutoForm';
 import AuthLayout from '@/components/layout/AuthLayout';
+import './ForgotPasswordPage.css';
 
 const ForgotPasswordPage: React.FC = () => (
   <AuthLayout title="Forgot your password?" intro="Enter your email address and we'll send you a reset link.">
@@ -19,8 +20,8 @@ const ForgotPasswordPage: React.FC = () => (
       }
       submitText="Send Reset Link"
     />
-    <p className="mt-4 text-center">
-      <Link to={ROUTES.LOGIN} className="text-sm text-primary">Back to Login</Link>
+    <p className="forgot-password-page-p">
+      <Link to={ROUTES.LOGIN} className="forgot-password-page-link">Back to Login</Link>
     </p>
   </AuthLayout>
 );

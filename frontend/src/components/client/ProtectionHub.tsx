@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Car, Home, HeartPulse, Sprout, ShieldCheck } from 'lucide-react';
+import Bar from '@/components/kit/Bar';
+import './ProtectionHub.css';
 
 interface HubPolicy {
   type: string;
@@ -11,10 +13,10 @@ interface HubPolicy {
 }
 
 const AREAS = [
-  { key: 'AUTO', label: 'Auto', Icon: Car, x: 50, y: 10 },
-  { key: 'HOME', label: 'Home', Icon: Home, x: 90, y: 50 },
-  { key: 'HEALTH', label: 'Health', Icon: HeartPulse, x: 50, y: 90 },
-  { key: 'LIFE', label: 'Life', Icon: Sprout, x: 10, y: 50 },
+  { key: 'AUTO', label: 'Auto', Icon: Car, spot: 'hub-top' },
+  { key: 'HOME', label: 'Home', Icon: Home, spot: 'hub-right' },
+  { key: 'HEALTH', label: 'Health', Icon: HeartPulse, spot: 'hub-bottom' },
+  { key: 'LIFE', label: 'Life', Icon: Sprout, spot: 'hub-left' },
 ];
 
 // Illustrative round numbers, not quotes
@@ -43,85 +45,81 @@ const ProtectionHub: React.FC<{ policies: HubPolicy[] }> = ({ policies }) => {
   const you = scenario.cost - insurer;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <section className="hub-night rounded-3xl p-6 text-white">
-        <h2 className="text-xl font-semibold">Your protection orbit</h2>
-        <p className="text-sm text-indigo-200">{covered} of 4 parts of your life are shielded. Tap one.</p>
+    <div className="protection-hub-div">
+      <section className="protection-hub-section hub-night">
+        <h2 className="protection-hub-h2">Your protection orbit</h2>
+        <p className="protection-hub-p">{covered} of 4 parts of your life are shielded. Tap one.</p>
 
-        <div className="relative mx-auto my-4 aspect-square w-full max-w-xs">
-          <div className="hub-ring absolute inset-[10%] rounded-full border border-dashed border-indigo-300/40" />
-          <div className="absolute inset-[30%] flex flex-col items-center justify-center rounded-full bg-white/10 backdrop-blur">
-            <ShieldCheck className="h-6 w-6 text-emerald-300" />
-            <span className="text-3xl font-bold">{covered * 25}%</span>
+        <div className="protection-hub-div-2">
+          <div className="protection-hub-div-3 hub-ring" />
+          <div className="protection-hub-div-4">
+            <ShieldCheck className="protection-hub-shield-check" />
+            <span className="protection-hub-span">{covered * 25}%</span>
           </div>
-          {AREAS.map(({ key, label, Icon, x, y }) => (
+          {AREAS.map(({ key, label, Icon, spot }) => (
             <button
               key={key}
               type="button"
               onClick={() => setArea(key)}
               aria-pressed={area === key}
-              style={{ left: `${x}%`, top: `${y}%` }}
-              className={`absolute flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-xs transition hover:scale-110 ${
+              className={`${spot} protection-hub-button ${
                 policyFor(key)
-                  ? 'bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-900 shadow-lg shadow-emerald-400/50'
-                  : 'border border-dashed border-slate-400 bg-slate-800 text-slate-300'
-              } ${area === key ? 'ring-4 ring-white/70' : ''}`}
+                  ? 'protection-hub-button-2'
+                  : 'protection-hub-button-3'
+              } ${area === key ? 'protection-hub-button-4' : ''}`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="protection-hub-icon" />
               {label}
             </button>
           ))}
         </div>
 
-        <p className="text-center text-sm" aria-live="polite">
+        <p className="protection-hub-p-2" aria-live="polite">
           {selected
             ? `${selected.policyNumber} shields you up to ${money(selected.coverage)}.`
             : `No active ${area.toLowerCase()} cover yet. That side of your orbit is open.`}
         </p>
       </section>
 
-      <section className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-neutral-900">What if it happened today?</h2>
-        <p className="text-sm text-neutral-500">Pick a moment and see who pays.</p>
+      <section className="protection-hub-section-2">
+        <h2 className="protection-hub-h2-2">What if it happened today?</h2>
+        <p className="protection-hub-p-3">Pick a moment and see who pays.</p>
 
-        <div className="my-4 grid grid-cols-2 gap-2">
+        <div className="protection-hub-div-5">
           {SCENARIOS.map((s) => (
             <button
               key={s.title}
               type="button"
               onClick={() => setScenario(s)}
               aria-pressed={s === scenario}
-              className={`rounded-xl border p-3 text-left text-sm transition hover:-translate-y-0.5 ${
-                s === scenario ? 'border-indigo-500 bg-indigo-50 font-semibold' : 'border-neutral-200'
+              className={`protection-hub-button-5 ${
+                s === scenario ? 'protection-hub-button-6' : 'protection-hub-button-7'
               }`}
             >
               {s.title}
-              <span className="block text-neutral-500">{money(s.cost)}</span>
+              <span className="protection-hub-span-2">{money(s.cost)}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex h-4 overflow-hidden rounded-full bg-rose-400">
-          <div
-            className="bg-emerald-500 transition-all duration-700"
-            style={{ width: `${(insurer / scenario.cost) * 100}%` }}
-          />
+        <div className="protection-hub-div-6">
+          <Bar percent={(insurer / scenario.cost) * 100} className="protection-hub-bar" fill="protection-hub-bar-2" />
         </div>
-        <div className="mt-3 flex justify-between" aria-live="polite">
+        <div className="protection-hub-div-7" aria-live="polite">
           <div>
-            <p className="text-xs text-neutral-500">AssureMe covers</p>
-            <p className="text-2xl font-bold text-emerald-600">{money(insurer)}</p>
+            <p className="protection-hub-p-4">AssureMe covers</p>
+            <p className="protection-hub-p-5">{money(insurer)}</p>
           </div>
-          <div className="text-right">
-            <p className="text-xs text-neutral-500">You pay</p>
-            <p className="text-2xl font-bold text-rose-500">{money(you)}</p>
+          <div className="protection-hub-div-8">
+            <p className="protection-hub-p-4">You pay</p>
+            <p className="protection-hub-p-6">{money(you)}</p>
           </div>
         </div>
 
-        <Link to={match ? '/client/claims' : '/client/policies'} className="btn-glow mt-4 block rounded-xl py-2 text-center font-semibold text-white">
+        <Link to={match ? '/client/claims' : '/client/policies'} className="protection-hub-link btn-glow">
           {match ? 'This happened? File a claim' : 'Review your policies'}
         </Link>
-        <p className="mt-2 text-xs text-neutral-400">Illustrative estimate, not a quote. Policy terms decide real payouts.</p>
+        <p className="protection-hub-p-7">Illustrative estimate, not a quote. Policy terms decide real payouts.</p>
       </section>
     </div>
   );

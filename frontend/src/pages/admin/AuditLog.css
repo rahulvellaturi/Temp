@@ -1,0 +1,5 @@
+/* Styles for AuditLog.tsx */
+
+.audit-log-div {
+  @apply space-y-4;
+}
