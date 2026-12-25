@@ -7,7 +7,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 const theme = themeQuartz.withParams({ accentColor: '#4f46e5', fontFamily: 'inherit', fontSize: 14 });
 
-export type Column<T> = [heading: string, cell: (row: T) => React.ReactNode];
+export type Column<T> = [heading: string, cell: (row: T) => React.ReactNode, layout?: Pick<ColDef, 'flex' | 'minWidth'>];
 
 interface Props<T> {
   columns: Column<T>[];
@@ -57,6 +57,9 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
           sortable: !actions,
           resizable: !actions,
           filter: actions ? false : ValuesFilter,
+          ...latest.current[index][2],
+          // Keep the buttons in view while the other columns scroll; small screens have no room to spare
+          ...(actions && window.innerWidth >= 1024 && { pinned: 'right' as const, flex: 0, width: latest.current[index][2]?.minWidth ?? 150 }),
         };
       }),
     [headings]

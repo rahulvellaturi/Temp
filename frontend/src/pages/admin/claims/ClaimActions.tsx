@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Check, Search, X } from 'lucide-react';
 import Button from '@/components/common/Button';
 import { attempt } from '@/lib/attempt';
 import { setClaimStatus } from '@/services/portalService';
@@ -14,7 +15,16 @@ const MOVES: Partial<Record<ClaimStatus, Move[]>> = {
   ADJUSTER_ASSIGNED: [APPROVE, REJECT],
 };
 
-const ClaimActions: React.FC<{ claim: Claim; onChanged: () => unknown }> = ({ claim, onChanged }) => {
+const ICONS: Partial<Record<ClaimStatus, typeof Check>> = { APPROVED: Check, UNDER_REVIEW: Search, REJECTED: X };
+
+interface Props {
+  claim: Claim;
+  onChanged: () => unknown;
+  /** Icon-only buttons, for table rows. */
+  compact?: boolean;
+}
+
+const ClaimActions: React.FC<Props> = ({ claim, onChanged, compact }) => {
   const [busy, setBusy] = useState(false);
 
   const move = async ([status, text]: Move) => {
@@ -33,11 +43,14 @@ const ClaimActions: React.FC<{ claim: Claim; onChanged: () => unknown }> = ({ cl
 
   return (
     <>
-      {MOVES[claim.status]?.map((m) => (
-        <Button key={m[0]} size="sm" variant={m[2]} disabled={busy} onClick={() => move(m)}>
-          {m[1]}
-        </Button>
-      ))}
+      {MOVES[claim.status]?.map(([status, text, variant]) => {
+        const Icon = ICONS[status]!;
+        return (
+          <Button key={status} size="sm" variant={variant} disabled={busy} aria-label={text} title={text} onClick={() => move([status, text, variant])}>
+            {compact ? <Icon className="h-4 w-4" /> : text}
+          </Button>
+        );
+      })}
     </>
   );
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import Card from '@/components/common/Card';
 import PageHeader from '@/components/common/PageHeader';
+import Table from '@/components/kit/Table';
 import { toast } from '@/components/ui/toaster';
 import { roleName } from '@/lib/permissions';
 
@@ -26,28 +27,17 @@ const AuditLog: React.FC = () => {
   return (
     <div className="space-y-4">
       <PageHeader title="Audit log" description="The last 100 changes made by staff" />
-      <Card className="p-4">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left text-neutral-500">
-              <th className="p-2">When</th>
-              <th className="p-2">Who</th>
-              <th className="p-2">Action</th>
-              <th className="p-2">Record</th>
-            </tr>
-          </thead>
-          <tbody>
-            {logs.map((log) => (
-              <tr key={log.id} className="border-b">
-                <td className="p-2">{new Date(log.timestamp).toLocaleString()}</td>
-                <td className="p-2">{log.actor}</td>
-                <td className="p-2">{roleName(log.action)}</td>
-                <td className="p-2">{log.target}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {logs.length === 0 && <p className="p-6 text-center text-neutral-500">No changes recorded yet.</p>}
+      <Card>
+        <Table
+          rows={logs}
+          empty="No changes recorded yet."
+          columns={[
+            ['When', (log) => new Date(log.timestamp).toLocaleString(), { minWidth: 200 }],
+            ['Who', (log) => log.actor],
+            ['Action', (log) => roleName(log.action)],
+            ['Record', (log) => log.target, { flex: 2 }],
+          ]}
+        />
       </Card>
     </div>
   );

@@ -6,7 +6,7 @@ import Button from '@/components/common/Button';
 import StatusBadge from '@/components/common/StatusBadge';
 import StatGrid from '@/components/kit/StatGrid';
 import FilterBar from '@/components/kit/FilterBar';
-import EmptyState from '@/components/kit/EmptyState';
+import Table from '@/components/kit/Table';
 import PageLoader from '@/components/kit/PageLoader';
 import { useList } from '@/hooks/useList';
 import { useFilter } from '@/hooks/useFilter';
@@ -62,30 +62,28 @@ const AdminClaims: React.FC = () => {
         ]}
       />
       <FilterBar {...bar} placeholder="Number, claimant, description..." />
-      {rows.map((claim) => (
-        <Card key={claim.id}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold">{claim.claimNumber}</h3>
-                <span className="text-xs text-neutral-500">{label(claim.policy?.policyType)}</span>
-                <StatusBadge status={claim.status} />
+      <Card title={`Claims (${rows.length})`}>
+        <Table
+          rows={rows}
+          empty="No claims match these filters."
+          columns={[
+            ['Claim', (c) => <span className="font-medium">{c.claimNumber}</span>, { minWidth: 220 }],
+            ['Claimant', (c) => claimant(c)],
+            ['Type', (c) => label(c.policy?.policyType), { minWidth: 120 }],
+            ['Status', (c) => <StatusBadge status={c.status} />, { minWidth: 200 }],
+            ['Description', (c) => <p className="line-clamp-2" title={c.description}>{c.description}</p>, { minWidth: 240, flex: 2 }],
+            ['Amount', (c) => money(c.payoutAmount), { minWidth: 120 }],
+            ['Submitted', (c) => day(c.submittedAt), { minWidth: 130 }],
+            ['Documents', (c) => c.documents?.length ?? 0, { minWidth: 130 }],
+            ['Actions', (c) => (
+              <div className="flex gap-1">
+                <Button variant="outline" size="sm" aria-label="View" title="View" onClick={() => setSelectedId(c.id)}><Eye className="h-4 w-4" /></Button>
+                {canDecide && <ClaimActions claim={c} onChanged={reload} compact />}
               </div>
-              <p className="break-words text-sm">{claim.description}</p>
-              <p className="text-sm text-neutral-500">
-                {money(claim.payoutAmount)} • {claimant(claim)} • {day(claim.submittedAt)} • {claim.documents?.length ?? 0} documents
-              </p>
-            </div>
-            <div className="flex flex-wrap items-start gap-2">
-              <Button variant="outline" size="sm" onClick={() => setSelectedId(claim.id)}><Eye className="mr-2 h-4 w-4" /> View</Button>
-              {canDecide && <ClaimActions claim={claim} onChanged={reload} />}
-            </div>
-          </div>
-        </Card>
-      ))}
-      {rows.length === 0 && (
-        <Card><EmptyState icon={FileText} title="No claims found">Try adjusting your filters.</EmptyState></Card>
-      )}
+            ), { minWidth: 210 }],
+          ]}
+        />
+      </Card>
       {selected && <ClaimModal claim={selected} canDecide={canDecide} onClose={() => setSelectedId(null)} onChanged={reload} />}
     </div>
   );
