@@ -13,6 +13,7 @@ import { useFilter } from '@/hooks/useFilter';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { canDecideClaims } from '@/lib/permissions';
 import { day, label, money, options } from '@/lib/format';
+import { ENV } from '@/lib/constants';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchAdminClaims } from '@/services/portalService';
 import type { Claim } from '@/types';
@@ -50,7 +51,7 @@ const AdminClaims: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Claims Management"
-        description="Review and decide on claims"
+        description={ENV.DEMO_MODE ? 'Demo mode: your decisions reset when you refresh the page' : 'Review and decide on claims'}
         actions={<Button variant="outline" onClick={() => exportClaims(rows)}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>}
       />
       <StatGrid

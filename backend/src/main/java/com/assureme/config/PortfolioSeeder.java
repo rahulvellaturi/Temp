@@ -119,7 +119,10 @@ public class PortfolioSeeder implements ApplicationRunner {
             }
         }
 
-        ClaimStatus[] stages = ClaimStatus.values();
+        // Several wait for review, so the demo always has claims to decide
+        ClaimStatus[] stages = {ClaimStatus.UNDER_REVIEW, ClaimStatus.UNDER_REVIEW, ClaimStatus.SUBMITTED,
+                ClaimStatus.UNDER_REVIEW, ClaimStatus.APPROVED, ClaimStatus.UNDER_REVIEW, ClaimStatus.PAID,
+                ClaimStatus.REJECTED};
         for (int i = 0; i < LOSSES.length; i++) {
             List<Policy> matching = byCode.getOrDefault(LOSSES[i][0], List.of());
             if (matching.isEmpty()) {

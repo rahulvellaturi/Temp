@@ -2,6 +2,7 @@
  * Loads portal data from the Express API and maps database records
  * to the shapes the pages render.
  */
+import { ENV } from '@/lib/constants';
 import { api } from '@/lib/api';
 import {
   BillingStatement,
@@ -360,9 +361,18 @@ export const fetchAdminPolicies = async () => {
   }));
 };
 
-export const fetchAdminClaims = () => fetchAllPages<Claim>('/admin/claims', 'claims');
+/** Demo mode only: decisions held in memory, so a browser refresh brings the saved claims back. */
+const demoDecisions = new Map<string, Claim['status']>();
 
-export const setClaimStatus = (claimId: string, status: Claim['status']) =>
-  api.put(`/admin/claims/${claimId}/status`, { status });
+export const fetchAdminClaims = async () =>
+  (await fetchAllPages<Claim>('/admin/claims', 'claims')).map((claim) => ({
+    ...claim,
+    status: demoDecisions.get(claim.id) ?? claim.status,
+  }));
+
+export const setClaimStatus = async (claimId: string, status: Claim['status']) => {
+  if (ENV.DEMO_MODE) demoDecisions.set(claimId, status);
+  else await api.put(`/admin/claims/${claimId}/status`, { status });
+};
 
 export const fetchAdminDashboard = async () => (await api.get('/admin/dashboard')).data;
