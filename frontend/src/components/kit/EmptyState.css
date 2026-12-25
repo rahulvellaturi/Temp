@@ -1,0 +1,17 @@
+/* Styles for EmptyState.tsx */
+
+.empty-state-div {
+  @apply py-10 text-center;
+}
+
+.empty-state-icon {
+  @apply mx-auto mb-3 h-12 w-12 text-neutral-300;
+}
+
+.empty-state-h3 {
+  @apply mb-2 text-lg font-medium text-neutral-900;
+}
+
+.empty-state-div-2 {
+  @apply text-neutral-600;
+}

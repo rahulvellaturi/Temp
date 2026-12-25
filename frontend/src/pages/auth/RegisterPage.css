@@ -1,0 +1,9 @@
+/* Styles for RegisterPage.tsx */
+
+.register-page-link {
+  @apply font-medium text-primary;
+}
+
+.register-page-div {
+  @apply mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700;
+}

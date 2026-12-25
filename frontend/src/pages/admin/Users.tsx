@@ -18,6 +18,7 @@ import { downloadPdf } from '@/lib/pdf';
 import { fetchAdminUsers } from '@/services/portalService';
 import UserModal, { AdminUser } from './users/UserModal';
 import UserFormModal from './users/UserFormModal';
+import './Users.css';
 
 const ROLES = ['CLIENT', ...STAFF_ROLES];
 
@@ -44,18 +45,18 @@ const Users: React.FC = () => {
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="users-div">
       <PageHeader
         title="User Management"
         description="Manage client and staff accounts"
         actions={
-          <div className="flex flex-wrap gap-3">
+          <div className="users-div-2">
             <Button variant="outline" onClick={() => exportUsers(rows)}>
-              <Download className="mr-2 h-4 w-4" /> Export PDF
+              <Download className="users-download" /> Export PDF
             </Button>
             {manager && (
               <Button onClick={() => setEditing({})}>
-                <Plus className="mr-2 h-4 w-4" /> Add User
+                <Plus className="users-download" /> Add User
               </Button>
             )}
           </div>
@@ -77,18 +78,18 @@ const Users: React.FC = () => {
           columns={[
             ['User', (u) => (
               <>
-                <p className="font-medium">{u.firstName} {u.lastName}</p>
-                {u.role === 'CLIENT' && <p className="text-neutral-500">{u.policiesCount} policies • {money(u.totalPremiums)}</p>}
+                <p className="users-p">{u.firstName} {u.lastName}</p>
+                {u.role === 'CLIENT' && <p className="users-p-2">{u.policiesCount} policies • {money(u.totalPremiums)}</p>}
               </>
             )],
-            ['Contact', (u) => <><p>{u.email}</p><p className="text-neutral-500">{u.phone}</p></>],
+            ['Contact', (u) => <><p>{u.email}</p><p className="users-p-2">{u.phone}</p></>],
             ['Role', (u) => roleName(u.role)],
             ['Status', (u) => <StatusBadge status={u.status} />],
             ['Joined', (u) => day(u.dateJoined)],
             ['Actions', (u) => (
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" aria-label="View" onClick={() => setViewing(u)}><Eye className="h-4 w-4" /></Button>
-                {manager && <Button variant="outline" size="sm" aria-label="Edit" onClick={() => setEditing(u)}><Edit className="h-4 w-4" /></Button>}
+              <div className="users-div-3">
+                <Button variant="outline" size="sm" aria-label="View" onClick={() => setViewing(u)}><Eye className="users-eye" /></Button>
+                {manager && <Button variant="outline" size="sm" aria-label="Edit" onClick={() => setEditing(u)}><Edit className="users-eye" /></Button>}
               </div>
             )],
           ]}

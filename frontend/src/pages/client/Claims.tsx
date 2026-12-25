@@ -15,6 +15,7 @@ import { getPolicyIcon } from '@/components/common/policyIcon';
 import { fetchClientClaims } from '@/services/portalService';
 import ClaimDetailsModal, { ClientClaim } from './claims/ClaimDetailsModal';
 import NewClaimModal from './claims/NewClaimModal';
+import './Claims.css';
 
 const loadClaims = async (): Promise<ClientClaim[]> => fetchClientClaims();
 
@@ -29,14 +30,14 @@ const Claims: React.FC = () => {
   const count = (...statuses: string[]) => items.filter((c) => statuses.includes(c.status)).length;
   const fileButton = (
     <Button onClick={() => setFiling(true)}>
-      <Plus className="mr-2 h-4 w-4" /> File New Claim
+      <Plus className="client-claims-plus" /> File New Claim
     </Button>
   );
 
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="client-claims-div">
       <PageHeader title="Claims Center" description="File new claims and track existing ones" actions={fileButton} />
       <StatGrid
         stats={[
@@ -49,25 +50,25 @@ const Claims: React.FC = () => {
       <FilterBar {...bar} placeholder="Claim number, type..." />
       {rows.map((claim) => (
         <Card key={claim.id}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex min-w-0 gap-3">
-              {getPolicyIcon(claim.policyType, 'h-6 w-6 shrink-0')}
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold">{claim.claimNumber}</h3>
+          <div className="client-claims-div-2">
+            <div className="client-claims-div-3">
+              {getPolicyIcon(claim.policyType, 'client-claims-claims')}
+              <div className="client-claims-div-4">
+                <div className="client-claims-div-5">
+                  <h3 className="client-claims-h3">{claim.claimNumber}</h3>
                   <StatusBadge status={claim.status} />
                 </div>
-                <p className="text-sm text-neutral-600">{claim.type} • {claim.policyNumber}</p>
-                <p className="break-words text-sm">{claim.description}</p>
-                <div className="flex flex-wrap gap-4 text-xs text-neutral-500">
-                  <span><Calendar className="mr-1 inline h-3 w-3" />Filed {day(claim.submittedDate)}</span>
-                  <span><DollarSign className="mr-1 inline h-3 w-3" />{money(claim.amount)}</span>
-                  {claim.location && <span><MapPin className="mr-1 inline h-3 w-3" />{claim.location}</span>}
+                <p className="client-claims-p">{claim.type} • {claim.policyNumber}</p>
+                <p className="client-claims-p-2">{claim.description}</p>
+                <div className="client-claims-div-6">
+                  <span><Calendar className="client-claims-calendar" />Filed {day(claim.submittedDate)}</span>
+                  <span><DollarSign className="client-claims-calendar" />{money(claim.amount)}</span>
+                  {claim.location && <span><MapPin className="client-claims-calendar" />{claim.location}</span>}
                 </div>
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={() => setSelected(claim)}>
-              <Eye className="mr-2 h-4 w-4" /> View Details
+              <Eye className="client-claims-plus" /> View Details
             </Button>
           </div>
         </Card>

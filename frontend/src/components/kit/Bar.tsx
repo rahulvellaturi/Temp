@@ -1,4 +1,5 @@
 import React from 'react';
+import './Bar.css';
 
 interface Props {
   /** How much of the space is filled, 0 to 100. */
@@ -12,7 +13,7 @@ interface Props {
 
 /** A filled bar. The width is an SVG attribute, so no inline CSS is needed. */
 const Bar: React.FC<Props> = ({ percent, className, fill, radius }) => (
-  <svg className={`block ${className}`} aria-hidden="true">
+  <svg className={`bar-svg ${className}`} aria-hidden="true">
     <rect width={`${percent}%`} height="100%" rx={radius} className={fill} />
   </svg>
 );

@@ -6,6 +6,7 @@ import { attempt } from '@/lib/attempt';
 import { day, money } from '@/lib/format';
 import { roleName } from '@/lib/permissions';
 import { fetchAdminUsers, setUserActive } from '@/services/portalService';
+import './UserModal.css';
 
 export type AdminUser = Awaited<ReturnType<typeof fetchAdminUsers>>[number];
 
@@ -50,7 +51,7 @@ const UserModal: React.FC<Props> = ({ user, manager, onClose, onEdit, onChanged 
         />
       )}
       {manager && (
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="user-modal-div">
           <Button variant="outline" onClick={toggle}>{active ? 'Suspend' : 'Activate'}</Button>
           <Button onClick={onEdit}>Edit User</Button>
         </div>

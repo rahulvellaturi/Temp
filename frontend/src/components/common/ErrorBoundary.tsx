@@ -2,6 +2,7 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, Bug } from 'lucide-react';
 import Button from './Button';
 import Card from './Card';
+import './ErrorBoundary.css';
 
 interface Props {
   children: ReactNode;
@@ -142,35 +143,35 @@ Timestamp: ${new Date().toISOString()}
       // Different UI based on error level
       if (level === 'critical') {
         return (
-          <div className="min-h-screen flex items-center justify-center bg-neutral-50 p-4">
-            <Card className="max-w-lg w-full text-center">
-              <div className="mb-6">
-                <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-                <h1 className="text-2xl font-bold text-neutral-900 mb-2">
+          <div className="error-boundary-div">
+            <Card className="error-boundary-card">
+              <div className="error-boundary-div-2">
+                <AlertTriangle className="error-boundary-alert-triangle" />
+                <h1 className="error-boundary-h1">
                   Critical Error
                 </h1>
-                <p className="text-neutral-600">
+                <p className="error-boundary-p">
                   The application encountered a critical error and needs to be reloaded.
                 </p>
                 {eventId && (
-                  <p className="text-sm text-neutral-500 mt-2">
+                  <p className="error-boundary-p-2">
                     Error ID: {eventId}
                   </p>
                 )}
               </div>
 
-              <div className="space-y-3">
-                <Button onClick={this.handleReload} className="w-full" size="lg">
-                  <RefreshCw className="h-4 w-4 mr-2" />
+              <div className="error-boundary-div-3">
+                <Button onClick={this.handleReload} className="error-boundary-button" size="lg">
+                  <RefreshCw className="error-boundary-refresh-cw" />
                   Reload Application
                 </Button>
                 
                 <Button 
                   onClick={this.handleReportBug} 
                   variant="outline" 
-                  className="w-full"
+                  className="error-boundary-button"
                 >
-                  <Bug className="h-4 w-4 mr-2" />
+                  <Bug className="error-boundary-refresh-cw" />
                   Report Bug
                 </Button>
               </div>
@@ -181,50 +182,50 @@ Timestamp: ${new Date().toISOString()}
 
       if (level === 'page') {
         return (
-          <div className="min-h-96 flex items-center justify-center p-4">
-            <Card className="max-w-md w-full text-center">
-              <div className="mb-6">
-                <AlertTriangle className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
-                <h2 className="text-xl font-semibold text-neutral-900 mb-2">
+          <div className="error-boundary-div-4">
+            <Card className="error-boundary-card-2">
+              <div className="error-boundary-div-2">
+                <AlertTriangle className="error-boundary-alert-triangle-2" />
+                <h2 className="error-boundary-h2">
                   Page Error
                 </h2>
-                <p className="text-neutral-600">
+                <p className="error-boundary-p">
                   This page encountered an error. Please try again or go back to the home page.
                 </p>
                 {eventId && (
-                  <p className="text-sm text-neutral-500 mt-2">
+                  <p className="error-boundary-p-2">
                     Error ID: {eventId}
                   </p>
                 )}
               </div>
 
-              <div className="space-y-2">
-                <Button onClick={this.handleRetry} className="w-full">
-                  <RefreshCw className="h-4 w-4 mr-2" />
+              <div className="error-boundary-div-5">
+                <Button onClick={this.handleRetry} className="error-boundary-button">
+                  <RefreshCw className="error-boundary-refresh-cw" />
                   Try Again
                 </Button>
                 
                 <Button 
                   onClick={this.handleGoHome} 
                   variant="outline" 
-                  className="w-full"
+                  className="error-boundary-button"
                 >
-                  <Home className="h-4 w-4 mr-2" />
+                  <Home className="error-boundary-refresh-cw" />
                   Go Home
                 </Button>
               </div>
 
               {showDetails && process.env.NODE_ENV === 'development' && (
-                <details className="mt-4 text-left">
-                  <summary className="cursor-pointer text-sm font-medium">
+                <details className="error-boundary-details">
+                  <summary className="error-boundary-summary">
                     Error Details (Development)
                   </summary>
-                  <div className="mt-2 p-3 bg-neutral-100 rounded text-xs">
-                    <pre className="whitespace-pre-wrap">
+                  <div className="error-boundary-div-6">
+                    <pre className="error-boundary-pre">
                       {error?.stack}
                     </pre>
                     {errorInfo && (
-                      <pre className="whitespace-pre-wrap mt-2 border-t pt-2">
+                      <pre className="error-boundary-pre-2">
                         {errorInfo.componentStack}
                       </pre>
                     )}
@@ -238,29 +239,29 @@ Timestamp: ${new Date().toISOString()}
 
       // Component level error (default)
       return (
-        <div className="p-4 border border-red-200 bg-red-50 rounded-md">
-          <div className="flex items-center">
-            <AlertTriangle className="h-5 w-5 text-red-500 mr-2" />
-            <h3 className="text-sm font-medium text-red-800">
+        <div className="error-boundary-div-7">
+          <div className="error-boundary-div-8">
+            <AlertTriangle className="error-boundary-alert-triangle-3" />
+            <h3 className="error-boundary-h3">
               Component Error
             </h3>
           </div>
-          <p className="text-sm text-red-700 mt-1">
+          <p className="error-boundary-p-3">
             This component encountered an error and couldn't render properly.
           </p>
           {eventId && (
-            <p className="text-xs text-red-600 mt-1">
+            <p className="error-boundary-p-4">
               Error ID: {eventId}
             </p>
           )}
-          <div className="mt-3">
+          <div className="error-boundary-div-9">
             <Button 
               onClick={this.handleRetry} 
               size="sm" 
               variant="outline"
-              className="text-red-700 border-red-300 hover:bg-red-100"
+              className="error-boundary-button-2"
             >
-              <RefreshCw className="h-3 w-3 mr-1" />
+              <RefreshCw className="error-boundary-refresh-cw-2" />
               Retry
             </Button>
           </div>

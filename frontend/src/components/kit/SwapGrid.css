@@ -1,0 +1,13 @@
+/* Styles for SwapGrid.tsx */
+
+.swap-grid-div {
+  @apply min-w-0 cursor-grab select-none rounded-2xl [&>*]:h-full [&>*]:overflow-hidden;
+}
+
+.swap-grid-div-2 {
+  @apply relative z-20 cursor-grabbing shadow-2xl;
+}
+
+.swap-grid-div-3 {
+  @apply grid grid-flow-dense items-start;
+}

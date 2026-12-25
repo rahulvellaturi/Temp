@@ -1,0 +1,21 @@
+/* Styles for SecurityTab.tsx */
+
+.security-tab-div {
+  @apply flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 py-3;
+}
+
+.security-tab-h4 {
+  @apply font-medium;
+}
+
+.security-tab-p {
+  @apply text-sm text-neutral-600;
+}
+
+.security-tab-icon {
+  @apply mr-2 h-4 w-4;
+}
+
+.security-tab-p-2 {
+  @apply pt-3 text-sm text-neutral-500;
+}

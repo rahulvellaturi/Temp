@@ -6,6 +6,7 @@ import { attempt } from '@/lib/attempt';
 import { money } from '@/lib/format';
 import { fetchPolicyOptions, submitPayment } from '@/services/portalService';
 import type { SavedCard } from './AddCardModal';
+import './MakePaymentModal.css';
 
 export interface PayDraft {
   policyId?: string;
@@ -51,7 +52,7 @@ const MakePaymentModal: React.FC<Props> = ({ draft, policies, cards, onAddCard, 
       submitText="Process Payment"
     >
       {cards.length === 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="make-payment-modal-div">
           Add a payment method before paying.
           <Button size="sm" variant="outline" onClick={onAddCard}>Add Method</Button>
         </div>

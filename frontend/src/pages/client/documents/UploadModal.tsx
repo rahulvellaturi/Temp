@@ -5,6 +5,7 @@ import Button from '@/components/common/Button';
 import { uploadDocument } from '@/services/portalService';
 import { attempt } from '@/lib/attempt';
 import { toast } from '@/components/ui/toaster';
+import './UploadModal.css';
 
 // The server's limits, checked here so a wrong file is refused at once
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx';
@@ -60,52 +61,52 @@ const UploadModal: React.FC<{ onClose: () => void; onUploaded: () => unknown }> 
   return (
     <Dialog title="Upload Document" subtitle="Add it to your document center" onClose={onClose}>
       {/* A file dropped just outside the box must not make the browser open it */}
-      <div onDragOver={(e) => e.preventDefault()} onDrop={drop} className="space-y-5">
+      <div onDragOver={(e) => e.preventDefault()} onDrop={drop} className="upload-modal-div">
         <label
           onDragOver={() => setOver(true)}
           onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}
-          className={`hero-night relative flex cursor-pointer flex-col items-center gap-3 rounded-2xl p-8 text-center text-white ring-offset-2 transition focus-within:ring-2 focus-within:ring-indigo-500 ${over ? 'scale-[1.02] ring-2 ring-teal-400' : ''}`}
+          className={`upload-modal-label hero-night ${over ? 'upload-modal-label-2' : ''}`}
         >
-          <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />
-          <span className={`flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-teal-500 shadow-lg shadow-indigo-500/40 ${over ? 'animate-bounce' : ''}`}>
-            <UploadCloud className="h-8 w-8" />
+          <input type="file" accept={ACCEPT} className="upload-modal-input" onChange={(e) => choose(e.target.files?.[0])} />
+          <span className={`upload-modal-span ${over ? 'upload-modal-span-2' : ''}`}>
+            <UploadCloud className="upload-modal-upload-cloud" />
           </span>
-          <span className="text-lg font-semibold">{over ? 'Let go to add it' : 'Drag your file here'}</span>
-          <span className="rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-sm">or browse your computer</span>
-          <span className="text-xs text-indigo-200">PDF, JPG, PNG, GIF or Word, up to 10 MB</span>
+          <span className="upload-modal-span-3">{over ? 'Let go to add it' : 'Drag your file here'}</span>
+          <span className="upload-modal-span-4">or browse your computer</span>
+          <span className="upload-modal-span-5">PDF, JPG, PNG, GIF or Word, up to 10 MB</span>
         </label>
 
         {file && (
-          <div className="flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 p-3">
-            <span className="rounded-lg bg-gradient-to-br from-indigo-600 to-teal-600 p-2 text-white">
-              <Preview className="h-5 w-5" />
+          <div className="upload-modal-div-2">
+            <span className="upload-modal-span-6">
+              <Preview className="upload-modal-preview" />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-neutral-900">{file.name}</span>
-              <span className="text-xs text-neutral-500">{size(file.size)} · ready to upload</span>
+            <span className="upload-modal-span-7">
+              <span className="upload-modal-span-8">{file.name}</span>
+              <span className="upload-modal-span-9">{size(file.size)} · ready to upload</span>
             </span>
-            <button type="button" aria-label="Remove file" onClick={() => setFile(undefined)} className="rounded-full p-1.5 text-neutral-500 hover:bg-white">
-              <X className="h-4 w-4" />
+            <button type="button" aria-label="Remove file" onClick={() => setFile(undefined)} className="upload-modal-button">
+              <X className="upload-modal-x" />
             </button>
           </div>
         )}
 
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-neutral-700">What is it?</legend>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <legend className="upload-modal-legend">What is it?</legend>
+          <div className="upload-modal-div-3">
             {KINDS.map(({ value, name, icon: Icon }) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={kind === value}
                 onClick={() => setKind(value)}
-                className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs font-medium transition ${
+                className={`upload-modal-button-2 ${
                   kind === value
-                    ? 'border-transparent bg-gradient-to-br from-indigo-600 to-teal-600 text-white shadow-md'
-                    : 'border-neutral-200 text-neutral-600 hover:border-indigo-400 hover:bg-indigo-50'
+                    ? 'upload-modal-button-3'
+                    : 'upload-modal-button-4'
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="upload-modal-preview" />
                 {name}
               </button>
             ))}
@@ -113,10 +114,10 @@ const UploadModal: React.FC<{ onClose: () => void; onUploaded: () => unknown }> 
         </fieldset>
       </div>
 
-      <div className="flex justify-end gap-3">
+      <div className="upload-modal-div-4">
         <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
         <Button onClick={upload} disabled={!file || busy}>
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
+          {busy ? <Loader2 className="upload-modal-loader2" /> : <UploadCloud className="upload-modal-upload-cloud-2" />}
           {busy ? 'Uploading…' : 'Upload'}
         </Button>
       </div>

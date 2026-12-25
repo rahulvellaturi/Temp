@@ -25,11 +25,11 @@ body {
 }
 
 /* No transforms on page containers: a transformed parent traps fixed popups inside it */
-main .rounded-lg.border {
+main .panel.panel {
   border-radius: 1rem;
   transition: box-shadow 0.25s;
 }
-main .rounded-lg.border:hover {
+main .panel.panel:hover {
   box-shadow: 0 12px 30px rgb(15 23 42 / 0.1);
 }
 
@@ -48,18 +48,18 @@ header {
   animation: hub-spin 40s linear infinite;
 }
 /* Popups: one soft, full-screen backdrop everywhere */
-.fixed.inset-0.bg-black {
+.backdrop.backdrop.backdrop {
   margin: 0 !important;
   background-color: rgb(15 23 42 / 0.55);
   backdrop-filter: blur(6px);
 }
-.fixed.inset-0.bg-black > div {
+.backdrop.backdrop.backdrop > div {
   border-radius: 1rem;
   box-shadow: 0 24px 60px rgb(15 23 42 / 0.35);
   max-height: 90vh;
   overflow-y: auto;
 }
-body:has(.fixed.inset-0.bg-black) {
+body:has(.backdrop) {
   overflow: hidden;
 }
 
@@ -157,7 +157,7 @@ header.landing-bar {
 }
 
 /* Tab strips scroll sideways on narrow screens */
-main .border-b:has(> .view-toggle-button) { flex-wrap: wrap; }
+main :has(> .view-toggle-button) { flex-wrap: wrap; }
 main .view-toggle-button { flex-shrink: 0; }
 
 /* Main buttons: the sidebar's indigo and teal */

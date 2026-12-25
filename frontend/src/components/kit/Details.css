@@ -1,0 +1,17 @@
+/* Styles for Details.tsx */
+
+.details-h3 {
+  @apply mb-3 text-lg font-medium text-neutral-900;
+}
+
+.details-dl {
+  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+}
+
+.details-dt {
+  @apply text-sm text-neutral-600;
+}
+
+.details-dd {
+  @apply break-words font-medium text-neutral-900;
+}

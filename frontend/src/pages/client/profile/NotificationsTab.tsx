@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Card from '@/components/common/Card';
+import './NotificationsTab.css';
 
 const CHOICES = {
   emailNotifications: 'Email notifications',
@@ -22,11 +23,11 @@ const NotificationsTab: React.FC = () => {
 
   return (
     <Card title="Notification preferences">
-      <p className="mb-3 text-sm text-neutral-500">Saved in this browser. Email and SMS delivery is not connected yet.</p>
+      <p className="notifications-tab-p">Saved in this browser. Email and SMS delivery is not connected yet.</p>
       {Object.entries(CHOICES).map(([name, text]) => (
-        <label key={name} className="flex items-center justify-between border-b border-neutral-100 py-3">
+        <label key={name} className="notifications-tab-label">
           {text}
-          <input type="checkbox" className="h-5 w-5" checked={Boolean(on[name])} onChange={() => toggle(name)} />
+          <input type="checkbox" className="notifications-tab-input" checked={Boolean(on[name])} onChange={() => toggle(name)} />
         </label>
       ))}
     </Card>

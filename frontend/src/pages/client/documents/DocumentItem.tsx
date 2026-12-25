@@ -4,6 +4,7 @@ import Button from '@/components/common/Button';
 import { day, fileSize, label } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchClientDocuments } from '@/services/portalService';
+import './DocumentItem.css';
 
 export type ClientDocument = Awaited<ReturnType<typeof fetchClientDocuments>>[number];
 
@@ -26,22 +27,22 @@ export const download = (d: ClientDocument) =>
       ]);
 
 const DocumentItem: React.FC<{ document: ClientDocument; onOpen: () => void }> = ({ document, onOpen }) => (
-  <div className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-4 hover:shadow-md">
-    <div className="flex min-w-0 gap-3">
-      <FileText className="h-8 w-8 shrink-0 text-primary" />
-      <div className="min-w-0">
-        <h4 className="truncate font-medium">
-          {document.isFavorite && <Star className="mr-1 inline h-4 w-4 fill-yellow-400 text-yellow-400" />}
+  <div className="document-item-div panel">
+    <div className="document-item-div-2">
+      <FileText className="document-item-file-text" />
+      <div className="document-item-div-3">
+        <h4 className="document-item-h4">
+          {document.isFavorite && <Star className="document-item-star" />}
           {document.name}
         </h4>
-        <p className="text-xs text-neutral-500">
+        <p className="document-item-p">
           {document.category} • {fileSize(document.fileSize)} • {day(document.uploadDate)}
         </p>
       </div>
     </div>
-    <div className="flex shrink-0 gap-2">
-      <Button variant="outline" size="sm" aria-label="Download" onClick={() => download(document)}><Download className="h-4 w-4" /></Button>
-      <Button variant="outline" size="sm" aria-label="View details" onClick={onOpen}><Eye className="h-4 w-4" /></Button>
+    <div className="document-item-div-4">
+      <Button variant="outline" size="sm" aria-label="Download" onClick={() => download(document)}><Download className="document-item-download" /></Button>
+      <Button variant="outline" size="sm" aria-label="View details" onClick={onOpen}><Eye className="document-item-download" /></Button>
     </div>
   </div>
 );

@@ -19,6 +19,7 @@ import { fetchAdminClaims } from '@/services/portalService';
 import type { Claim } from '@/types';
 import ClaimActions from './claims/ClaimActions';
 import ClaimModal, { claimant } from './claims/ClaimModal';
+import './Claims.css';
 
 const STATUSES = ['SUBMITTED', 'UNDER_REVIEW', 'ADJUSTER_ASSIGNED', 'APPROVED', 'REJECTED', 'PAID', 'CLOSED'];
 
@@ -48,11 +49,11 @@ const AdminClaims: React.FC = () => {
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="admin-claims-div">
       <PageHeader
         title="Claims Management"
         description={ENV.DEMO_MODE ? 'Demo mode: your decisions reset when you refresh the page' : 'Review and decide on claims'}
-        actions={<Button variant="outline" onClick={() => exportClaims(rows)}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>}
+        actions={<Button variant="outline" onClick={() => exportClaims(rows)}><Download className="admin-claims-download" /> Export PDF</Button>}
       />
       <StatGrid
         stats={[
@@ -68,17 +69,17 @@ const AdminClaims: React.FC = () => {
           rows={rows}
           empty="No claims match these filters."
           columns={[
-            ['Claim', (c) => <span className="font-medium">{c.claimNumber}</span>, { minWidth: 220 }],
+            ['Claim', (c) => <span className="admin-claims-span">{c.claimNumber}</span>, { minWidth: 220 }],
             ['Customer', (c) => claimant(c)],
             ['Type', (c) => label(c.policy?.policyType), { minWidth: 120 }],
             ['Status', (c) => <StatusBadge status={c.status} />, { minWidth: 200 }],
-            ['Description', (c) => <p className="line-clamp-2" title={c.description}>{c.description}</p>, { minWidth: 240, flex: 2 }],
+            ['Description', (c) => <p className="admin-claims-p" title={c.description}>{c.description}</p>, { minWidth: 240, flex: 2 }],
             ['Amount', (c) => money(c.payoutAmount), { minWidth: 120 }],
             ['Submitted', (c) => day(c.submittedAt), { minWidth: 130 }],
             ['Documents', (c) => c.documents?.length ?? 0, { minWidth: 130 }],
             ['Actions', (c) => (
-              <div className="flex gap-1">
-                <Button variant="outline" size="sm" aria-label="View" title="View" onClick={() => setSelectedId(c.id)}><Eye className="h-4 w-4" /></Button>
+              <div className="admin-claims-div-2">
+                <Button variant="outline" size="sm" aria-label="View" title="View" onClick={() => setSelectedId(c.id)}><Eye className="admin-claims-eye" /></Button>
                 {canDecide && <ClaimActions claim={c} onChanged={reload} compact />}
               </div>
             ), { minWidth: 210 }],

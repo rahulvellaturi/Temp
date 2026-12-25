@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/hooks/useAppDispatch';
 import { canOpen, STAFF_ROLES } from '@/lib/permissions';
+import './ProtectedRoute.css';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -18,8 +19,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // Show loading state while checking authentication
   if (isLoading && !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg">Loading...</div>
+      <div className="protected-route-div">
+        <div className="protected-route-div-2">Loading...</div>
       </div>
     );
   }

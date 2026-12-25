@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { ZodTypeAny } from 'zod';
 import Button from '@/components/common/Button';
 import FieldControl, { Field } from './FieldControl';
+import './AutoForm.css';
 
 export type { Field };
 
@@ -37,8 +38,8 @@ const AutoForm: React.FC<AutoFormProps> = ({
   const { errors, isSubmitting } = form.formState;
 
   return (
-    <form onSubmit={form.handleSubmit((data) => onSubmit(data))} className="space-y-5" noValidate>
-      <div className={`grid grid-cols-1 gap-4 ${columns === 2 ? 'md:grid-cols-2' : ''}`}>
+    <form onSubmit={form.handleSubmit((data) => onSubmit(data))} className="auto-form-form" noValidate>
+      <div className={`auto-form-div ${columns === 2 ? 'auto-form-div-2' : ''}`}>
         {fields
           .filter((field) => !field.show || field.show(current))
           .map((field) => (
@@ -54,13 +55,13 @@ const AutoForm: React.FC<AutoFormProps> = ({
       </div>
       {extra?.(current)}
       {!disabled && (
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="auto-form-div-3">
           {onCancel && (
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
           )}
-          <Button type="submit" loading={isSubmitting} className={onCancel ? '' : 'w-full'}>
+          <Button type="submit" loading={isSubmitting} className={onCancel ? '' : 'auto-form-button'}>
             {submitText}
           </Button>
         </div>

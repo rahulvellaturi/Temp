@@ -1,0 +1,37 @@
+/* Styles for Meter.tsx */
+
+.meter-div {
+  @apply flex items-center gap-3 text-sm;
+}
+
+.meter-svg {
+  @apply h-14 w-14 shrink-0;
+}
+
+.meter-circle {
+  @apply stroke-neutral-100;
+}
+
+.meter-circle-2 {
+  @apply transition-all duration-700;
+}
+
+.meter-text {
+  @apply fill-neutral-900 text-sm font-bold;
+}
+
+.meter-div-2 {
+  @apply min-w-0;
+}
+
+.meter-p {
+  @apply text-neutral-600;
+}
+
+.meter-p-2 {
+  @apply text-lg font-bold leading-6 text-neutral-900;
+}
+
+.meter-p-3 {
+  @apply text-xs text-neutral-500;
+}

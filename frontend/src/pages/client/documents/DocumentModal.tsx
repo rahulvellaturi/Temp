@@ -5,6 +5,7 @@ import Dialog from '@/components/kit/Dialog';
 import Details from '@/components/kit/Details';
 import { day, fileSize, label } from '@/lib/format';
 import { ClientDocument, download } from './DocumentItem';
+import './DocumentModal.css';
 
 interface Props {
   document: ClientDocument;
@@ -24,13 +25,13 @@ const DocumentModal: React.FC<Props> = ({ document, onClose, onFavorite }) => (
         ['Claim number', document.claimNumber],
       ]}
     />
-    <div className="flex flex-wrap justify-end gap-3">
+    <div className="document-modal-div">
       <Button variant="outline" onClick={onFavorite}>
-        <Star className={`mr-2 h-4 w-4 ${document.isFavorite ? 'fill-yellow-400 text-yellow-400' : ''}`} />
+        <Star className={`document-modal-star ${document.isFavorite ? 'document-modal-star-2' : ''}`} />
         {document.isFavorite ? 'Unfavorite' : 'Favorite'}
       </Button>
       <Button onClick={() => download(document)}>
-        <Download className="mr-2 h-4 w-4" /> Download
+        <Download className="document-modal-star" /> Download
       </Button>
     </div>
   </Dialog>

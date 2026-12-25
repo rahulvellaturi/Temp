@@ -1,0 +1,13 @@
+/* Styles for NotificationsTab.tsx */
+
+.notifications-tab-p {
+  @apply mb-3 text-sm text-neutral-500;
+}
+
+.notifications-tab-label {
+  @apply flex items-center justify-between border-b border-neutral-100 py-3;
+}
+
+.notifications-tab-input {
+  @apply h-5 w-5;
+}

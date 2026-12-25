@@ -1,0 +1,13 @@
+/* Styles for PageLoader.tsx */
+
+.page-loader-div {
+  @apply animate-pulse space-y-4;
+}
+
+.page-loader-div-2 {
+  @apply h-8 w-64 rounded bg-neutral-200;
+}
+
+.page-loader-div-3 {
+  @apply h-16 rounded-lg bg-neutral-200;
+}

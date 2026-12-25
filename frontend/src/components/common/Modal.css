@@ -1,0 +1,73 @@
+/* Styles for Modal.tsx */
+
+.modal-size-classes {
+  @apply max-w-sm;
+}
+
+.modal-size-classes-2 {
+  @apply max-w-md;
+}
+
+.modal-size-classes-3 {
+  @apply max-w-lg;
+}
+
+.modal-size-classes-4 {
+  @apply max-w-xl;
+}
+
+.modal-size-classes-5 {
+  @apply max-w-2xl;
+}
+
+.modal-size-classes-6 {
+  @apply max-w-full mx-4;
+}
+
+.modal-div {
+  @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4;
+}
+
+.modal-div-2 {
+  @apply bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto;
+}
+
+.modal-div-3 {
+  @apply px-6 py-4 border-b border-neutral-200;
+}
+
+.modal-div-4 {
+  @apply flex items-center justify-between;
+}
+
+.modal-div-5 {
+  @apply flex items-center space-x-3;
+}
+
+.modal-div-6 {
+  @apply p-2 bg-primary/10 rounded-full text-primary;
+}
+
+.modal-h2 {
+  @apply text-xl font-semibold text-neutral-900;
+}
+
+.modal-p {
+  @apply text-sm text-neutral-600 mt-1;
+}
+
+.modal-button {
+  @apply flex-shrink-0;
+}
+
+.modal-x {
+  @apply h-4 w-4;
+}
+
+.modal-div-7 {
+  @apply px-6 py-4;
+}
+
+.modal-div-8 {
+  @apply px-6 py-4 border-t border-neutral-200 bg-neutral-50 rounded-b-lg;
+}

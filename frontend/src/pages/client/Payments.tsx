@@ -15,6 +15,7 @@ import { fetchClientPayments, fetchPolicyOptions } from '@/services/portalServic
 import PaymentModal, { ClientPayment, downloadReceipt } from './payments/PaymentModal';
 import MakePaymentModal, { PayDraft } from './payments/MakePaymentModal';
 import AddCardModal, { SavedCard } from './payments/AddCardModal';
+import './Payments.css';
 
 const Payments: React.FC = () => {
   const { items, loading, reload } = useList<ClientPayment>(fetchClientPayments, 'your payments');
@@ -33,17 +34,17 @@ const Payments: React.FC = () => {
   if (loading) return <PageLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="payments-div">
       <PageHeader
         title="Billing & Payments"
         description="Manage your payments and billing information"
         actions={
-          <div className="flex flex-wrap gap-3">
+          <div className="payments-div-2">
             <Button variant="outline" onClick={() => setAddingCard(true)}>
-              <CreditCard className="mr-2 h-4 w-4" /> Add Payment Method
+              <CreditCard className="payments-credit-card" /> Add Payment Method
             </Button>
             <Button onClick={() => setDraft({})}>
-              <Plus className="mr-2 h-4 w-4" /> Make Payment
+              <Plus className="payments-credit-card" /> Make Payment
             </Button>
           </div>
         }
@@ -59,9 +60,9 @@ const Payments: React.FC = () => {
       {due.length > 0 && (
         <Card title="Outstanding balances">
           {due.map((policy) => (
-            <div key={policy.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 py-2">
-              <span>{policy.description} <span className="text-sm text-neutral-500">{policy.number}</span></span>
-              <span className="flex items-center gap-3 font-semibold">
+            <div key={policy.id} className="payments-div-3">
+              <span>{policy.description} <span className="payments-span">{policy.number}</span></span>
+              <span className="payments-span-2">
                 {money(policy.balance)}
                 <Button size="sm" onClick={() => setDraft({ policyId: policy.id, amount: policy.balance })}>Pay Now</Button>
               </span>
@@ -72,8 +73,8 @@ const Payments: React.FC = () => {
       {cards.length > 0 && (
         <Card title="Payment methods">
           {cards.map((card) => (
-            <p key={card.id} className="py-1 text-sm">
-              <CreditCard className="mr-2 inline h-4 w-4" />
+            <p key={card.id} className="payments-p">
+              <CreditCard className="payments-credit-card-2" />
               {card.nickname} ••••{card.lastFour}, expires {card.expires}
             </p>
           ))}
@@ -85,15 +86,15 @@ const Payments: React.FC = () => {
           rows={rows}
           empty="No payments found."
           columns={[
-            ['Payment', (p) => <><p className="font-medium">{p.paymentNumber}</p><p className="text-neutral-500">{p.description}</p></>],
+            ['Payment', (p) => <><p className="payments-p-2">{p.paymentNumber}</p><p className="payments-p-3">{p.description}</p></>],
             ['Policy', (p) => p.policyNumber],
             ['Amount', (p) => money(p.amount)],
             ['Due date', (p) => day(p.dueDate)],
             ['Status', (p) => <StatusBadge status={p.status} />],
             ['Actions', (p) => (
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" aria-label="View" onClick={() => setSelected(p)}><Eye className="h-4 w-4" /></Button>
-                <Button variant="outline" size="sm" aria-label="Download PDF" onClick={() => downloadReceipt(p)}><Download className="h-4 w-4" /></Button>
+              <div className="payments-div-4">
+                <Button variant="outline" size="sm" aria-label="View" onClick={() => setSelected(p)}><Eye className="payments-eye" /></Button>
+                <Button variant="outline" size="sm" aria-label="Download PDF" onClick={() => downloadReceipt(p)}><Download className="payments-eye" /></Button>
               </div>
             )],
           ]}

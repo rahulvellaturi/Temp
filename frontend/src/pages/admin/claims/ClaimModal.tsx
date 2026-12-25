@@ -7,6 +7,7 @@ import { day, label, money } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
 import type { Claim } from '@/types';
 import ClaimActions from './ClaimActions';
+import './ClaimModal.css';
 
 export const claimant = (c: Claim) => `${c.user?.firstName ?? ''} ${c.user?.lastName ?? ''}`.trim();
 
@@ -33,9 +34,9 @@ interface Props {
 const ClaimModal: React.FC<Props> = ({ claim, canDecide, onClose, onChanged }) => (
   <Dialog title={`Claim ${claim.claimNumber}`} subtitle={label(claim.status)} onClose={onClose}>
     <Details pairs={pairs(claim)} />
-    <div className="flex flex-wrap justify-end gap-3">
+    <div className="claim-modal-div">
       <Button size="sm" variant="outline" onClick={() => downloadPdf(claim.claimNumber, 'Claim summary', pairs(claim))}>
-        <Download className="mr-2 h-4 w-4" /> Download PDF
+        <Download className="claim-modal-download" /> Download PDF
       </Button>
       {canDecide && <ClaimActions claim={claim} onChanged={onChanged} />}
     </div>

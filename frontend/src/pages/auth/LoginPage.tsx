@@ -6,6 +6,7 @@ import { authSchemas } from '@/lib/validations';
 import { ROUTES } from '@/lib/constants';
 import AutoForm, { Field } from '@/components/kit/AutoForm';
 import DemoAccounts from './DemoAccounts';
+import './LoginPage.css';
 
 const showDemoAccounts = process.env.REACT_APP_ENABLE_DEBUG === 'true' || process.env.NODE_ENV === 'development';
 
@@ -31,26 +32,26 @@ const LoginPage: React.FC = () => {
   ];
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="hero-night hidden flex-col justify-center gap-6 p-14 text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <p className="text-sm uppercase tracking-[0.3em] text-emerald-300">AssureMe</p>
-        <h2 className="text-5xl font-bold leading-tight">See your protection,<br />not your paperwork.</h2>
-        <ul className="space-y-3 text-lg text-indigo-100">
+    <div className="login-page-div">
+      <aside className="login-page-aside hero-night">
+        <p className="login-page-p">AssureMe</p>
+        <h2 className="login-page-h2">See your protection,<br />not your paperwork.</h2>
+        <ul className="login-page-ul">
           <li>🪐 Your cover, drawn as an orbit around your life</li>
           <li>🔮 Try a "what if" before it ever happens</li>
           <li>⚡ File and follow claims in one place</li>
         </ul>
       </aside>
-      <div className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md space-y-6">
-          <div className="text-center">
-            <h1 className="font-heading text-3xl font-bold text-neutral-800">AssureMe</h1>
-            <h2 className="mt-4 text-2xl font-bold">Sign in to your account</h2>
-            <p className="mt-2 text-sm text-neutral-600">
-              Or <Link to={ROUTES.REGISTER} className="font-medium text-primary">create a new account</Link>
+      <div className="login-page-div-2">
+        <div className="login-page-div-3">
+          <div className="login-page-div-4">
+            <h1 className="login-page-h1">AssureMe</h1>
+            <h2 className="login-page-h2-2">Sign in to your account</h2>
+            <p className="login-page-p-2">
+              Or <Link to={ROUTES.REGISTER} className="login-page-link">create a new account</Link>
             </p>
           </div>
-          {error && <div role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+          {error && <div role="alert" className="login-page-div-5">{error}</div>}
           <AutoForm
             key={demo.email}
             columns={1}
@@ -60,8 +61,8 @@ const LoginPage: React.FC = () => {
             onSubmit={(data) => dispatch(loginUser(data))}
             submitText="Sign in"
           />
-          <p className="text-center">
-            <Link to={ROUTES.FORGOT_PASSWORD} className="text-sm text-primary">Forgot your password?</Link>
+          <p className="login-page-div-4">
+            <Link to={ROUTES.FORGOT_PASSWORD} className="login-page-link-2">Forgot your password?</Link>
           </p>
           {showDemoAccounts && <DemoAccounts onPick={setDemo} />}
         </div>

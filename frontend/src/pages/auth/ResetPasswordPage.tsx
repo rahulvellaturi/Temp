@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { attempt } from '@/lib/attempt';
 import AutoForm from '@/components/kit/AutoForm';
 import AuthLayout from '@/components/layout/AuthLayout';
+import './ResetPasswordPage.css';
 
 const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -35,12 +36,12 @@ const ResetPasswordPage: React.FC = () => {
           submitText="Reset Password"
         />
       ) : (
-        <p className="text-center text-neutral-600">
-          This link is missing its token. <Link to={ROUTES.FORGOT_PASSWORD} className="text-primary">Request a new one</Link>.
+        <p className="reset-password-page-p">
+          This link is missing its token. <Link to={ROUTES.FORGOT_PASSWORD} className="reset-password-page-link">Request a new one</Link>.
         </p>
       )}
-      <p className="mt-4 text-center">
-        <Link to={ROUTES.LOGIN} className="text-sm text-primary">Back to Login</Link>
+      <p className="reset-password-page-p-2">
+        <Link to={ROUTES.LOGIN} className="reset-password-page-link-2">Back to Login</Link>
       </p>
     </AuthLayout>
   );

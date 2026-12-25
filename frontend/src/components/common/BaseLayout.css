@@ -1,0 +1,105 @@
+/* Styles for BaseLayout.tsx */
+
+.base-layout-nav {
+  @apply flex flex-col gap-1;
+}
+
+.base-layout-icon {
+  @apply h-5 w-5;
+}
+
+.base-layout-div {
+  @apply flex h-full flex-col p-4 text-white;
+}
+
+.base-layout-div-2 {
+  @apply mb-8 flex items-center gap-2 px-2 pt-2;
+}
+
+.base-layout-span {
+  @apply rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 p-2;
+}
+
+.base-layout-p {
+  @apply font-heading text-lg font-bold leading-tight;
+}
+
+.base-layout-p-2 {
+  @apply text-xs text-white/60;
+}
+
+.base-layout-div-3 {
+  @apply mt-auto rounded-2xl bg-white/10 p-3;
+}
+
+.base-layout-p-3 {
+  @apply truncate text-sm font-semibold;
+}
+
+.base-layout-button {
+  @apply mt-3 flex items-center gap-2 text-sm text-emerald-300;
+}
+
+.base-layout-log-out {
+  @apply h-4 w-4;
+}
+
+.base-layout-div-4 {
+  @apply min-h-screen lg:pl-64;
+}
+
+.base-layout-aside {
+  @apply fixed inset-y-0 left-0 z-30 hidden w-64 lg:block;
+}
+
+.base-layout-div-5 {
+  @apply fixed inset-0 z-50 lg:hidden;
+}
+
+.base-layout-button-2 {
+  @apply absolute inset-0 bg-slate-900/50;
+}
+
+.base-layout-motion-aside {
+  @apply relative h-full w-72;
+}
+
+.base-layout-header {
+  @apply border-b border-neutral-200;
+}
+
+.base-layout-div-6 {
+  @apply flex h-16 items-center justify-between px-4 sm:px-8;
+}
+
+.base-layout-div-7 {
+  @apply flex items-center gap-3;
+}
+
+.base-layout-button-3 {
+  @apply rounded-lg border p-2 lg:hidden;
+}
+
+.base-layout-p-4 {
+  @apply font-heading font-semibold text-neutral-800;
+}
+
+.base-layout-main {
+  @apply mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-8 lg:pb-8;
+}
+
+.base-layout-nav-2 {
+  @apply fixed inset-x-0 bottom-0 z-20 flex justify-around border-t bg-white/95 py-1 backdrop-blur lg:hidden;
+}
+
+.base-layout-nav-link {
+  @apply flex flex-col items-center gap-0.5 px-2 py-1 text-[11px];
+}
+
+.base-layout-nav-link-2 {
+  @apply font-semibold text-indigo-600;
+}
+
+.base-layout-nav-link-3 {
+  @apply text-neutral-500;
+}

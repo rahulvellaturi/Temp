@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { AlertCircle } from 'lucide-react';
+import './FormError.css';
 
 export interface FormErrorProps {
   message: string;
@@ -16,8 +17,8 @@ const FormError: React.FC<FormErrorProps> = ({
   if (!message) return null;
 
   return (
-    <div className={cn('flex items-center space-x-1 text-sm text-red-600', className)}>
-      {showIcon && <AlertCircle className="h-4 w-4 flex-shrink-0" />}
+    <div className={cn('form-error-div', className)}>
+      {showIcon && <AlertCircle className="form-error-alert-circle" />}
       <span>{message}</span>
     </div>
   );

@@ -6,6 +6,7 @@ import Details from '@/components/kit/Details';
 import { day, label, money } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
 import { fetchClientPayments } from '@/services/portalService';
+import './PaymentModal.css';
 
 export type ClientPayment = Awaited<ReturnType<typeof fetchClientPayments>>[number];
 
@@ -31,9 +32,9 @@ export const downloadReceipt = (p: ClientPayment) =>
 const PaymentModal: React.FC<{ payment: ClientPayment; onClose: () => void; onPay: () => void }> = ({ payment, onClose, onPay }) => (
   <Dialog title={`Payment ${payment.paymentNumber}`} subtitle={payment.policyNumber} onClose={onClose}>
     <Details pairs={pairs(payment)} />
-    <div className="flex flex-wrap justify-end gap-3">
+    <div className="payment-modal-div">
       <Button variant="outline" onClick={() => downloadReceipt(payment)}>
-        <Download className="mr-2 h-4 w-4" /> Download PDF
+        <Download className="payment-modal-download" /> Download PDF
       </Button>
       {['PENDING', 'OVERDUE', 'FAILED'].includes(payment.status) && <Button onClick={onPay}>Pay Now</Button>}
     </div>

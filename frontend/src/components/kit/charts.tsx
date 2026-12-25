@@ -1,11 +1,12 @@
 import React from 'react';
 import Card from '@/components/common/Card';
+import './charts.css';
 
 /** Shared chrome so every chart reads the same way. */
 export const ChartCard: React.FC<{ title: string; aside?: React.ReactNode; children: React.ReactNode }> = ({ title, aside, children }) => (
-  <Card className="p-5">
-    <div className="mb-2 flex items-start justify-between gap-2">
-      <h3 className="font-semibold text-neutral-800">{title}</h3>
+  <Card className="charts-card">
+    <div className="charts-div">
+      <h3 className="charts-h3">{title}</h3>
       {aside}
     </div>
     {children}
@@ -22,9 +23,9 @@ interface TipProps {
 
 export const ChartTip: React.FC<TipProps> = ({ active, payload, label, title = (l) => l, value = String }) =>
   active && payload?.length ? (
-    <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs shadow-lg">
-      <p className="text-neutral-500">{title(label ?? payload[0].payload.name)}</p>
-      <p className="text-base font-bold text-neutral-900">{value(payload[0].value)}</p>
+    <div className="charts-div-2">
+      <p className="charts-p">{title(label ?? payload[0].payload.name)}</p>
+      <p className="charts-p-2">{value(payload[0].value)}</p>
     </div>
   ) : null;
 

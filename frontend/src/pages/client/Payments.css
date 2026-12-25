@@ -1,0 +1,49 @@
+/* Styles for Payments.tsx */
+
+.payments-div {
+  @apply space-y-6;
+}
+
+.payments-div-2 {
+  @apply flex flex-wrap gap-3;
+}
+
+.payments-credit-card {
+  @apply mr-2 h-4 w-4;
+}
+
+.payments-div-3 {
+  @apply flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 py-2;
+}
+
+.payments-span {
+  @apply text-sm text-neutral-500;
+}
+
+.payments-span-2 {
+  @apply flex items-center gap-3 font-semibold;
+}
+
+.payments-p {
+  @apply py-1 text-sm;
+}
+
+.payments-credit-card-2 {
+  @apply mr-2 inline h-4 w-4;
+}
+
+.payments-p-2 {
+  @apply font-medium;
+}
+
+.payments-p-3 {
+  @apply text-neutral-500;
+}
+
+.payments-div-4 {
+  @apply flex gap-2;
+}
+
+.payments-eye {
+  @apply h-4 w-4;
+}

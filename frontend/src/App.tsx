@@ -35,6 +35,7 @@ import Underwriting from '@/pages/admin/Underwriting';
 import AuditLog from '@/pages/admin/AuditLog';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Toaster } from '@/components/ui/toaster';
+import './App.css';
 
 function App() {
   const dispatch = useAppDispatch();
@@ -53,11 +54,11 @@ function App() {
   // Block only while a saved session is being restored; replacing the router later would reset the open page
   if (isLoading && token && !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-neutral-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <div className="text-lg font-medium text-neutral-700">Loading AssureMe...</div>
-          <div className="text-sm text-neutral-500 mt-1">Please wait while we set up your account</div>
+      <div className="app-div">
+        <div className="app-div-2">
+          <div className="app-div-3"></div>
+          <div className="app-div-4">Loading AssureMe...</div>
+          <div className="app-div-5">Please wait while we set up your account</div>
         </div>
       </div>
     );

@@ -1,0 +1,9 @@
+/* Styles for ClaimModal.tsx */
+
+.claim-modal-div {
+  @apply flex flex-wrap justify-end gap-3;
+}
+
+.claim-modal-download {
+  @apply mr-2 h-4 w-4;
+}

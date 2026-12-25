@@ -1,0 +1,9 @@
+/* Styles for ProfileTab.tsx */
+
+.profile-tab-div {
+  @apply mb-4 flex justify-end;
+}
+
+.profile-tab-x {
+  @apply mr-2 h-4 w-4;
+}

@@ -1,0 +1,13 @@
+/* Styles for Table.tsx */
+
+.table-defaults {
+  @apply flex items-center leading-5;
+}
+
+.table-div {
+  @apply min-w-0;
+}
+
+.table-div-2 {
+  @apply py-6 text-center text-neutral-500;
+}

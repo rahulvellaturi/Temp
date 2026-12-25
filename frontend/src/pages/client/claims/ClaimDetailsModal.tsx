@@ -5,6 +5,7 @@ import Dialog from '@/components/kit/Dialog';
 import Details, { Pair } from '@/components/kit/Details';
 import { day, fileSize, money } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
+import './ClaimDetailsModal.css';
 
 export interface ClientClaim {
   id: string;
@@ -51,15 +52,15 @@ const ClaimDetailsModal: React.FC<{ claim: ClientClaim; onClose: () => void }> =
       <Details title="Claim details" pairs={summary(claim)} />
       <Details title="Description" pairs={[['What happened', claim.description]]} />
       <section>
-        <h3 className="mb-3 text-lg font-medium">Timeline</h3>
+        <h3 className="claim-details-modal-h3">Timeline</h3>
         {claim.timeline.map((event) => {
           const Icon = event.status === 'COMPLETED' ? CheckCircle : Clock;
           return (
-            <div key={event.id} className="mb-3 flex gap-3">
-              <Icon className={`h-5 w-5 shrink-0 ${event.status === 'COMPLETED' ? 'text-green-500' : 'text-yellow-500'}`} />
+            <div key={event.id} className="claim-details-modal-div">
+              <Icon className={`claim-details-modal-icon ${event.status === 'COMPLETED' ? 'claim-details-modal-icon-2' : 'claim-details-modal-icon-3'}`} />
               <div>
-                <h4 className="font-medium">{event.event}</h4>
-                <p className="text-sm text-neutral-600">{event.description} • {day(event.date)}</p>
+                <h4 className="claim-details-modal-h4">{event.event}</h4>
+                <p className="claim-details-modal-p">{event.description} • {day(event.date)}</p>
               </div>
             </div>
           );
@@ -67,28 +68,28 @@ const ClaimDetailsModal: React.FC<{ claim: ClientClaim; onClose: () => void }> =
       </section>
       {claim.documents.length > 0 && (
         <section>
-          <h3 className="mb-3 text-lg font-medium">Documents</h3>
+          <h3 className="claim-details-modal-h3">Documents</h3>
           {claim.documents.map((doc) => (
-            <p key={doc.id} className="flex items-center gap-2 text-sm">
-              <FileText className="h-4 w-4" /> {doc.name} ({fileSize(doc.size)}, uploaded {day(doc.uploadDate)})
+            <p key={doc.id} className="claim-details-modal-p-2">
+              <FileText className="claim-details-modal-file-text" /> {doc.name} ({fileSize(doc.size)}, uploaded {day(doc.uploadDate)})
             </p>
           ))}
         </section>
       )}
       {claim.adjusterName && <Details title="Your adjuster" pairs={adjuster} />}
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="claim-details-modal-div-2">
         {claim.adjusterPhone && (
           <Button variant="outline" size="sm" onClick={() => window.open(`tel:${claim.adjusterPhone}`, '_self')}>
-            <Phone className="mr-2 h-4 w-4" /> Call Adjuster
+            <Phone className="claim-details-modal-phone" /> Call Adjuster
           </Button>
         )}
         {claim.adjusterEmail && (
           <Button variant="outline" size="sm" onClick={() => window.open(`mailto:${claim.adjusterEmail}?subject=Claim ${claim.claimNumber}`, '_self')}>
-            <Mail className="mr-2 h-4 w-4" /> Email Adjuster
+            <Mail className="claim-details-modal-phone" /> Email Adjuster
           </Button>
         )}
         <Button size="sm" onClick={() => download(claim)}>
-          <Download className="mr-2 h-4 w-4" /> Download PDF
+          <Download className="claim-details-modal-phone" /> Download PDF
         </Button>
       </div>
     </Dialog>

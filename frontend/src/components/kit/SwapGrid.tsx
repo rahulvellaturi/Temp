@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { closestCenter, DndContext, DragEndEvent, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arraySwap, rectSwappingStrategy, SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import './SwapGrid.css';
 
 export interface SwapItem {
   id: string;
@@ -35,8 +36,8 @@ const Movable: React.FC<{ item: SwapItem }> = ({ item }) => {
       data-card={item.id}
       // Translate only: scaling would change the card's size while it moves
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`min-w-0 cursor-grab select-none rounded-2xl [&>*]:h-full [&>*]:overflow-hidden ${item.size ?? ''} ${
-        isDragging ? 'relative z-20 cursor-grabbing shadow-2xl' : ''
+      className={`swap-grid-div ${item.size ?? ''} ${
+        isDragging ? 'swap-grid-div-2' : ''
       }`}
     >
       {item.content}
@@ -66,7 +67,7 @@ const SwapGrid: React.FC<Props> = ({ storageKey, items, className = '' }) => {
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
       <SortableContext items={ids} strategy={rectSwappingStrategy}>
-        <div className={`grid grid-flow-dense items-start ${className}`}>
+        <div className={`swap-grid-div-3 ${className}`}>
           {shown.map((item) => (
             <Movable key={item.id} item={item} />
           ))}

@@ -1,0 +1,13 @@
+/* Styles for NotPublishedPage.tsx */
+
+.not-published-page-div {
+  @apply min-h-screen flex flex-col items-center justify-center gap-2 p-6 text-center;
+}
+
+.not-published-page-h1 {
+  @apply text-2xl font-heading font-bold text-neutral-800;
+}
+
+.not-published-page-p {
+  @apply text-neutral-600;
+}

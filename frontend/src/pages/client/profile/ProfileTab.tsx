@@ -8,6 +8,7 @@ import { updateProfile } from '@/store/slices/authSlice';
 import { userSchemas } from '@/lib/validations';
 import { attempt } from '@/lib/attempt';
 import { US_STATES } from '@/lib/format';
+import './ProfileTab.css';
 
 const FIELDS: Field[] = [
   { name: 'firstName', label: 'First name', required: true },
@@ -33,9 +34,9 @@ const ProfileTab: React.FC = () => {
 
   return (
     <Card title="Personal information">
-      <div className="mb-4 flex justify-end">
+      <div className="profile-tab-div">
         <Button variant="outline" onClick={() => setEditing(!editing)}>
-          {editing ? <X className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
+          {editing ? <X className="profile-tab-x" /> : <Edit className="profile-tab-x" />}
           {editing ? 'Cancel' : 'Edit Profile'}
         </Button>
       </div>

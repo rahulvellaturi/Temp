@@ -1,0 +1,37 @@
+/* Styles for Documents.tsx */
+
+.documents-upload {
+  @apply mr-2 h-4 w-4;
+}
+
+.documents-div {
+  @apply space-y-6;
+}
+
+.documents-div-2 {
+  @apply flex flex-wrap gap-3;
+}
+
+.documents-div-3 {
+  @apply grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6;
+}
+
+.documents-button {
+  @apply rounded-lg border border-neutral-200 p-3 text-left hover:border-primary;
+}
+
+.documents-span {
+  @apply block text-sm font-medium;
+}
+
+.documents-span-2 {
+  @apply text-2xl font-bold;
+}
+
+.documents-div-4 {
+  @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.documents-div-5 {
+  @apply space-y-3;
+}

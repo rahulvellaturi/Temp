@@ -1,0 +1,17 @@
+/* Styles for FormLabel.tsx */
+
+.form-label-label {
+  @apply text-sm font-medium leading-none;
+}
+
+.form-label-label-2 {
+  @apply text-neutral-700;
+}
+
+.form-label-label-3 {
+  @apply text-neutral-400;
+}
+
+.form-label-span {
+  @apply text-red-500 ml-1;
+}

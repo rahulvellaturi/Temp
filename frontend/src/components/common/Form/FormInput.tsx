@@ -1,6 +1,7 @@
 import React, { forwardRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Eye, EyeOff, Search, X } from 'lucide-react';
+import './FormInput.css';
 
 export interface FormInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   variant?: 'default' | 'search' | 'password';
@@ -45,23 +46,23 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     }, [variant, showPassword, type]);
 
     const sizeClasses = {
-      sm: 'h-8 px-3 text-sm',
-      md: 'h-10 px-4 text-sm',
-      lg: 'h-12 px-4 text-base',
+      sm: 'form-input-size-classes',
+      md: 'form-input-size-classes-2',
+      lg: 'form-input-size-classes-3',
     };
 
     const baseClasses = cn(
-      'flex w-full rounded-md border bg-white transition-colors',
-      'file:border-0 file:bg-transparent file:text-sm file:font-medium',
-      'placeholder:text-neutral-500',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-      'disabled:cursor-not-allowed disabled:opacity-50',
+      'form-input-base-classes',
+      'form-input-base-classes-2',
+      'form-input-base-classes-3',
+      'form-input-base-classes-4',
+      'form-input-base-classes-5',
       sizeClasses[size],
       {
-        'border-neutral-300 focus-visible:ring-primary': !error,
-        'border-red-500 focus-visible:ring-red-500': error,
-        'pl-10': leftIcon || variant === 'search',
-        'pr-10': rightIcon || clearable || variant === 'password' || loading,
+        'form-input-base-classes-6': !error,
+        'form-input-base-classes-7': error,
+        'form-input-base-classes-8': leftIcon || variant === 'search',
+        'form-input-base-classes-9': rightIcon || clearable || variant === 'password' || loading,
       },
       className
     );
@@ -77,11 +78,11 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     };
 
     return (
-      <div className="relative">
+      <div className="form-input-div">
         {/* Left Icon */}
         {(leftIcon || variant === 'search') && (
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500">
-            {leftIcon || (variant === 'search' && <Search className="h-4 w-4" />)}
+          <div className="form-input-div-2">
+            {leftIcon || (variant === 'search' && <Search className="form-input-search" />)}
           </div>
         )}
 
@@ -96,10 +97,10 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
         />
 
         {/* Right Icons */}
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center space-x-1">
+        <div className="form-input-div-3">
           {/* Loading Spinner */}
           {loading && (
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-neutral-300 border-t-primary" />
+            <div className="form-input-div-4" />
           )}
 
           {/* Clear Button */}
@@ -107,10 +108,10 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             <button
               type="button"
               onClick={handleClear}
-              className="text-neutral-500 hover:text-neutral-700 transition-colors"
+              className="form-input-button"
               tabIndex={-1}
             >
-              <X className="h-4 w-4" />
+              <X className="form-input-search" />
             </button>
           )}
 
@@ -119,16 +120,16 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             <button
               type="button"
               onClick={togglePasswordVisibility}
-              className="text-neutral-500 hover:text-neutral-700 transition-colors"
+              className="form-input-button"
               tabIndex={-1}
             >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {showPassword ? <EyeOff className="form-input-search" /> : <Eye className="form-input-search" />}
             </button>
           )}
 
           {/* Custom Right Icon */}
           {rightIcon && !loading && !clearable && variant !== 'password' && (
-            <div className="text-neutral-500">
+            <div className="form-input-div-5">
               {rightIcon}
             </div>
           )}

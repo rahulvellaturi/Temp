@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import SwapGrid, { SwapItem } from '@/components/kit/SwapGrid';
 import { axis, ChartCard, ChartTip } from '@/components/kit/charts';
 import { roleName } from '@/lib/permissions';
+import './Insights.css';
 
 interface Slice {
   name: string;
@@ -28,7 +29,7 @@ const Premiums: React.FC<{ revenue: Analytics['revenue'] }> = ({ revenue }) => {
   return (
     <ChartCard
       title="Premiums collected, last 12 months"
-      aside={<p className="text-right text-xl font-bold text-neutral-900">{money(total)}</p>}
+      aside={<p className="insights-p">{money(total)}</p>}
     >
       <ResponsiveContainer width="100%" height={220}>
         <AreaChart data={revenue} margin={{ top: 8, right: 8 }}>
@@ -63,7 +64,7 @@ const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
 
   return (
     <ChartCard title="Policy mix">
-      <div className="relative">
+      <div className="insights-div">
         <ResponsiveContainer width="100%" height={170}>
           <PieChart>
             <Pie data={slices} dataKey="value" nameKey="name" innerRadius={58} outerRadius={80} paddingAngle={2} cornerRadius={6}
@@ -76,19 +77,19 @@ const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
           </PieChart>
         </ResponsiveContainer>
         {/* The hole shows the total, or the slice being pointed at */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-neutral-900">{focus ? focus.value : total}</span>
-          <span className="text-xs text-neutral-500">{focus ? `${roleName(focus.name)} · ${share(focus.value)}%` : 'policies'}</span>
+        <div className="insights-div-2">
+          <span className="insights-span">{focus ? focus.value : total}</span>
+          <span className="insights-span-2">{focus ? `${roleName(focus.name)} · ${share(focus.value)}%` : 'policies'}</span>
         </div>
       </div>
-      <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+      <ul className="insights-ul">
         {slices.map((s, i) => (
-          <li key={s.name} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(undefined)} className="flex items-center gap-2">
-            <svg className="h-2.5 w-2.5 shrink-0 rounded-sm" aria-hidden="true">
+          <li key={s.name} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(undefined)} className="insights-li">
+            <svg className="insights-svg" aria-hidden="true">
               <rect width="100%" height="100%" fill={color(s.name)} />
             </svg>
-            <span className="text-neutral-600">{roleName(s.name)}</span>
-            <span className="ml-auto font-semibold text-neutral-900">{share(s.value)}%</span>
+            <span className="insights-span-3">{roleName(s.name)}</span>
+            <span className="insights-span-4">{share(s.value)}%</span>
           </li>
         ))}
       </ul>
@@ -126,16 +127,16 @@ const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
 
   const charts: SwapItem[] = data
     ? [
-        { id: 'revenue', size: 'h-80 lg:col-span-3', content: <Premiums revenue={data.revenue} /> },
-        { id: 'policy-mix', size: 'h-80', content: <PolicyMix slices={data.policiesByType} /> },
-        { id: 'claim-stages', size: 'h-80 lg:col-span-2', content: <ClaimStages stages={data.claimsByStatus} /> },
+        { id: 'revenue', size: 'insights-charts', content: <Premiums revenue={data.revenue} /> },
+        { id: 'policy-mix', size: 'insights-charts-2', content: <PolicyMix slices={data.policiesByType} /> },
+        { id: 'claim-stages', size: 'insights-charts-3', content: <ClaimStages stages={data.claimsByStatus} /> },
       ]
     : [];
 
   return (
     <SwapGrid
       storageKey="assureme-dashboard-cards"
-      className="grid-cols-1 gap-6 lg:grid-cols-3"
+      className="insights-swap-grid"
       items={[...cards, ...charts]}
     />
   );

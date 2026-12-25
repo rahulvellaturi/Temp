@@ -1,0 +1,17 @@
+/* Styles for PageHeader.tsx */
+
+.page-header-div {
+  @apply flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start mb-6;
+}
+
+.page-header-h1 {
+  @apply text-2xl font-heading font-bold text-neutral-800;
+}
+
+.page-header-p {
+  @apply text-neutral-600 mt-1;
+}
+
+.page-header-div-2 {
+  @apply flex flex-wrap gap-2;
+}

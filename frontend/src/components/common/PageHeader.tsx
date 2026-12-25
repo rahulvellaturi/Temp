@@ -1,4 +1,5 @@
 import React from 'react';
+import './PageHeader.css';
 
 interface PageHeaderProps {
   title: string;
@@ -8,19 +9,19 @@ interface PageHeaderProps {
 
 const PageHeader: React.FC<PageHeaderProps> = ({ title, description, actions }) => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start mb-6">
+    <div className="page-header-div">
       <div>
-        <h1 className="text-2xl font-heading font-bold text-neutral-800">
+        <h1 className="page-header-h1">
           {title}
         </h1>
         {description && (
-          <p className="text-neutral-600 mt-1">
+          <p className="page-header-p">
             {description}
           </p>
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap gap-2">
+        <div className="page-header-div-2">
           {actions}
         </div>
       )}

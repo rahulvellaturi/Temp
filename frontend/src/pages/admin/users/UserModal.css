@@ -1,0 +1,5 @@
+/* Styles for UserModal.tsx */
+
+.user-modal-div {
+  @apply flex flex-wrap justify-end gap-3;
+}

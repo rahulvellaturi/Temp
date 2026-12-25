@@ -9,6 +9,7 @@ import { authSchemas } from '@/lib/validations';
 import { attempt } from '@/lib/attempt';
 import { label } from '@/lib/format';
 import { downloadPdf } from '@/lib/pdf';
+import './SecurityTab.css';
 
 const SecurityTab: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -37,17 +38,17 @@ const SecurityTab: React.FC = () => {
   return (
     <Card title="Security & data">
       {rows.map(({ title, note, icon: Icon, button, run }) => (
-        <div key={title} className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 py-3">
+        <div key={title} className="security-tab-div">
           <div>
-            <h4 className="font-medium">{title}</h4>
-            <p className="text-sm text-neutral-600">{note}</p>
+            <h4 className="security-tab-h4">{title}</h4>
+            <p className="security-tab-p">{note}</p>
           </div>
           <Button variant="outline" onClick={run}>
-            <Icon className="mr-2 h-4 w-4" /> {button}
+            <Icon className="security-tab-icon" /> {button}
           </Button>
         </div>
       ))}
-      <p className="pt-3 text-sm text-neutral-500">To delete your account or set up two-factor authentication, contact support.</p>
+      <p className="security-tab-p-2">To delete your account or set up two-factor authentication, contact support.</p>
       {changing && (
         <FormDialog
           title="Change Password"

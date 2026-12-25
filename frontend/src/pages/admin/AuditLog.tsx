@@ -5,6 +5,7 @@ import PageHeader from '@/components/common/PageHeader';
 import Table from '@/components/kit/Table';
 import { toast } from '@/components/ui/toaster';
 import { roleName } from '@/lib/permissions';
+import './AuditLog.css';
 
 interface Entry {
   id: string;
@@ -25,7 +26,7 @@ const AuditLog: React.FC = () => {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="audit-log-div">
       <PageHeader title="Audit log" description="The last 100 changes made by staff" />
       <Card>
         <Table

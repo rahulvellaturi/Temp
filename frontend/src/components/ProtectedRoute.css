@@ -1,0 +1,9 @@
+/* Styles for ProtectedRoute.tsx */
+
+.protected-route-div {
+  @apply min-h-screen flex items-center justify-center;
+}
+
+.protected-route-div-2 {
+  @apply text-lg;
+}

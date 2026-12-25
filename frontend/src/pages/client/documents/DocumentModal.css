@@ -1,0 +1,13 @@
+/* Styles for DocumentModal.tsx */
+
+.document-modal-div {
+  @apply flex flex-wrap justify-end gap-3;
+}
+
+.document-modal-star {
+  @apply mr-2 h-4 w-4;
+}
+
+.document-modal-star-2 {
+  @apply fill-yellow-400 text-yellow-400;
+}

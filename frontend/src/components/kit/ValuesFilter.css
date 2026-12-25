@@ -1,0 +1,141 @@
+/* Styles for ValuesFilter.tsx */
+
+.values-filter-span {
+  @apply flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400;
+}
+
+.values-filter-span-2 {
+  @apply border-neutral-300 bg-white;
+}
+
+.values-filter-span-3 {
+  @apply border-indigo-600 bg-indigo-600 text-white;
+}
+
+.values-filter-check {
+  @apply h-3 w-3;
+}
+
+.values-filter-button {
+  @apply flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 font-medium transition;
+}
+
+.values-filter-button-2 {
+  @apply border-transparent bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow;
+}
+
+.values-filter-button-3 {
+  @apply border-neutral-200 text-neutral-600 hover:border-indigo-300 hover:bg-indigo-50;
+}
+
+.values-filter-icon {
+  @apply h-4 w-4;
+}
+
+.values-filter-div {
+  @apply w-72 overflow-hidden rounded-xl bg-white text-sm;
+}
+
+.values-filter-div-2 {
+  @apply flex items-center justify-between px-4 py-3 text-white;
+}
+
+.values-filter-p {
+  @apply font-semibold;
+}
+
+.values-filter-p-2 {
+  @apply text-xs text-emerald-300;
+}
+
+.values-filter-button-4 {
+  @apply rounded-full p-1 hover:bg-white/20;
+}
+
+.values-filter-div-3 {
+  @apply space-y-2 p-3;
+}
+
+.values-filter-div-4 {
+  @apply flex gap-2;
+}
+
+.values-filter-div-5 {
+  @apply relative;
+}
+
+.values-filter-search {
+  @apply absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400;
+}
+
+.values-filter-input {
+  @apply w-full rounded-lg border border-neutral-200 bg-neutral-50 py-2 pl-8 pr-8 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200;
+}
+
+.values-filter-button-5 {
+  @apply absolute right-2.5 top-2.5 text-neutral-400 hover:text-neutral-700;
+}
+
+.values-filter-label {
+  @apply flex cursor-pointer items-center gap-2 border-b border-neutral-100 px-2 pb-2 font-medium;
+}
+
+.values-filter-input-2 {
+  @apply sr-only;
+}
+
+.values-filter-div-6 {
+  @apply max-h-44 overflow-y-auto;
+}
+
+.values-filter-div-7 {
+  @apply relative flex items-center rounded-lg hover:bg-indigo-50;
+}
+
+.values-filter-bar {
+  @apply absolute left-0 top-1 h-[calc(100%-0.5rem)] w-full;
+}
+
+.values-filter-bar-2 {
+  @apply fill-indigo-100/60;
+}
+
+.values-filter-label-2 {
+  @apply relative flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5;
+}
+
+.values-filter-span-4 {
+  @apply truncate;
+}
+
+.values-filter-span-5 {
+  @apply text-neutral-900;
+}
+
+.values-filter-span-6 {
+  @apply text-neutral-400;
+}
+
+.values-filter-button-6 {
+  @apply relative px-1 text-xs font-semibold text-indigo-600 opacity-0 focus:opacity-100 group-hover:opacity-100;
+}
+
+.values-filter-span-7 {
+  @apply relative mr-2 rounded-full bg-neutral-100 px-2 text-xs text-neutral-600;
+}
+
+.values-filter-p-3 {
+  @apply py-4 text-center text-neutral-500;
+}
+
+.values-filter-div-8 {
+  @apply flex items-center justify-between border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-xs;
+}
+
+.values-filter-span-8 {
+  @apply text-neutral-600;
+}
+
+.values-filter-button-7 {
+  @apply font-semibold text-indigo-600 disabled:text-neutral-300;
+}

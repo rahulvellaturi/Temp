@@ -1,0 +1,9 @@
+/* Styles for FormError.tsx */
+
+.form-error-div {
+  @apply flex items-center space-x-1 text-sm text-red-600;
+}
+
+.form-error-alert-circle {
+  @apply h-4 w-4 flex-shrink-0;
+}
