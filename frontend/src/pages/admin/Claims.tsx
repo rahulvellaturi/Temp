@@ -27,7 +27,7 @@ const exportClaims = (claims: Claim[]) =>
     'assureme-claims',
     'Claim list',
     claims.map((c) => [c.claimNumber, label(c.status), claimant(c), label(c.policy?.policyType), money(c.payoutAmount)]),
-    ['Claim number', 'Status', 'Client', 'Type', 'Amount']
+    ['Claim number', 'Status', 'Customer', 'Type', 'Amount']
   );
 
 const AdminClaims: React.FC = () => {
@@ -62,14 +62,14 @@ const AdminClaims: React.FC = () => {
           { label: 'Rejected', value: count('REJECTED'), icon: XCircle, color: 'text-red-500' },
         ]}
       />
-      <FilterBar {...bar} placeholder="Number, claimant, description..." />
+      <FilterBar {...bar} placeholder="Number, customer, description..." />
       <Card title={`Claims (${rows.length})`}>
         <Table
           rows={rows}
           empty="No claims match these filters."
           columns={[
             ['Claim', (c) => <span className="font-medium">{c.claimNumber}</span>, { minWidth: 220 }],
-            ['Claimant', (c) => claimant(c)],
+            ['Customer', (c) => claimant(c)],
             ['Type', (c) => label(c.policy?.policyType), { minWidth: 120 }],
             ['Status', (c) => <StatusBadge status={c.status} />, { minWidth: 200 }],
             ['Description', (c) => <p className="line-clamp-2" title={c.description}>{c.description}</p>, { minWidth: 240, flex: 2 }],

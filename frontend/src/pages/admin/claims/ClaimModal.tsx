@@ -15,7 +15,7 @@ const pairs = (c: Claim): [string, string][] => [
   ['Status', label(c.status)],
   ['Amount', money(c.payoutAmount)],
   ['Policy number', c.policy?.policyNumber ?? 'N/A'],
-  ['Claimant', claimant(c)],
+  ['Customer', claimant(c)],
   ['Email', c.user?.email ?? 'N/A'],
   ['Adjuster', c.assignedAdjuster ? `${c.assignedAdjuster.firstName} ${c.assignedAdjuster.lastName}` : 'Not assigned'],
   ['Incident date', day(c.incidentDate?.slice(0, 10) + 'T00:00:00')],
