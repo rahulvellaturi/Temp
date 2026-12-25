@@ -249,8 +249,32 @@ export const fetchClientDashboard = async () => {
   };
 };
 
+/** Demo mode only: files stay in the browser until a refresh, visible to the login that added them. */
+const demoUploads: Array<{ owner: string | null; record: ApiDocument }> = [];
+
+export const uploadDocument = async (file: File, documentType: ApiDocument['documentType']) => {
+  if (ENV.DEMO_MODE) {
+    const record = {
+      id: `demo-${Date.now()}`,
+      filename: file.name,
+      documentType,
+      fileSize: file.size,
+      uploadedAt: new Date().toISOString(),
+      url: URL.createObjectURL(file),
+    } as ApiDocument;
+    demoUploads.unshift({ owner: localStorage.getItem('token'), record });
+    return;
+  }
+  const form = new FormData();
+  form.append('file', file);
+  form.append('documentType', documentType);
+  await api.post('/documents/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+};
+
 export const fetchClientDocuments = async () => {
-  const documents: ApiDocument[] = (await api.get('/documents')).data.documents;
+  const saved: ApiDocument[] = (await api.get('/documents')).data.documents;
+  const token = localStorage.getItem('token');
+  const documents = [...demoUploads.filter((u) => u.owner === token).map((u) => u.record), ...saved];
   const types = {
     POLICY_CONTRACT: 'POLICY',
     DECLARATION_PAGE: 'POLICY',
