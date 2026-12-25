@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Sector, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '@/lib/api';
-import Card from '@/components/common/Card';
 import SwapGrid, { SwapItem } from '@/components/kit/SwapGrid';
+import { axis, ChartCard, ChartTip } from '@/components/kit/charts';
 import { roleName } from '@/lib/permissions';
 
 interface Slice {
@@ -15,9 +15,105 @@ interface Analytics {
   claimsByStatus: Slice[];
 }
 
-const COLORS = ['#4f46e5', '#0891b2', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
+// Color belongs to the policy type, not to its position. Checked for color-blind separation.
+const TYPE_COLORS: Record<string, string> = { AUTO: '#4f46e5', HOME: '#0d9488', LIFE: '#d97706', HEALTH: '#0284c7', OTHER: '#db2777' };
+const STAGES = ['SUBMITTED', 'UNDER_REVIEW', 'ADJUSTER_ASSIGNED', 'APPROVED', 'PAID', 'REJECTED', 'CLOSED'];
 const money = (v: number) => `$${Math.round(v).toLocaleString()}`;
+const shortMoney = (v: number) => (v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : `$${v}`);
 const month = (value: string) => new Date(`${value}-15`).toLocaleString('en-US', { month: 'short' });
+const monthYear = (value: string) => new Date(`${value}-15`).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+const Premiums: React.FC<{ revenue: Analytics['revenue'] }> = ({ revenue }) => {
+  const total = revenue.reduce((sum, r) => sum + r.amount, 0);
+  return (
+    <ChartCard
+      title="Premiums collected, last 12 months"
+      aside={<p className="text-right text-xl font-bold text-neutral-900">{money(total)}</p>}
+    >
+      <ResponsiveContainer width="100%" height={220}>
+        <AreaChart data={revenue} margin={{ top: 8, right: 8 }}>
+          <defs>
+            <linearGradient id="premiumFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="#0d9488" stopOpacity={0.02} />
+            </linearGradient>
+            <linearGradient id="premiumLine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#4f46e5" />
+              <stop offset="100%" stopColor="#0d9488" />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="#eef2f7" />
+          <XAxis dataKey="month" tickFormatter={month} {...axis} />
+          <YAxis tickFormatter={shortMoney} width={48} {...axis} />
+          <Tooltip content={<ChartTip title={monthYear} value={money} />} cursor={{ stroke: '#4f46e5', strokeDasharray: '4 4' }} />
+          <Area type="monotone" dataKey="amount" stroke="url(#premiumLine)" strokeWidth={3} fill="url(#premiumFill)"
+            activeDot={{ r: 6, fill: '#4f46e5', stroke: '#fff', strokeWidth: 3 }} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  );
+};
+
+const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
+  const [hover, setHover] = useState<number>();
+  const total = slices.reduce((sum, s) => sum + s.value, 0);
+  const share = (value: number) => Math.round((value / (total || 1)) * 100);
+  const focus = hover === undefined ? undefined : slices[hover];
+  const color = (name: string) => TYPE_COLORS[name] ?? '#64748b';
+
+  return (
+    <ChartCard title="Policy mix">
+      <div className="relative">
+        <ResponsiveContainer width="100%" height={170}>
+          <PieChart>
+            <Pie data={slices} dataKey="value" nameKey="name" innerRadius={58} outerRadius={80} paddingAngle={2} cornerRadius={6}
+              stroke="none" activeIndex={hover} activeShape={(props: any) => <Sector {...props} outerRadius={props.outerRadius + 6} />}
+              onMouseEnter={(_: unknown, index: number) => setHover(index)} onMouseLeave={() => setHover(undefined)}>
+              {slices.map((s) => (
+                <Cell key={s.name} fill={color(s.name)} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        {/* The hole shows the total, or the slice being pointed at */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-2xl font-bold text-neutral-900">{focus ? focus.value : total}</span>
+          <span className="text-xs text-neutral-500">{focus ? `${roleName(focus.name)} · ${share(focus.value)}%` : 'policies'}</span>
+        </div>
+      </div>
+      <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+        {slices.map((s, i) => (
+          <li key={s.name} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(undefined)} className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color(s.name) }} />
+            <span className="text-neutral-600">{roleName(s.name)}</span>
+            <span className="ml-auto font-semibold text-neutral-900">{share(s.value)}%</span>
+          </li>
+        ))}
+      </ul>
+    </ChartCard>
+  );
+};
+
+const ClaimStages: React.FC<{ stages: Slice[] }> = ({ stages }) => (
+  <ChartCard title="Claims by stage">
+    <ResponsiveContainer width="100%" height={240}>
+      <BarChart data={[...stages].sort((a, b) => STAGES.indexOf(a.name) - STAGES.indexOf(b.name))} layout="vertical" margin={{ right: 28 }}>
+        <defs>
+          <linearGradient id="stageFill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#4f46e5" />
+            <stop offset="100%" stopColor="#0d9488" />
+          </linearGradient>
+        </defs>
+        <XAxis type="number" hide allowDecimals={false} />
+        <YAxis type="category" dataKey="name" tickFormatter={roleName} width={124} {...axis} />
+        <Tooltip content={<ChartTip title={roleName} value={(v) => `${v} ${v === 1 ? 'claim' : 'claims'}`} />} cursor={{ fill: '#f1f5f9' }} />
+        <Bar dataKey="value" barSize={16} radius={[0, 8, 8, 0]} fill="url(#stageFill)" background={{ fill: '#f8fafc', radius: 8 }}>
+          <LabelList dataKey="value" position="right" fill="#334155" fontSize={12} fontWeight={600} />
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  </ChartCard>
+);
 
 const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
   const [data, setData] = useState<Analytics>();
@@ -26,64 +122,11 @@ const Insights: React.FC<{ cards: SwapItem[] }> = ({ cards }) => {
     api.get('/admin/analytics').then((r) => setData(r.data)).catch(() => setData(undefined));
   }, []);
 
-
   const charts: SwapItem[] = data
     ? [
-        { id: 'revenue', size: 'h-80 lg:col-span-3', content: (
-      <Card className="p-5">
-        <h3 className="mb-4 font-semibold text-neutral-800">Premiums collected, last 12 months</h3>
-        <ResponsiveContainer width="100%" height={240}>
-          <AreaChart data={data.revenue}>
-            <defs>
-              <linearGradient id="premium" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.45} />
-                <stop offset="100%" stopColor="#4f46e5" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <XAxis dataKey="month" tickFormatter={month} fontSize={12} />
-            <YAxis tickFormatter={money} fontSize={12} width={60} />
-            <Tooltip formatter={(v: number) => money(v)} labelFormatter={month} />
-            <Area type="monotone" dataKey="amount" name="Premiums" stroke="#4f46e5" strokeWidth={3} fill="url(#premium)" />
-          </AreaChart>
-        </ResponsiveContainer>
-      </Card>
-        ) },
-        { id: 'policy-mix', size: 'h-80', content: (
-      <Card className="p-5">
-        <h3 className="mb-2 font-semibold text-neutral-800">Policy mix</h3>
-        <ResponsiveContainer width="100%" height={200}>
-          <PieChart>
-            <Pie data={data.policiesByType} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3}>
-              {data.policiesByType.map((s, i) => (
-                <Cell key={s.name} fill={COLORS[i % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="flex flex-wrap justify-center gap-3 text-xs">
-          {data.policiesByType.map((s, i) => (
-            <span key={s.name} className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
-              {roleName(s.name)} {s.value}
-            </span>
-          ))}
-        </div>
-      </Card>
-        ) },
-        { id: 'claim-stages', size: 'h-80 lg:col-span-2', content: (
-      <Card className="p-5">
-        <h3 className="mb-2 font-semibold text-neutral-800">Claims by stage</h3>
-        <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={data.claimsByStatus} layout="vertical">
-            <XAxis type="number" allowDecimals={false} fontSize={12} />
-            <YAxis type="category" dataKey="name" tickFormatter={roleName} width={120} fontSize={11} />
-            <Tooltip labelFormatter={roleName} />
-            <Bar dataKey="value" name="Claims" radius={[0, 8, 8, 0]} fill="#0891b2" />
-          </BarChart>
-        </ResponsiveContainer>
-      </Card>
-        ) },
+        { id: 'revenue', size: 'h-80 lg:col-span-3', content: <Premiums revenue={data.revenue} /> },
+        { id: 'policy-mix', size: 'h-80', content: <PolicyMix slices={data.policiesByType} /> },
+        { id: 'claim-stages', size: 'h-80 lg:col-span-2', content: <ClaimStages stages={data.claimsByStatus} /> },
       ]
     : [];
 
