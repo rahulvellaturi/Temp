@@ -1,12 +1,10 @@
 import React, { useMemo, useRef } from 'react';
-import { AllCommunityModule, ColDef, ModuleRegistry, themeQuartz } from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import ValuesFilter from './ValuesFilter';
 import './Table.css';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
-
-const theme = themeQuartz.withParams({ accentColor: '#4f46e5', fontFamily: 'inherit', fontSize: 14 });
 
 export type Column<T> = [heading: string, cell: (row: T) => React.ReactNode, layout?: Pick<ColDef, 'flex' | 'minWidth'>];
 
@@ -72,7 +70,6 @@ function Table<T extends { id: string }>({ columns, rows, empty = 'Nothing to sh
 
   return (
     <AgGridReact<T>
-      theme={theme}
       popupParent={document.body}
       rowData={rows}
       columnDefs={definitions}

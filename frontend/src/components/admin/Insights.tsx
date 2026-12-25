@@ -16,8 +16,6 @@ interface Analytics {
   claimsByStatus: Slice[];
 }
 
-// Color belongs to the policy type, not to its position. Checked for color-blind separation.
-const TYPE_COLORS: Record<string, string> = { AUTO: '#4f46e5', HOME: '#0d9488', LIFE: '#d97706', HEALTH: '#0284c7', OTHER: '#db2777' };
 const STAGES = ['SUBMITTED', 'UNDER_REVIEW', 'ADJUSTER_ASSIGNED', 'APPROVED', 'PAID', 'REJECTED', 'CLOSED'];
 const money = (v: number) => `$${Math.round(v).toLocaleString()}`;
 const shortMoney = (v: number) => (v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : `$${v}`);
@@ -35,20 +33,20 @@ const Premiums: React.FC<{ revenue: Analytics['revenue'] }> = ({ revenue }) => {
         <AreaChart data={revenue} margin={{ top: 8, right: 8 }}>
           <defs>
             <linearGradient id="premiumFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#0d9488" stopOpacity={0.02} />
+              <stop offset="0%" className="insights-fade-from" />
+              <stop offset="100%" className="insights-fade-to" />
             </linearGradient>
             <linearGradient id="premiumLine" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#4f46e5" />
-              <stop offset="100%" stopColor="#0d9488" />
+              <stop offset="0%" className="insights-from" />
+              <stop offset="100%" className="insights-to" />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#eef2f7" />
+          <CartesianGrid vertical={false} />
           <XAxis dataKey="month" tickFormatter={month} {...axis} />
           <YAxis tickFormatter={shortMoney} width={48} {...axis} />
-          <Tooltip content={<ChartTip title={monthYear} value={money} />} cursor={{ stroke: '#4f46e5', strokeDasharray: '4 4' }} />
-          <Area type="monotone" dataKey="amount" stroke="url(#premiumLine)" strokeWidth={3} fill="url(#premiumFill)"
-            activeDot={{ r: 6, fill: '#4f46e5', stroke: '#fff', strokeWidth: 3 }} />
+          <Tooltip content={<ChartTip title={monthYear} value={money} />} />
+          <Area type="monotone" dataKey="amount" stroke="url(#premiumLine)" fill="url(#premiumFill)"
+            activeDot={{ r: 6 }} />
         </AreaChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -60,7 +58,8 @@ const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   const share = (value: number) => Math.round((value / (total || 1)) * 100);
   const focus = hover === undefined ? undefined : slices[hover];
-  const color = (name: string) => TYPE_COLORS[name] ?? '#64748b';
+  // Color belongs to the policy type, not to its position (see Insights.css)
+  const color = (name: string) => `insights-type insights-type-${name}`;
 
   return (
     <ChartCard title="Policy mix">
@@ -68,10 +67,10 @@ const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
         <ResponsiveContainer width="100%" height={170}>
           <PieChart>
             <Pie data={slices} dataKey="value" nameKey="name" innerRadius={58} outerRadius={80} paddingAngle={2} cornerRadius={6}
-              stroke="none" activeIndex={hover} activeShape={(props: any) => <Sector {...props} outerRadius={props.outerRadius + 6} />}
+              activeIndex={hover} activeShape={(props: any) => <Sector {...props} outerRadius={props.outerRadius + 6} />}
               onMouseEnter={(_: unknown, index: number) => setHover(index)} onMouseLeave={() => setHover(undefined)}>
               {slices.map((s) => (
-                <Cell key={s.name} fill={color(s.name)} />
+                <Cell key={s.name} className={color(s.name)} />
               ))}
             </Pie>
           </PieChart>
@@ -86,7 +85,7 @@ const PolicyMix: React.FC<{ slices: Slice[] }> = ({ slices }) => {
         {slices.map((s, i) => (
           <li key={s.name} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(undefined)} className="insights-li">
             <svg className="insights-svg" aria-hidden="true">
-              <rect width="100%" height="100%" fill={color(s.name)} />
+              <rect width="100%" height="100%" className={color(s.name)} />
             </svg>
             <span className="insights-span-3">{roleName(s.name)}</span>
             <span className="insights-span-4">{share(s.value)}%</span>
@@ -103,15 +102,15 @@ const ClaimStages: React.FC<{ stages: Slice[] }> = ({ stages }) => (
       <BarChart data={[...stages].sort((a, b) => STAGES.indexOf(a.name) - STAGES.indexOf(b.name))} layout="vertical" margin={{ right: 28 }}>
         <defs>
           <linearGradient id="stageFill" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#4f46e5" />
-            <stop offset="100%" stopColor="#0d9488" />
+            <stop offset="0%" className="insights-from" />
+            <stop offset="100%" className="insights-to" />
           </linearGradient>
         </defs>
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="name" tickFormatter={roleName} width={124} {...axis} />
-        <Tooltip content={<ChartTip title={roleName} value={(v) => `${v} ${v === 1 ? 'claim' : 'claims'}`} />} cursor={{ fill: '#f1f5f9' }} />
-        <Bar dataKey="value" barSize={16} radius={[0, 8, 8, 0]} fill="url(#stageFill)" background={{ fill: '#f8fafc', radius: 8 }}>
-          <LabelList dataKey="value" position="right" fill="#334155" fontSize={12} fontWeight={600} />
+        <Tooltip content={<ChartTip title={roleName} value={(v) => `${v} ${v === 1 ? 'claim' : 'claims'}`} />} />
+        <Bar dataKey="value" barSize={16} radius={[0, 8, 8, 0]} fill="url(#stageFill)" background={{ radius: 8 }}>
+          <LabelList dataKey="value" position="right" />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

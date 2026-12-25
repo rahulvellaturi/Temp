@@ -49,10 +49,10 @@ const Dashboard: React.FC = () => {
       )}
       <StatGrid
         stats={[
-          { label: 'Total policies', value: stats.totalPolicies, icon: Shield, color: 'text-indigo-500' },
-          { label: 'Active claims', value: stats.activeClaims, icon: FileText, color: 'text-yellow-500' },
-          { label: 'Pending payments', value: stats.pendingPayments, icon: CreditCard, color: 'text-red-500' },
-          { label: 'Total coverage', value: `$${(stats.totalCoverage / 1_000_000).toFixed(1)}M`, icon: TrendingUp, color: 'text-green-500' },
+          { label: 'Total policies', value: stats.totalPolicies, icon: Shield, color: 'client-dashboard-stat-grid' },
+          { label: 'Active claims', value: stats.activeClaims, icon: FileText, color: 'client-dashboard-stat-grid-2' },
+          { label: 'Pending payments', value: stats.pendingPayments, icon: CreditCard, color: 'client-dashboard-stat-grid-3' },
+          { label: 'Total coverage', value: `$${(stats.totalCoverage / 1_000_000).toFixed(1)}M`, icon: TrendingUp, color: 'client-dashboard-stat-grid-4' },
         ]}
       />
       <IdCards policies={policies as React.ComponentProps<typeof IdCards>['policies']} holder={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`} />

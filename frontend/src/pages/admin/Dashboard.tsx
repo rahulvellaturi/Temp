@@ -57,26 +57,26 @@ const AdminDashboard: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Total users', value: stats.totalUsers, icon: Users, color: 'text-indigo-500', note: `+${stats.userGrowth}% this month` },
-          { label: 'Active policies', value: stats.activePolicies, icon: Shield, color: 'text-green-500', note: `+${stats.policyGrowth}% this month` },
-          { label: 'Pending claims', value: stats.pendingClaims, icon: FileText, color: 'text-orange-500', note: `Avg ${stats.averageClaimTime} days` },
-          { label: 'Monthly revenue', value: money(stats.monthlyRevenue), icon: DollarSign, color: 'text-purple-500', note: 'Completed payments' },
+          { label: 'Total users', value: stats.totalUsers, icon: Users, color: 'admin-dashboard-stat-grid', note: `+${stats.userGrowth}% this month` },
+          { label: 'Active policies', value: stats.activePolicies, icon: Shield, color: 'admin-dashboard-stat-grid-2', note: `+${stats.policyGrowth}% this month` },
+          { label: 'Pending claims', value: stats.pendingClaims, icon: FileText, color: 'admin-dashboard-stat-grid-3', note: `Avg ${stats.averageClaimTime} days` },
+          { label: 'Monthly revenue', value: money(stats.monthlyRevenue), icon: DollarSign, color: 'admin-dashboard-stat-grid-4', note: 'Completed payments' },
         ]}
       />
       <p className="admin-dashboard-p">Drag a card onto another to swap their places.</p>
       <Insights
         cards={[
-          { id: 'user-activity', size: 'h-44', content: (
+          { id: 'user-activity', size: 'admin-dashboard-insights', content: (
         <Card title="User activity">
           <Meter label="Active users" value={stats.activeUsers} percent={activeShare} color="dashboard-meter-teal" note={`${stats.totalUsers - stats.activeUsers} inactive`} />
         </Card>
           ) },
-          { id: 'claim-resolution', size: 'h-44', content: (
+          { id: 'claim-resolution', size: 'admin-dashboard-insights', content: (
         <Card title="Claim resolution">
           <Meter label="Resolution rate" value={`${stats.totalClaims} claims`} percent={stats.claimResolutionRate} color="dashboard-meter-indigo" note="filed in total" />
         </Card>
           ) },
-          { id: 'revenue-totals', size: 'h-44', content: (
+          { id: 'revenue-totals', size: 'admin-dashboard-insights', content: (
         <Card title="Revenue">
           <p className="admin-dashboard-p-2">Total: <strong>{money(stats.totalRevenue)}</strong></p>
           <p className="admin-dashboard-p-2">This month: <strong>{money(stats.monthlyRevenue)}</strong></p>

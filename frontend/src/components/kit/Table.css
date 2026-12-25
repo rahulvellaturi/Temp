@@ -11,3 +11,10 @@
 .table-div-2 {
   @apply py-6 text-center text-neutral-500;
 }
+
+/* Table colors and type, read by AG Grid's theme */
+[class*='ag-theme-params'] {
+  --ag-accent-color: #4f46e5;
+  --ag-font-family: theme('fontFamily.body');
+  --ag-font-size: 14px;
+}

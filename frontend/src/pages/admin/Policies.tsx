@@ -58,10 +58,10 @@ const AdminPolicies: React.FC = () => {
       />
       <StatGrid
         stats={[
-          { label: 'Total policies', value: items.length, icon: Shield, color: 'text-indigo-500', note: `${money(items.reduce((s, p) => s + p.premium, 0))} in premiums` },
-          { label: 'Active', value: count('ACTIVE'), icon: CheckCircle, color: 'text-green-500' },
-          { label: 'Pending', value: count('PENDING'), icon: Clock, color: 'text-yellow-500' },
-          { label: 'Expired', value: count('EXPIRED'), icon: XCircle, color: 'text-red-500' },
+          { label: 'Total policies', value: items.length, icon: Shield, color: 'admin-policies-stat-grid', note: `${money(items.reduce((s, p) => s + p.premium, 0))} in premiums` },
+          { label: 'Active', value: count('ACTIVE'), icon: CheckCircle, color: 'admin-policies-stat-grid-2' },
+          { label: 'Pending', value: count('PENDING'), icon: Clock, color: 'admin-policies-stat-grid-3' },
+          { label: 'Expired', value: count('EXPIRED'), icon: XCircle, color: 'admin-policies-stat-grid-4' },
         ]}
       />
       <FilterBar {...bar} placeholder="Number, client, description..." />

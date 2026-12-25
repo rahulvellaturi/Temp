@@ -71,3 +71,19 @@
 .client-dashboard-p-5 {
   @apply text-sm text-neutral-600;
 }
+
+.client-dashboard-stat-grid {
+  @apply text-indigo-500;
+}
+
+.client-dashboard-stat-grid-2 {
+  @apply text-yellow-500;
+}
+
+.client-dashboard-stat-grid-3 {
+  @apply text-red-500;
+}
+
+.client-dashboard-stat-grid-4 {
+  @apply text-green-500;
+}

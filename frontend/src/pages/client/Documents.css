@@ -35,3 +35,15 @@
 .documents-div-5 {
   @apply space-y-3;
 }
+
+.documents-stat-grid {
+  @apply text-indigo-500;
+}
+
+.documents-stat-grid-2 {
+  @apply text-yellow-500;
+}
+
+.documents-stat-grid-3 {
+  @apply text-green-500;
+}

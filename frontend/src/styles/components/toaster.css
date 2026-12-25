@@ -119,7 +119,22 @@
 }
 
 .toast-progress-bar {
-  @apply h-full transition-all ease-linear;
+  @apply h-full origin-left;
+}
+
+/* Runs down for as long as each kind of toast stays */
+.toast-progress-success,
+.toast-progress-info {
+  animation: toast-progress 5s linear;
+}
+.toast-progress-warning {
+  animation: toast-progress 6s linear;
+}
+.toast-progress-error {
+  animation: toast-progress 7s linear;
+}
+@keyframes toast-progress {
+  to { transform: scaleX(0); }
 }
 
 .toast-progress-success {

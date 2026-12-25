@@ -29,4 +29,4 @@ export const ChartTip: React.FC<TipProps> = ({ active, payload, label, title = (
     </div>
   ) : null;
 
-export const axis = { axisLine: false, tickLine: false, tick: { fill: '#64748b', fontSize: 12 } } as const;
+export const axis = { axisLine: false, tickLine: false } as const;
