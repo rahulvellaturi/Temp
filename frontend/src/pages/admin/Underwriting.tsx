@@ -3,9 +3,11 @@ import { api } from '@/lib/api';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
 import PageHeader from '@/components/common/PageHeader';
+import StatusBadge from '@/components/common/StatusBadge';
+import Table, { Column } from '@/components/kit/Table';
 import { toast } from '@/components/ui/toaster';
 import { useAppSelector } from '@/hooks/useAppDispatch';
-import { canUnderwrite, roleName } from '@/lib/permissions';
+import { canUnderwrite } from '@/lib/permissions';
 
 interface ChangeRequest {
   id: string;
@@ -41,29 +43,28 @@ const Underwriting: React.FC = () => {
     }
   };
 
+  const columns: Column<ChangeRequest>[] = [
+    ['Request', (r) => <span className="font-medium">{r.requestType}</span>],
+    ['Policy', (r) => r.policy?.policyNumber],
+    ['Client', (r) => `${r.user?.firstName ?? ''} ${r.user?.lastName ?? ''}`],
+    ['Submitted', (r) => new Date(r.submittedAt).toLocaleDateString()],
+    ['Status', (r) => <StatusBadge status={r.status} />],
+  ];
+  if (canUnderwrite(role)) {
+    columns.push(['Actions', (r) => r.status === 'PENDING' && (
+      <div className="flex gap-2">
+        <Button size="sm" onClick={() => decide(r.id, 'APPROVED')}>Approve</Button>
+        <Button size="sm" variant="outline" onClick={() => decide(r.id, 'REJECTED')}>Reject</Button>
+      </div>
+    ), { minWidth: 210 }]);
+  }
+
   return (
     <div className="space-y-4">
       <PageHeader title="Underwriting" description="Policy change requests from clients" />
-      {requests.length === 0 && <Card className="p-8 text-center text-neutral-500">No requests to review.</Card>}
-      {requests.map((r) => (
-        <Card key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-semibold text-neutral-800">
-              {r.requestType} · {r.policy?.policyNumber}
-            </p>
-            <p className="text-sm text-neutral-600">
-              {r.user?.firstName} {r.user?.lastName} · {new Date(r.submittedAt).toLocaleDateString()} ·{' '}
-              {roleName(r.status)}
-            </p>
-          </div>
-          {r.status === 'PENDING' && canUnderwrite(role) && (
-            <div className="flex gap-2">
-              <Button size="sm" onClick={() => decide(r.id, 'APPROVED')}>Approve</Button>
-              <Button size="sm" variant="outline" onClick={() => decide(r.id, 'REJECTED')}>Reject</Button>
-            </div>
-          )}
-        </Card>
-      ))}
+      <Card>
+        <Table rows={requests} empty="No requests to review." columns={columns} />
+      </Card>
     </div>
   );
 };

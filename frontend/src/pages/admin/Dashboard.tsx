@@ -1,3 +1,4 @@
+import Table from '@/components/kit/Table';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, DollarSign, Download, FileText, RefreshCw, Shield, Users } from 'lucide-react';
@@ -94,12 +95,16 @@ const AdminDashboard: React.FC = () => {
         </div>
       </Card>
       <Card title="Recent activity">
-        {recentActivity.map((activity: any) => (
-          <div key={activity.id} className="flex flex-wrap justify-between gap-2 border-b border-neutral-100 py-2 text-sm">
-            <span><strong>{activity.user}</strong> {activity.description}{activity.amount ? ` (${money(activity.amount)})` : ''}</span>
-            <span className="text-neutral-500">{day(activity.timestamp)}</span>
-          </div>
-        ))}
+        <Table
+          rows={recentActivity as any[]}
+          empty="No recent activity."
+          columns={[
+            ['When', (a) => day(a.timestamp), { minWidth: 140 }],
+            ['Who', (a) => <strong>{a.user}</strong>],
+            ['Activity', (a) => a.description, { minWidth: 240, flex: 2 }],
+            ['Amount', (a) => (a.amount ? money(a.amount) : '')],
+          ]}
+        />
       </Card>
     </div>
   );
