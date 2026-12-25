@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { UploadCloud, FileImage, FileText, CreditCard, Receipt, ShieldCheck, Folder, Loader2, X } from 'lucide-react';
 import Dialog from '@/components/kit/Dialog';
 import Button from '@/components/common/Button';
-import { api } from '@/lib/api';
+import { uploadDocument } from '@/services/portalService';
 import { attempt } from '@/lib/attempt';
 import { toast } from '@/components/ui/toaster';
 
@@ -16,13 +16,13 @@ const KINDS = [
   { value: 'ID_CARD', name: 'ID card', icon: CreditCard },
   { value: 'POLICY_CONTRACT', name: 'Policy', icon: ShieldCheck },
   { value: 'OTHER', name: 'Other', icon: Folder },
-];
+] as const;
 
 const size = (bytes: number) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 const UploadModal: React.FC<{ onClose: () => void; onUploaded: () => unknown }> = ({ onClose, onUploaded }) => {
   const [file, setFile] = useState<File>();
-  const [kind, setKind] = useState('OTHER');
+  const [kind, setKind] = useState<(typeof KINDS)[number]['value']>('OTHER');
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -42,13 +42,10 @@ const UploadModal: React.FC<{ onClose: () => void; onUploaded: () => unknown }> 
 
   const upload = async () => {
     if (!file) return;
-    const form = new FormData();
-    form.append('file', file);
-    form.append('documentType', kind);
     setBusy(true);
     const done = await attempt(
       async () => {
-        await api.post('/documents/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+        await uploadDocument(file, kind);
         await onUploaded();
       },
       'Document uploaded',

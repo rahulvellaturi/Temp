@@ -7,9 +7,14 @@ import { fetchClientDocuments } from '@/services/portalService';
 
 export type ClientDocument = Awaited<ReturnType<typeof fetchClientDocuments>>[number];
 
+/** Saves a file added in demo mode under its own name. */
+const saveAs = (url: string, name: string) => Object.assign(document.createElement('a'), { href: url, download: name }).click();
+
 /** Opens the stored file, or saves the record as a PDF when no file is stored. */
 export const download = (d: ClientDocument) =>
-  d.downloadUrl.startsWith('http')
+  d.downloadUrl.startsWith('blob:')
+    ? saveAs(d.downloadUrl, d.name)
+    : d.downloadUrl.startsWith('http')
     ? window.open(d.downloadUrl, '_blank', 'noopener,noreferrer')
     : downloadPdf(d.name.replace(/\.\w+$/, ''), 'Document record', [
         ['Name', d.name],
