@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { ENV } from '@/lib/constants';
 import { toast } from '@/components/ui/toaster';
 import { useAppSelector } from '@/hooks/useAppDispatch';
+import { canOpen } from '@/lib/permissions';
 
 interface Notice {
   id: string;
@@ -24,9 +25,19 @@ const ago = (date: string) => {
   return `${Math.round(minutes / 1440)} d ago`;
 };
 
+/** The page a notification leads to, narrowed to the claim or policy it names. */
+const destination = ({ link = '', message }: Notice, role?: string) => {
+  // Some staff are told about things on pages they may not open
+  if (link.startsWith('/admin') && !canOpen(link, role)) return '/admin';
+  const pattern = link.endsWith('/claims') ? /CLM-[A-Z0-9-]+/ : link.endsWith('/policies') ? /\b[A-Z]{3,4}-(?:DEMO|\d{4})-[A-Z0-9]+/ : null;
+  const record = pattern && message.match(pattern)?.[0];
+  return record ? `${link}?q=${record}` : link;
+};
+
 /** Bell with live updates: the server pushes each notification over an open event stream. */
 const NotificationCenter: React.FC = () => {
   const token = useAppSelector((state) => state.auth.token);
+  const role = useAppSelector((state) => state.auth.user?.role);
   const navigate = useNavigate();
   const [items, setItems] = useState<Notice[]>([]);
   const [open, setOpen] = useState(false);
@@ -141,7 +152,7 @@ const NotificationCenter: React.FC = () => {
                     className={`w-full border-b px-4 py-3 text-left hover:bg-neutral-50 ${n.read ? '' : 'bg-indigo-50'}`}
                     onClick={() => {
                       setOpen(false);
-                      if (n.link) navigate(n.link);
+                      if (n.link) navigate(destination(n, role));
                     }}
                   >
                     <p className="text-sm font-medium text-neutral-800">{n.title}</p>
